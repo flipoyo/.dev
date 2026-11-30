@@ -4,6 +4,13 @@
 
 *Branch: HT-BETA*
 
+> **Ticket update — 2026-11-30, DEV1.** The scenario uses the declaration shipped in 8.14.1,
+> `data = { backend = "dvc" }`. The flat `data_backend` and `data_paths` it used are refused. Its `paths` come from
+> DataWorkspace §A8. D4 and WP-E8 are new: the SSH test the POC DevPlan asks for
+> ([DataArchitecture](HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md) §7 C6, open). The merge gate now reads
+> `HT-BETA` into `CGS-ALPHA` throughout, as the review below already says. Rank, role and what moved to
+> DataRoundTrip are unchanged. Nothing open is decided here.
+
 > **Ticket review — 2026-11-27, on the owner's request** *"shortTicket review and write DevPlanTickets in a proper order of execution. Merge paralell tasks in the same tickets. The goal is a CGS-HT-BETA ready for htbs."* Renumbered `data-repo_2-12` → `HT-BETA_2-9`, on `HT-BETA` with the rest of the workstream.
 > **Moved to DataRoundTrip:** WP-E1 to WP-E3 (the scenario and its two negative tests) and WP-E5 (the `dvc` CI job),
 > with D1. What stays here: WP-E4 (a private, writable DVC repository in the scenario), WP-E6 (the tutorial and the
@@ -43,7 +50,7 @@ tests, which matter more than the happy path. §3 what the test may not use.
 §4 the documentation. §5 decisions. §6 work packages. §7 acceptance.
 
 **Who it is for.** Whoever takes M6, and whoever reviews the merge of
-`data-repo` into `main`.
+`HT-BETA` into `CGS-ALPHA`.
 
 **What you need to do with it.** Build §2 before §1's happy path is
 polished. A round-trip test that cannot fail proves nothing.
@@ -65,7 +72,9 @@ graph LR
 
 Two repositories, made locally, standing in for the owner's hydrological
 twin: a code repository and a forcing repository declared with
-`data_backend = "dvc"` and `data_paths`.
+`data = { backend = "dvc", paths = [...] }`. `paths` needs DataWorkspace §A8.
+Until it lands, DataRoundTrip R5 runs this scenario with
+`data = { backend = "dvc" }` and `dvc add` by hand.
 
 1. Create the code repository and the forcing repository.
 2. Declare both in a `.cgs`; the forcing one carries the data declarations.
@@ -139,12 +148,25 @@ and prove nothing new. A private DVC-backed repository in the same tree,
 however, is worth adding to the *same* scenario — the owner's example has
 one, and its permissions must survive the round trip.
 
-### D3. What is the merge gate for `data-repo` into `main`?
+### D3. What is the merge gate for `HT-BETA` into `CGS-ALPHA`?
 
 Recommendation: this test green in CI, `pixi run lint`, `pixi run test` and
 `pixi run check-ceilings` green in the default environment, and the
 documentation written. Say so explicitly, so the branch does not merge on
 "the unit tests pass".
+
+### D4. Is there also a test over SSH? (new, 2026-11-30)
+
+The POC DevPlan (WP3) asks for an integration test over `ssh` on a
+non-standard port, and one with a remote on another host (DataArchitecture
+§7 C6, open, for NF). The scenario above uses a filesystem remote, so it
+never exercises `dvc-ssh` or the `service` alias.
+
+Recommendation: keep the scenario as it is. If NF confirms C6 and DvcBackend
+D7 includes `dvc-ssh`, add a small, separate test against a temporary SSH
+server on this machine, on a non-standard port and reached by its alias.
+That still respects §3: no external network and no real credentials, only a
+throwaway key. Another host needs a real machine, so HtbsReady checks that.
 
 ## 6. Work packages
 
@@ -155,6 +177,7 @@ documentation written. Say so explicitly, so the branch does not merge on
 | **WP-E3** | WP-E1 | **Moved to DataRoundTrip R5.** `tests/integration/` | §2's two negative tests |
 | **WP-E4** | D2 | `tests/integration/` | A private, writable, DVC-backed repository inside the same scenario, with its permissions asserted |
 | **WP-E5** | D1 | **Moved to DataRoundTrip R5 and DvcBackend A3.** `.github/workflows/ci.yml` | The `dvc` environment job |
+| **WP-E8** | D4, DvcBackend D7 | `tests/integration/` | Only if D4 says yes: the SSH test, marked `dvc` and skipped where no SSH server is available |
 | **WP-E6** | — | `docs/tutorials/`, `README.md`, `docs/Text/user_guide.tex` | §4's guide, one row in README's *What you can do with it* table pointing at it, and a check that the command documentation from M3–M5 is complete. The guide's commands work over HTTPS, as every tutorial's do (TutorialsOverHttps) |
 | **WP-E7** | all | `.localSpec/AdditionalSpecs.md`, this ticket and its five siblings | Architecture sections updated; the six milestone tickets archived as they land |
 
@@ -171,9 +194,11 @@ documentation written. Say so explicitly, so the branch does not merge on
   permissions intact.
 - `pixi run test` in the **default** environment passes without DVC
   installed.
+- If D4 says yes, the SSH test passes in the `dvc` environment, and no output
+  or snapshot holds the server's address.
 - The guide exists and a reader who has never used DVC can follow it.
 - `pixi run lint`, `pixi run test` and `pixi run check-ceilings` pass, and
-  `data-repo` is ready to merge into `main`.
+  `HT-BETA` is ready to merge into `CGS-ALPHA`.
 
 ## 8. What this milestone does not cover
 

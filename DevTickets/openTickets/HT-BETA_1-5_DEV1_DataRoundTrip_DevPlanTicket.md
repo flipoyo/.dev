@@ -4,6 +4,12 @@
 
 *Branch: HT-BETA*
 
+> **Ticket update — 2026-11-30, DEV1.** Checked against the command table shipped in 8.14.2 (`tree/data_command.py`).
+> It differs from §1 in three places, now RD7 to RD9: `pre_git_change` before `initialise` and `pull`, the order of
+> `release freeze`, and the online checks, which no command can run yet (DvcBackend D6). The steps also name the
+> points of [DataArchitecture](HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md) §7 they touch (C1, C4). Scope,
+> rank and role are unchanged. Nothing open is decided here.
+
 > **Ticket review — 2026-11-27, on the owner's request** *"shortTicket review and write DevPlanTickets in a proper
 > order of execution. Merge paralell tasks in the same tickets. The goal is a CGS-HT-BETA ready for htbs."* This
 > ticket is the second half of the short ticket
@@ -32,7 +38,7 @@ ticket makes cgitsync do all three, in that order, for every repository that dec
 data is not there.
 
 **What this document is.** Five steps, R1 to R5. R1, R2 and R3 can run in parallel. R4 needs R2, and R5 needs all
-of them. Each step names the decision it inherits from its source ticket, renamed RD1 to RD6 in §4.
+of them. Each step names the decision it inherits from its source ticket, renamed RD1 to RD6 in §4. RD7 to RD9 are new.
 
 **Why it exists.** A State is a promise that a tree can be rebuilt from it. With DVC in the tree, a Git push of a
 `.dvc` pointer whose object never reached the remote breaks that promise silently. So does a restore that reports
@@ -42,7 +48,8 @@ was opened for. This ticket closes them for the four commands HTBS uses, and lea
 
 **Who it is for.** The worker and orchestrator, and the owner, who answers §4.
 
-**What you need to do with it.** Start once DvcBackend is archived. Answer §4, then follow §2.
+**What you need to do with it.** Start once DvcBackend is archived. Answer §4, confirm DataArchitecture §7 C1 with
+NF, then follow §2.
 
 ```mermaid
 graph LR
@@ -51,7 +58,7 @@ graph LR
       PU["R2 push:<br/>dvc push, then git push"]
       PL["R3 bootstrap / initialise / pull:<br/>git, then dvc pull"]
     end
-    PU --> FR["R4 release freeze:<br/>verify_release, else no State"]
+    PU --> FR["R4 release freeze:<br/>data verified (order: RD8),<br/>else no State"]
     ST --> AC["R5 real DVC,<br/>filesystem remote"]
     PL --> AC
     FR --> AC
@@ -74,6 +81,23 @@ graph LR
 
 A Git-only repository is never handed to a backend, and a Git-only tree behaves byte for byte as before.
 
+**Where 8.14.2 differs.** `DataCommand` already fixes each command's phases, and `dispatch` refuses any other:
+
+| Command | Phases in 8.14.2 | Difference from the table above |
+|---|---|---|
+| `initialise`, `pull` | `pre_git_change`, `materialize` | The table has no `pre_git_change` (RD7) |
+| `bootstrap`, `release load` | `materialize` | A restore's check that the bytes are there has no phase (RD9) |
+| `push` | `publish` | R2's check of the remote has no phase (RD9) |
+| `release freeze` | `pre_git_commit`, `publish`, `verify_release` | The table only verifies, before the freeze (RD8) |
+| `status` | `inspect`, always offline | None |
+
+The steps below follow the table above until RD7 to RD9 are answered. Then the two tables must agree, in the code
+and here.
+
+**What this does not answer.** These steps extend the existing commands, as DataArchitecture §2 says. The POC
+DevPlan asks for `cgitsync data …` commands instead (C1, open). They would call the same phases, so R1 to R4 would
+still be needed. `data verify` is only partly covered here, and `data diff` is not covered at all (C4, open).
+
 ## 2. Steps
 
 - **R1. `status` gains a `DATA` column** (DataAuthoring §3, WP-A5, RD1). The column is printed only when the tree
@@ -83,18 +107,21 @@ A Git-only repository is never handed to a backend, and a Git-only tree behaves 
 - **R2. `push` publishes first** (DataPublication §1, WP-P1, RD2). Before each data repository's Git push, it calls
   `publish` for the objects the final local commit references. If `publish` fails, that repository's refs are not
   pushed. A commit made outside cgitsync whose pointers name an object neither the cache nor the remote has is
-  refused by name: repository, pointer file, *"not in the remote"*. The check reuses `inspect(offline=False)`, and
-  the refusal sits beside EncryptionGuard's, after the push preflight.
+  refused by name: repository, pointer file, *"not in the remote"*. The check needs `inspect(offline=False)`, which
+  `push` cannot ask for yet (RD9). The refusal sits beside EncryptionGuard's, after the push preflight.
 - **R3. `bootstrap`, `initialise`, `pull` and restore materialise last** (DataMaterialisation §1, WP-M1 and the
   restore part of WP-M5, RD3, RD4). After the Git side has settled on its final revision, `materialize` runs with
-  the network allowed. A restore checks that the bytes are present before reporting `READY`. The install report
+  the network allowed. A restore checks that the bytes are present before reporting `READY`
+  (RD9). Whether `pre_git_change` runs before `initialise` and `pull` is RD7. The install report
   joins DvcBackend's S5 line, so one line per data repository says *remote answers / data present*, or what is
   missing.
 - **R4. `release freeze` verifies before it writes** (DataPublication WP-P2 and WP-P3, freeze only, RD5).
+  **The order is RD8, to settle first.** As first planned,
   `verify_release` runs on every data repository before anything is frozen. Any repository that is not available
   stops the freeze before the `.gts` and before the root's annotated tag. The report reuses `RepoOutcome` and names
   each repository. The State records the backend and `service` alias that DataSchema and DvcBackend put on
-  `repo_state`, and never an object hash, an address or a credential.
+  `repo_state`, and never an object hash, an address or a credential. Whether the State's name attests the alias is
+  DataArchitecture D6.
 - **R5. Acceptance with real DVC** (DataAcceptance §1 and §2, WP-E1 to E3 and E5, RD6). In `tests/integration/`,
   marked `dvc`, there are two local repositories (code, forcing), a temporary filesystem DVC remote, and a `.cgs`
   declaring `data = { backend = "dvc" }` on the forcing repository. The scenario:
@@ -138,3 +165,18 @@ A Git-only repository is never handed to a backend, and a Git-only tree behaves 
   This review adds: `TreePartialFailure` for the tree, as push already does.
 - **RD6** (DataAcceptance D1). Does R5 run in CI or on demand? Its recommendation: in CI, in the `dvc` environment,
   on every push.
+- **RD7** (new). Does `pre_git_change` run before `initialise` and `pull`, as in 8.14.2? Recommended: yes, so a
+  repository with local data changes is reported before Git moves. Refusing the destructive commands
+  (`pull --force`, `initialise --force-reclone`) stays in DataWorkspace §B3. If the answer is no, the 8.14.2 table
+  changes.
+- **RD8** (new). In what order does `release freeze` handle data? Today `freeze_release_tree` can commit, and it
+  tags and pushes in one pass, repository by repository. A check before the freeze therefore misses a pointer the
+  freeze itself commits. A check inside the pass comes after other repositories were already pushed. Recommended:
+  split the pass. Run `pre_git_commit` and the commits for every repository, then `publish` and `verify_release` on
+  the **final** revisions, and only then create the tags, push and write the `.gts`. A failure leaves local commits,
+  which are reported, but no tag, no push and no `.gts`. The alternative is to refuse a freeze that has anything to
+  commit in a data repository, then verify as first planned. That pass is simpler, but the command becomes stricter.
+- **RD9** (new). How do the checks in R2 and R3 run? This extends DvcBackend D6 to `push` and the restore commands.
+  Recommended: the same mechanism, with each caller naming its phase. For a restore, also decide whether the
+  answer of `materialize` is enough proof that the bytes are there, or a separate `inspect` must follow. Recommended:
+  a separate `inspect`, since this ticket promises never to report `READY` without checking.

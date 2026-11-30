@@ -4,6 +4,13 @@
 
 *Branch: HT-BETA*
 
+> **Ticket update — 2026-11-30, DEV1.** DataSchema shipped without data paths and left them to DataAuthoring, now
+> Part A (DataArchitecture D2). No work package here declared them. **§A8, WP-A0 and AD5 now do**, with the path
+> checks and the nested-path decision from DataSchema's older text. Part A says `data.paths`, the key 8.14.2
+> reserves, instead of `data_paths`, which it refuses. M2 is now M2a (DataBackendContract, done) and M2b
+> (DvcBackend). Those are the only changes to the text carried word for word. Rank, role and what moved to
+> DataRoundTrip are unchanged. Nothing open is decided here.
+
 > **Ticket review — 2026-11-27, on the owner's request** *"shortTicket review and write DevPlanTickets in a proper
 > order of execution. Merge paralell tasks in the same tickets. The goal is a CGS-HT-BETA ready for htbs."*
 > DataAuthoring (M3, `data-repo_2-9`) and DataMaterialisation (M4, `data-repo_2-10`) both need only DataBackendContract,
@@ -31,7 +38,8 @@ of a data tree in everyday use, once DataRoundTrip has made its four commands ri
 
 **Who it is for.** Whoever takes M3 and M4 after DataRoundTrip.
 
-**What you need to do with it.** Answer AD2–AD4 and MD1 and MD3, then take Part A and Part B in any order, or
+**What you need to do with it.** Answer AD2–AD5, MD1 and MD3, and DataArchitecture D6 for §A8. In Part A,
+WP-A0 comes first. Then take Part A and Part B in any order, or
 side by side.
 
 ```mermaid
@@ -57,7 +65,8 @@ graph LR
 > **Ticket review — 2026-10-08, owner's decision.** Renumbered `data-repo_2-4` → `data-repo_2-6`: each priority is one pile counted across branches (TICKETLIFECYCLE §2), which this backlog had numbered per branch. Pile 2 order: AutofixBlindSpot, PackageHygiene, the seven data-repo tickets, Omniscience, WorkingAreaRename, StateLocking; order unchanged within its workstream.
 
 > **Milestone M3** of [DataArchitecture](HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md).
-> Needs [DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md);
+> Needs [DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md) (M2a) and
+> [DvcBackend](HT-BETA_1-4_DEV1_DvcBackend_DevPlanTicket.md) (M2b);
 > independent of [DataMaterialisation](HT-BETA_2-7_DEV1_DataWorkspace_DevPlanTicket.md).
 > Analysed from §4 and §9/P3 of the owner's short ticket,
 > `.dev/DevTickets/archive/.closedUserTicket/20260916_DevPlanTicket_DataManager_DVC.md`.
@@ -91,10 +100,10 @@ refusal. Everything else is safe once guessing is impossible.
 graph TD
     P["cgitsync add PATH"] --> R1["which repository owns it?<br/>existing GitTree rules"]
     R1 --> R2["inside that repository:<br/>Git or the data backend?"]
-    R2 -->|"under data_paths"| D["backend: track the target,<br/>stage the metadata in Git"]
+    R2 -->|"under data.paths"| D["backend: track the target,<br/>stage the metadata in Git"]
     R2 -->|"already backend-tracked"| U["backend: update that target"]
     R2 -->|"source, config, small text"| G["git add, as today"]
-    R2 -->|"ambiguous"| X["refuse, and explain data_paths<br/>YOU ARE HERE"]
+    R2 -->|"ambiguous"| X["refuse, and explain data.paths<br/>YOU ARE HERE"]
 
     classDef here fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     class X here;
@@ -110,10 +119,10 @@ repository boundary. Then resolve ownership *within* that repository:
 
 | # | The path is | CGS does |
 |---|---|---|
-| 1 | A new path under `data_paths` | Tracks it in the backend, and stages only the metadata that changed and belongs to that target (`.dvc`, `dvc.yaml`, `dvc.lock`, `.gitignore`) |
+| 1 | A new path under `data.paths` | Tracks it in the backend, and stages only the metadata that changed and belongs to that target (`.dvc`, `dvc.yaml`, `dvc.lock`, `.gitignore`) |
 | 2 | Already tracked by the backend | Updates the owning target with a validated, target-aware call; stages the resulting metadata. A file *inside* a tracked directory is handled by that directory's target, not turned into a new standalone pointer |
 | 3 | Source, a script, a small TOML/YAML parameter | The existing `git add` path, unchanged |
-| 4 | New, and matched by no rule | **Refuses**, with a message explaining `data_paths` and naming the path |
+| 4 | New, and matched by no rule | **Refuses**, with a message explaining `data.paths` and naming the path |
 | 5 | No argument at all | Inspects known tracked outputs for changes and updates their metadata; stages eligible Git changes. Never enrolls an unknown file on either side |
 
 **A path owned by the backend is never also staged as raw bytes in Git.**
@@ -195,17 +204,25 @@ Hashing a large dataset takes minutes. Recommendation: visible progress,
 cancellation that leaves a consistent state, and no silent background work.
 Decide whether a preflight warns before starting something long.
 
+### AD5. What happens when one declared path contains another? (from DataSchema's older D2)
+
+`paths = ["SAFRAN/", "SAFRAN/2024/"]`. Recommendation: refuse it at
+validation. The outer path already routes everything under it, so the inner
+one either says nothing or contradicts it, and a rule nobody can state in
+one sentence will be got wrong by the backend later.
+
 ## A5. Work packages
 
 | WP | Depends on | Touches | Deliverable |
 |---|---|---|---|
-| **WP-A1** | M2 | the path-ownership resolver | §1's five cases as one function, with case 4 as its first test |
+| **WP-A0** | M2a, AD5, DataArchitecture D6 | `git_repo/data_spec.py`, `tree/cgs_format.py`, `tree/gts_document.py`, `tree/registry.py`, `merkle/merkle_root.py`, `cli/configuration.py` | §A8: `data.paths` declared, validated, written back to `.cgs`, and restored from a `.gts` alone |
+| **WP-A1** | WP-A0, M2a, M2b | the path-ownership resolver | §1's five cases as one function, with case 4 as its first test |
 | **WP-A2** | WP-A1 | `operations.py`, `orchestre.py` | `add_tree` routes through it; metadata staging is per target, never blanket |
 | **WP-A3** | WP-A1, D2 | `operations.py` | `commit_tree` verifies prepared data before committing metadata; `--no-stage` stays read-only |
 | **WP-A4** | WP-A1 | `operations.py` | `remove_paths` gains §2, including the refusals |
 | **WP-A5** | D1 | `status_render.py`, `orchestre.py` | **Moved to DataRoundTrip R1 (2026-11-27).** The data column and its legend; `view-tree`'s annotation |
 | **WP-A6** | all | `tests/` | §6, against the fake backend, plus DVC-marked tests in the `dvc` environment |
-| **WP-A7** | all | `docs/Text/user_guide.tex` | What a user must know: `data_paths`, why a path can be refused, and what the new column means |
+| **WP-A7** | all | `docs/Text/user_guide.tex` | What a user must know: `data.paths`, why a path can be refused, and what the new column means |
 
 ## A6. Acceptance
 
@@ -216,7 +233,7 @@ Decide whether a preflight warns before starting something long.
 - A Git-owned YAML file in the same repository goes through `git add`
   unchanged.
 - An ambiguous new path is refused, and the message names the path and
-  explains `data_paths`.
+  explains `data.paths`.
 - A no-argument `add` enrolls nothing new.
 - `rm` of a tracked target removes the intended workspace bytes and the
   metadata, and touches no remote object; `rm` of a file inside a tracked
@@ -226,6 +243,9 @@ Decide whether a preflight warns before starting something long.
 - Data modified with Git clean is reported as dirty data, not as a clean
   repository.
 - A pipeline output is never silently blessed.
+- `data.paths` round-trips through `.cgs`, and a `.gts` alone restores it, tested with the `.cgs` deleted. Every
+  refusal in §A8 has a test, and its message names the repository and the path.
+- A `.cgs` without `data.paths`, its `.gts` and its State name are what they were before, byte for byte.
 - Every case above passes against the fake backend as well as against DVC.
 - `pixi run lint`, `pixi run test` and `pixi run check-ceilings` pass.
 
@@ -235,6 +255,35 @@ Decide whether a preflight warns before starting something long.
   M4 and M5.
 * **Release readiness.** M5 decides what a tag may advertise.
 * **DVC pipelines.** Detected and respected; never run.
+
+## A8. Declaring `data.paths` (from DataSchema, 2026-11-30)
+
+```toml
+{ repository = "github:org/SeineForcing", relative_path = "data/forcing",
+  data = { backend = "dvc", paths = ["SAFRAN/", "climate/"] } }
+```
+
+`paths` is optional and relative to the repository. It says which *newly added, untracked* paths CGS may enroll in
+the backend, and nothing more: it is a routing rule, not a manifest, and holds no hashes (DataArchitecture D2). A
+DVC-backed repository normally also holds source, scripts, small parameter files and `.dvc` metadata, and without
+this rule CGS would have to guess which of those a new file is. Targets already tracked are found from the
+backend's own metadata, so they need no entry.
+
+`DataSpec` gains `paths: tuple[str, ...] = ()`, and `paths` leaves `RESERVED_KEYS`. Inside `data`, `data_paths`
+stays refused, now pointing at `paths`. The flat `data_backend` and `data_paths` also stay refused. `DataSpec` is
+pure, so each check runs where it has what it needs, and none runs Git or DVC:
+
+| Case | Answer | Checked by |
+|---|---|---|
+| Not a list of strings, an empty string, an absolute path, or a `..` escape | Refuse | `DataSpec`, offline |
+| `.git`, `.dvc` internals, or a CGS state directory | Refuse | `DataSpec`, offline |
+| One declared path inside another | AD5 | `DataSpec`, offline |
+| `paths` without `backend` | Refuse: there is nothing to route to. 8.14.1 already refuses a missing `backend` | `DataSpec`, offline |
+| A path that overlaps a nested repository of the tree | Refuse, naming both repositories | Where the whole tree is known, nested specs included |
+| A path that leaves the repository through a symlink | Refuse | `add`, before anything is enrolled, since it needs the files on disk |
+
+The `.gts` carries `paths`, so a restore without a `.cgs` routes new files the same way. How that affects the
+integrity schema is DataArchitecture D6, settled together with DvcBackend's `service`.
 
 ---
 
@@ -247,7 +296,8 @@ Decide whether a preflight warns before starting something long.
 > **Ticket review — 2026-10-08, owner's decision.** Renumbered `data-repo_2-5` → `data-repo_2-7`: each priority is one pile counted across branches (TICKETLIFECYCLE §2), which this backlog had numbered per branch. Pile 2 order: AutofixBlindSpot, PackageHygiene, the seven data-repo tickets, Omniscience, WorkingAreaRename, StateLocking; order unchanged within its workstream.
 
 > **Milestone M4** of [DataArchitecture](HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md).
-> Needs [DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md);
+> Needs [DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md) (M2a) and
+> [DvcBackend](HT-BETA_1-4_DEV1_DvcBackend_DevPlanTicket.md) (M2b);
 > independent of [DataAuthoring](HT-BETA_2-7_DEV1_DataWorkspace_DevPlanTicket.md).
 > Analysed from §5, §7 and §9/P4 of the owner's short ticket,
 > `.dev/DevTickets/archive/.closedUserTicket/20260916_DevPlanTicket_DataManager_DVC.md`.
@@ -384,11 +434,11 @@ moment.
 
 | WP | Depends on | Touches | Deliverable |
 |---|---|---|---|
-| **WP-M1** | M2 | `operations.py`, `orchestre.py` | **Moved to DataRoundTrip R3 (2026-11-27).** The ordering rule of §1 for `clone`/`bootstrap`/`initialise` and `pull` |
-| **WP-M2** | M2 | `operations.py` | Offline `checkout`: local cache only, `MISSING_CACHE` reported, no network call — a test asserts the runner is never asked to fetch |
+| **WP-M1** | M2a, M2b | `operations.py`, `orchestre.py` | **Moved to DataRoundTrip R3 (2026-11-27).** The ordering rule of §1 for `clone`/`bootstrap`/`initialise` and `pull` |
+| **WP-M2** | M2a, M2b | `operations.py` | Offline `checkout`: local cache only, `MISSING_CACHE` reported, no network call — a test asserts the runner is never asked to fetch |
 | **WP-M3** | D1 | `clone_guard.py`, `orchestre.py` | The destructive preflight extended to data, still read-only and worktree-free |
 | **WP-M4** | D3 | `operations.py` | `merge`: preflight, Git metadata merge, then reconcile; conflicts stay explicit |
-| **WP-M5** | M2 | `orchestre.py` | `launch-release` here; **`.gts` restoration moved to DataRoundTrip R3 (2026-11-27)**; both end in a verification that the data is actually there |
+| **WP-M5** | M2a, M2b | `orchestre.py` | `launch-release` here; **`.gts` restoration moved to DataRoundTrip R3 (2026-11-27)**; both end in a verification that the data is actually there |
 | **WP-M6** | all | `tests/` | §6, against the fake backend and, marked, against real DVC in the `dvc` environment |
 | **WP-M7** | all | `docs/Text/user_guide.tex` | The offline guarantee, what `MISSING_CACHE` means, and what a destructive command now refuses |
 
