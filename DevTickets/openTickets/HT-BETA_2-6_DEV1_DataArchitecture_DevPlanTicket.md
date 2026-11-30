@@ -146,7 +146,7 @@ say which version of itself it is.** The memory system records the
 toolchain of every entry it writes — cgitsync, git, pixi, and dvc or
 git-lfs where they were used — so `DataBackend` grows a `version()` that
 answers cheaply and says `none` when the tool is not installed.
-[DataBackendContract](HT-BETA_2-11_ORX_DataBackendContract_DevPlanTicket.md) D6
+[DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md) D6
 owns the mechanism;
 [OneRegister](../archive/20260916_OneRegister_DevPlanTicket.md) §3.1 owns what is
 recorded.
@@ -158,8 +158,8 @@ carry them are regrouped so that what can run together is in one ticket, and wha
 
 | Order | Ticket | Milestones | What lands | Needs |
 |---|---|---|---|---|
-| done | [DataSchema](HT-BETA_2-10_ORX_DataSchema_DevPlanTicket.md) | M1 | `data = { backend = "dvc" }` in `.cgs`, `DataSpec`, the `.gts` carrying it (8.14.1) | — |
-| done | [DataBackendContract](HT-BETA_2-11_ORX_DataBackendContract_DevPlanTicket.md) | M2, WP-B2/B4/B6/B7 | `DataManager`, the protocol, the results, the fake backend, the client seam (8.14.2) | M1 |
+| done | [DataSchema](../archive/20261125_DataSchema_DevPlanTicket.md) | M1 | `data = { backend = "dvc" }` in `.cgs`, `DataSpec`, the `.gts` carrying it (8.14.1) | — |
+| done | [DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md) | M2, WP-B2/B4/B6/B7 | `DataManager`, the protocol, the results, the fake backend, the client seam (8.14.2) | M1 |
 | 1 | [DvcBackend](HT-BETA_1-4_DEV1_DvcBackend_DevPlanTicket.md) | rest of M2, and DataServerAddress | the process boundary, `DvcBackend` registered, the `dvc` Pixi feature and CI job; `service = "<alias>"` and no address in clear | M2, MergeDataEncrypt |
 | 2 | [DataRoundTrip](HT-BETA_1-5_DEV1_DataRoundTrip_DevPlanTicket.md) | the HTBS slice of M3–M6 | `status` column, `push` publishes first, `bootstrap`/`initialise`/`pull`/restore materialise last, `release freeze` verifies; the real-DVC scenario | DvcBackend |
 | 3 | [DataWorkspace](HT-BETA_2-7_DEV1_DataWorkspace_DevPlanTicket.md) | rest of M3 and M4, in parallel | `add`/`rm`/`commit` routing, offline `checkout`, `merge`, `launch-release`, the destructive preflight | DataRoundTrip |
