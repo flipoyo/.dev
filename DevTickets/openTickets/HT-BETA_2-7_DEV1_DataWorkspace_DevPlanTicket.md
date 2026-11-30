@@ -4,6 +4,13 @@
 
 *Branch: HT-BETA*
 
+> **Decisions — 2026-11-30, DEV1.** **Moved to
+> [DataRoundTrip](HT-BETA_1-5_DEV1_DataRoundTrip_DevPlanTicket.md) R6:** the update of outputs DVC already tracks
+> (§A1 case 2, and the data half of case 5), and the changed-data check in `push` and `release freeze`. Tracking new
+> files, `data.paths`, `rm`, `commit`'s check and the destructive commands stay here. DataArchitecture D6 is
+> answered: `paths` is part of the extended schema 2, so §A8 adds no schema. §B6 is made consistent with read-only
+> inputs. AD2 to AD5, MD1 and MD3 stay open.
+
 > **Ticket update — 2026-11-30, DEV1.** DataSchema shipped without data paths and left them to DataAuthoring, now
 > Part A (DataArchitecture D2). No work package here declared them. **§A8, WP-A0 and AD5 now do**, with the path
 > checks and the nested-path decision from DataSchema's older text. Part A says `data.paths`, the key 8.14.2
@@ -38,7 +45,7 @@ of a data tree in everyday use, once DataRoundTrip has made its four commands ri
 
 **Who it is for.** Whoever takes M3 and M4 after DataRoundTrip.
 
-**What you need to do with it.** Answer AD2–AD5, MD1 and MD3, and DataArchitecture D6 for §A8. In Part A,
+**What you need to do with it.** Answer AD2–AD5, MD1 and MD3. DataArchitecture D6 is answered. In Part A,
 WP-A0 comes first. Then take Part A and Part B in any order, or
 side by side.
 
@@ -120,10 +127,10 @@ repository boundary. Then resolve ownership *within* that repository:
 | # | The path is | CGS does |
 |---|---|---|
 | 1 | A new path under `data.paths` | Tracks it in the backend, and stages only the metadata that changed and belongs to that target (`.dvc`, `dvc.yaml`, `dvc.lock`, `.gitignore`) |
-| 2 | Already tracked by the backend | Updates the owning target with a validated, target-aware call; stages the resulting metadata. A file *inside* a tracked directory is handled by that directory's target, not turned into a new standalone pointer |
+| 2 | Already tracked by the backend (**moved to DataRoundTrip R6, 2026-11-30**) | Updates the owning target with a validated, target-aware call; stages the resulting metadata. A file *inside* a tracked directory is handled by that directory's target, not turned into a new standalone pointer |
 | 3 | Source, a script, a small TOML/YAML parameter | The existing `git add` path, unchanged |
 | 4 | New, and matched by no rule | **Refuses**, with a message explaining `data.paths` and naming the path |
-| 5 | No argument at all | Inspects known tracked outputs for changes and updates their metadata; stages eligible Git changes. Never enrolls an unknown file on either side |
+| 5 | No argument at all (**the update of tracked outputs moved to DataRoundTrip R6, 2026-11-30**) | Inspects known tracked outputs for changes and updates their metadata; stages eligible Git changes. Never enrolls an unknown file on either side |
 
 **A path owned by the backend is never also staged as raw bytes in Git.**
 That invariant is worth a test of its own.
@@ -215,8 +222,8 @@ one sentence will be got wrong by the backend later.
 
 | WP | Depends on | Touches | Deliverable |
 |---|---|---|---|
-| **WP-A0** | M2a, AD5, DataArchitecture D6 | `git_repo/data_spec.py`, `tree/cgs_format.py`, `tree/gts_document.py`, `tree/registry.py`, `merkle/merkle_root.py`, `cli/configuration.py` | §A8: `data.paths` declared, validated, written back to `.cgs`, and restored from a `.gts` alone |
-| **WP-A1** | WP-A0, M2a, M2b | the path-ownership resolver | §1's five cases as one function, with case 4 as its first test |
+| **WP-A0** | M2a, AD5, DvcBackend S1 (the extended schema 2) | `git_repo/data_spec.py`, `tree/cgs_format.py`, `tree/gts_document.py`, `tree/registry.py`, `merkle/merkle_root.py`, `cli/configuration.py` | §A8: `data.paths` declared, validated, written back to `.cgs`, and restored from a `.gts` alone |
+| **WP-A1** | WP-A0, M2a, M2b | the path-ownership resolver | §1's five cases as one function, with case 4 as its first test. Cases 2 and 5 reuse DataRoundTrip R6 |
 | **WP-A2** | WP-A1 | `operations.py`, `orchestre.py` | `add_tree` routes through it; metadata staging is per target, never blanket |
 | **WP-A3** | WP-A1, D2 | `operations.py` | `commit_tree` verifies prepared data before committing metadata; `--no-stage` stays read-only |
 | **WP-A4** | WP-A1 | `operations.py` | `remove_paths` gains §2, including the refusals |
@@ -229,7 +236,7 @@ one sentence will be got wrong by the backend later.
 - A new NetCDF file under a configured data path becomes a backend pointer.
   **A test asserts the bytes are not in Git's object store.**
 - An edit to an already-tracked dataset updates its metadata, and does not
-  create a second pointer.
+  create a second pointer. (Built in DataRoundTrip R6; it must still pass here.)
 - A Git-owned YAML file in the same repository goes through `git add`
   unchanged.
 - An ambiguous new path is refused, and the message names the path and
@@ -282,8 +289,10 @@ pure, so each check runs where it has what it needs, and none runs Git or DVC:
 | A path that overlaps a nested repository of the tree | Refuse, naming both repositories | Where the whole tree is known, nested specs included |
 | A path that leaves the repository through a symlink | Refuse | `add`, before anything is enrolled, since it needs the files on disk |
 
-The `.gts` carries `paths`, so a restore without a `.cgs` routes new files the same way. How that affects the
-integrity schema is DataArchitecture D6, settled together with DvcBackend's `service`.
+The `.gts` carries `paths`, so a restore without a `.cgs` routes new files the same way. `paths` is an optional key
+of the extended schema 2 (DataArchitecture D6, answered), which DvcBackend S1 defines, so this section adds no
+schema. Before it accepts `paths`, WP-A0 fixes the order in which they are hashed and adds a golden vector. A State
+without `paths` keeps its name.
 
 ---
 
@@ -454,8 +463,11 @@ moment.
 - A repository holding altered or unpublished data blocks every destructive
   command, and the refusal names what would have been lost.
 - An interrupted `pull` reports exactly which repositories are ready.
-- A `private/distant` repository is never pushed to, and never has its
-  metadata or cache written.
+- A `private/distant` repository is never pushed to, and its committed
+  metadata is never written. Fetching its data may fill its local cache, and
+  DvcBackend S6 may write its `.dvc/config.local`, which Git ignores.
+  *(Corrected 2026-11-30: this line also ruled out any write to the cache,
+  but `dvc pull` needs one.)*
 - A metadata conflict during `merge` is reported as a conflict.
 - `pixi run lint`, `pixi run test` and `pixi run check-ceilings` pass.
 

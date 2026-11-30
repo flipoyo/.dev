@@ -4,6 +4,12 @@
 
 *Branch: HT-BETA*
 
+> **Decisions — 2026-11-30, DEV1.** C1 to C7 are answered (§7), by DEV1 after discussing the points with NF. D6 is
+> answered: schema 2 is extended. **Decided by DEV1; ORX not consulted yet** (roadmap §6, rule 6), so ORX is told
+> before DvcBackend S1 is pushed. The same goes for DvcBackend D1. A bug is recorded: `data` on the root is dropped
+> (ticket [DataOnRoot](HT-BETA_1-8_DataOnRoot_DevPlanTicket.md)). This banner replaces *"Nothing open is decided
+> here"* in the update below.
+
 > **Ticket update — 2026-11-30, DEV1.** The work of 2026-11-23 to 2026-11-25 was never pushed to `.dev`, so the
 > review of 2026-11-27 below started from the older text. This update adds it back and keeps that review's names,
 > ranks, roles, branch and grouping of milestones. D1 is answered, D2 is deferred, M2 is M2a and M2b, and §7 (C1 to
@@ -86,7 +92,7 @@ HydrologicalTwin POC DevPlan asks for something this plan does not have,
 or refuses.
 
 **Who it is for.** Whoever picks up any milestone, and the owner, who
-answers §4. NF answers §7.
+answers §4. §7 holds the answers to the POC DevPlan's points.
 
 **What you need to do with it.** Read this before any milestone ticket.
 Answer §4 before the first one starts, because D1 and D2 change what the
@@ -147,8 +153,8 @@ the `.cgs` parser, or the domain model. Argument arrays, explicit
 
 **No backend verbs in the CLI.** The existing commands are extended. There
 is no `cgitsync data-add`. A capability that needs a new verb is a sign the
-capability was modelled wrong. The POC DevPlan asks for `cgitsync data …`
-commands: that is §7 C1, open.
+capability was modelled wrong. The POC DevPlan asked for `cgitsync data …`
+commands; §7 C1 answers no.
 
 One thing crosses into the memory workstream: **a backend must be able to
 say which version of itself it is.** The memory system records the
@@ -169,8 +175,8 @@ carry them are regrouped so that what can run together is in one ticket, and wha
 |---|---|---|---|---|
 | done | [DataSchema](../archive/20261125_DataSchema_DevPlanTicket.md) | M1 | `data = { backend = "dvc" }` in `.cgs`, `DataSpec`, the `.gts` carrying it (8.14.1) | — |
 | done | [DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md) | M2a (WP-B2, B4, B6, B7) | `DataManager`, the protocol, the results, the fake backend, the client seam (8.14.2) | M1 |
-| 1 | [DvcBackend](HT-BETA_1-4_DEV1_DvcBackend_DevPlanTicket.md) | M2b (WP-B1, B3, B5, B8), and the server alias (its Part B) | the process boundary, `DvcBackend` registered, the `dvc` Pixi feature and CI job; `service = "<alias>"` and no address in clear | M2a; MergeDataEncrypt (done, 8.16.0); the decisions its §3 names per step |
-| 2 | [DataRoundTrip](HT-BETA_1-5_DEV1_DataRoundTrip_DevPlanTicket.md) | the HTBS slice of M3–M6 | `status` column, `push` publishes first, `bootstrap`/`initialise`/`pull`/restore materialise last, `release freeze` verifies; the real-DVC scenario | DvcBackend |
+| 1 | [DvcBackend](HT-BETA_1-4_DEV1_DvcBackend_DevPlanTicket.md) | M2b (WP-B1, B3, B5, B8), and the server alias (its Part B) | the process boundary, `DvcBackend` registered, the `dvc` Pixi feature (with `dvc-ssh`) and CI job; `service = { alias, path }`, missing remote settings added, and no address in clear | M2a; MergeDataEncrypt (done, 8.16.0); *DataOnRoot* before its A2 |
+| 2 | [DataRoundTrip](HT-BETA_1-5_DEV1_DataRoundTrip_DevPlanTicket.md) | the HTBS slice of M3–M6 | `status` column, `push` publishes first, `bootstrap`/`initialise`/`pull`/restore materialise last, `release freeze` verifies; the changed-data check, and the update of tracked outputs; the real-DVC scenario | DvcBackend |
 | 3 | [DataWorkspace](HT-BETA_2-7_DEV1_DataWorkspace_DevPlanTicket.md) | rest of M3 and M4, in parallel | `add`/`rm`/`commit` routing, offline `checkout`, `merge`, `launch-release`, the destructive preflight | DataRoundTrip |
 | 4 | [DataPublication](HT-BETA_2-8_DEV1_DataPublication_DevPlanTicket.md) | rest of M5 | `tag` verification, revalidation, the retry path, `artefact:data` | DataWorkspace |
 | 5 | [DataAcceptance](HT-BETA_2-9_DEV1_DataAcceptance_DevPlanTicket.md) | rest of M6 | the private-repository scenario, the tutorial, the gate before `HT-BETA` merges into `CGS-ALPHA` | DataPublication |
@@ -254,6 +260,26 @@ that holds data, with schema 1 still verifiable (8.14.1).
 
 ### D6. What happens to the integrity schema when `data` gains a key? (new, 2026-11-30)
 
+**Answered, 2026-11-30: (a), extend schema 2. Decided by DEV1; ORX not
+consulted yet.** A tree that uses DVC will almost always name its server too,
+so a separate number would add little. ORX is told before DvcBackend S1 is
+pushed, because the change is hard to undo once States use it.
+
+- **Schema 2 becomes** `{ backend, service?, paths? }`. The leaf names these
+  keys. `service` and `paths` are optional and left out when absent, so a
+  `{ backend }` State hashes, and is named, exactly as before. Its golden
+  vector does not move, and that is the test. `paths` stays refused until
+  DataWorkspace §A8, which adds no schema.
+- **What was checked.** No tag holds schema 2: it is only on the shared
+  `HT-BETA` (local Git data, no fetch). All 641 States under DEV1's
+  `Programmes/` declare schema 1, outside `.pixi` and test fixtures. Other
+  machines were not checked. This does not replace ORX's ruling.
+- **The cost.** Builds 8.14.1 to 8.16.2 refuse a State that holds `service`
+  with *"not implemented yet"* instead of asking for an upgrade. Everyone who
+  shares such a State updates first.
+
+The analysis follows as it was written, with its earlier recommendation.
+
 `service` (DvcBackend S1) and `paths` (DataWorkspace §A8) would both be added
 to the `data` table of `repo_state`. Schema 2 is specified as `{ backend }`
 and nothing else. But `GtsDocument.repo_leaf` copies the whole table into the
@@ -311,28 +337,36 @@ The milestones carry their own criteria. The workstream is done when:
 - `pixi run lint`, `pixi run test` and `pixi run check-ceilings` pass, and
   DataAcceptance's gate before `HT-BETA` merges into `CGS-ALPHA` is met.
 
-## 7. Open against the HydrologicalTwin POC DevPlan — waiting for NF
+## 7. The HydrologicalTwin POC DevPlan — C1 to C7, answered on 2026-11-30
 
 The POC DevPlan (`20261118_DevPlan_HydrologicalTwin_POC.md`, TwinSync
 workspace, outside this tree; §3.3, §3.5, §4 WP3) agrees with this plan on
 the principles: data is a capability of the CGS tree (its D2), DVC is the
 backend (D4) and stays optional (R14), the MerkleRoot covers the bytes
 through committed `.dvc` files rather than through hashes CGS computes, and a
-restore is READY only when the data is there. It disagrees on the points
-below. NF owns the CGS core and the DevPlan's WP0 ticket (`DataLeaf`), so NF
-answers them. **The last column says where each point stands. It is not an
-answer.**
+restore is READY only when the data is there. Its first versions disagreed on
+the points below. **The last column is the answer**, given by DEV1 after
+discussing the points with NF. The other columns keep the disagreement as it
+was. The DevPlan's version 5 follows these answers.
 
-| # | The DevPlan asks for | This plan says | Touches | On 2026-11-30 |
+| # | The DevPlan asked for | This plan said | Touches | Answer, 2026-11-30 |
 |---|---|---|---|---|
-| **C1** | `cgitsync data status \| pull \| push \| verify \| diff`, with JSON, called by HT-beta in a subprocess | §2: no backend verbs; the existing commands are extended. A new command needs a row in Minimalism's map | DataRoundTrip, DataWorkspace, DataPublication | **Open.** DataRoundTrip plans the extended commands. NF confirms that HT-beta calls those instead |
-| **C2** | A `[services]` table: one remote URL per service, a `service` key in `data = {…}`, CGS writing `.dvc/config.local`, a local override in `CGSHOME` | Backends own their remotes. `service` is reserved and refused | DvcBackend | **Open, with a proposal:** `service` is an SSH alias and DVC keeps the remote (DvcBackend SD1, SD2, D5). It would replace `[services]`, the written `.dvc/config.local` and the `CGSHOME` override. SSH aliases cover separate ports and servers. They do not cover the DevPlan's read-only `https` service (`obs`), and SD5 recommends SSH only |
-| **C3** | The `htdata-1` contract, `DataAsset` and `DataLeaf` moved from HTAS, read from `htdata.toml`; `state (md5 DVC)` among CGS's generic fields | §5: no CGS-owned hashes and no manifest beside DVC's metadata (D2) | No open ticket | **Open.** Nothing shipped or planned includes it |
-| **C4** | `data verify` (recompute and compare md5) and `data diff A B` (the byte-for-byte oracle of its WP9) | `verify_release` and `inspect` cover part of `verify`; nothing covers `diff` | DataRoundTrip; none for `diff` | **Open.** DataRoundTrip adds the release check and the `status` column. `dvc status -c` compares the cache with the remote; it is not shown to recompute every md5. No ticket carries `diff`, which WP9 needs |
-| **C5** | An isolated subpackage `ComplexGitSync/data/` (its R13) | `DataSpec` in `git_repo/`, `DataManager` under `tree/` (seventh pass) | Shipped code | **Built as this plan says** (8.14.1, 8.14.2). NF confirms, and the DevPlan is updated |
-| **C6** | A Pixi feature `data` with `dvc` and `dvc-ssh`; an integration test over `ssh` on a non-standard port | A feature `dvc` with `dvc` alone; DataAcceptance runs with no network | DvcBackend, DataAcceptance | **Open** (DvcBackend D7, DataAcceptance D4). `dvc-ssh` is a separate package, and the SSH remotes of C2's proposal need it |
-| **C7** | Short branches `<initials>/<ticket>`, a PR reviewed by NF, a major release `9.0.0` for the data class | The orchestrator decides the version level | All | **Partly overtaken:** both lanes commit to `HT-BETA`, with no developer branch (owner, 2026-11-27; roadmap §6). NF's review and `9.0.0` stay open |
+| **C1** | `cgitsync data status \| pull \| push \| verify \| diff`, with JSON, called by HT-beta in a subprocess | §2: no backend verbs; the existing commands are extended. A new command needs a row in Minimalism's map | DataRoundTrip, DataWorkspace, DataPublication | **The existing commands are extended.** HT-beta calls those. `push` publishes the data of every declared repository in its write scope, and never an input's |
+| **C2** | A `[services]` table: one remote URL per service, a `service` key in `data = {…}`, CGS writing `.dvc/config.local`, a local override in `CGSHOME` | Backends own their remotes. `service` is reserved and refused | DvcBackend | **`service = { alias, path }` in `data`**, with no address, username or password. There is no `[services]` table and no `CGSHOME` override. cgitsync writes `.dvc/config.local` only when no remote is set. It keeps a different remote and reports it (DvcBackend S6). SSH only, `obs` included. A repository's role, input or output, comes from `private` and `writable` (DataRoundTrip §1) |
+| **C3** | The `htdata-1` contract, `DataAsset` and `DataLeaf` moved from HTAS, read from `htdata.toml`; `state (md5 DVC)` among CGS's generic fields | §5: no CGS-owned hashes and no manifest beside DVC's metadata (D2) | No open ticket | **DVC only.** None of these is in CGS. HTAS is still being developed and is not touched. Whether it needs `htdata.toml` is left for later, outside CGS |
+| **C4** | `data verify` (recompute and compare md5) and `data diff A B` (the byte-for-byte oracle of its WP9) | `verify_release` and `inspect` cover part of `verify`; nothing covers `diff` | DataRoundTrip; none for `diff` | **No command for the POC**; looked at again after DataRoundTrip. The POC compares the pointers' MD5s, then uses `dvc diff` and full SHA-256 checksums, with `verify = true` on the remotes cgitsync writes. Tested with DVC 3.67.1 and a filesystem remote: `dvc status` missed a change that kept the size and modification time, and `dvc status -c` and `dvc pull` both missed a corrupted remote object. `dvc pull` failed on it with `verify = true` |
+| **C5** | An isolated subpackage `ComplexGitSync/data/` (its R13) | `DataSpec` in `git_repo/`, `DataManager` under `tree/` (seventh pass) | Shipped code | **The current layout stays** (8.14.1, 8.14.2). "Data code" means the Python modules, not the datasets |
+| **C6** | A Pixi feature `data` with `dvc` and `dvc-ssh`; an integration test over `ssh` on a non-standard port | A feature `dvc` with `dvc` alone; DataAcceptance runs with no network | DvcBackend, DataAcceptance | **`dvc-ssh` is included, in a feature named `dvc`** (DvcBackend D7). SSH keys work without prompts. The automated SSH test is wanted but does not block the POC (DataAcceptance D4). Real transfers are tested by hand before the demo |
+| **C7** | Short branches `<initials>/<ticket>`, a PR reviewed by NF, a major release `9.0.0` for the data class | The orchestrator decides the version level | All | **`HT-BETA`**, with no developer branch. DEV1 reviews the data tickets. `9.0.0` is not required, and the orchestrator chooses the version |
 
-The `data = {…}` table leaves room for `service` (C2), but adding it needs
-D6. The status words are what a `verify` command or a `status` column would
-report (C1, C4). M1 and M2a added no command.
+`service` (C2) enters schema 2 as D6 says. M1 and M2a added no command, and
+M2b adds none. `git_repo/data_spec.py` still refuses `service` and cites §7 C2,
+until DvcBackend S1 changes it.
+
+**A bug in M1, found on 2026-11-30.** `data` on the root repository is dropped
+without an error, and the State declares schema 1. Children are not affected.
+`ht-synthcase-1` declares it on its root, so its four States under DEV1's
+`TESTING/5…` do not record it. Its data is safe: Git and DVC still track it, and
+the States pin the root's commit. The fix is the ticket
+[DataOnRoot](HT-BETA_1-8_DataOnRoot_DevPlanTicket.md), needed before DvcBackend A2. A workspace
+made before the fix also needs `cgitsync pull <spec>.cgs` once.

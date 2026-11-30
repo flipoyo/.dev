@@ -4,6 +4,10 @@
 
 *Branch: HT-BETA*
 
+> **Decisions — 2026-11-30, DEV1.** D4 is answered: the automated SSH test is wanted. It stays in pile 2 and does
+> not block the POC (DataArchitecture §7 C6, after discussion with NF). DataRoundTrip R5 now updates its tracked
+> dataset with `cgitsync add`; only the first `dvc add` is done by hand. D2 and D3 stay open.
+
 > **Ticket update — 2026-11-30, DEV1.** The scenario uses the declaration shipped in 8.14.1,
 > `data = { backend = "dvc" }`. The flat `data_backend` and `data_paths` it used are refused. Its `paths` come from
 > DataWorkspace §A8. D4 and WP-E8 are new: the SSH test the POC DevPlan asks for
@@ -74,7 +78,8 @@ Two repositories, made locally, standing in for the owner's hydrological
 twin: a code repository and a forcing repository declared with
 `data = { backend = "dvc", paths = [...] }`. `paths` needs DataWorkspace §A8.
 Until it lands, DataRoundTrip R5 runs this scenario with
-`data = { backend = "dvc" }` and `dvc add` by hand.
+`data = { backend = "dvc" }`. The first `dvc add` is done by hand, and
+`cgitsync add` makes the later updates (DataRoundTrip R6).
 
 1. Create the code repository and the forcing repository.
 2. Declare both in a `.cgs`; the forcing one carries the data declarations.
@@ -157,6 +162,17 @@ documentation written. Say so explicitly, so the branch does not merge on
 
 ### D4. Is there also a test over SSH? (new, 2026-11-30)
 
+**Answered, 2026-11-30 (DEV1): yes, as a separate test that does not block the
+POC.** DvcBackend D7 includes `dvc-ssh`. The test uses a temporary SSH server on
+this machine, on a non-standard port. Its alias is read through an `Include`,
+and its throwaway key needs no prompt. It covers:
+- **Transfers:** a push, a pull, and a `service = { alias, path }` remote
+  written by DvcBackend S6.
+- **Corruption:** with `verify = true`, a corrupted remote object makes the pull
+  fail. So far that is tested only on a filesystem remote.
+
+Real servers are checked by hand before the demo. The original analysis follows.
+
 The POC DevPlan (WP3) asks for an integration test over `ssh` on a
 non-standard port, and one with a remote on another host (DataArchitecture
 §7 C6, open, for NF). The scenario above uses a filesystem remote, so it
@@ -177,7 +193,7 @@ throwaway key. Another host needs a real machine, so HtbsReady checks that.
 | **WP-E3** | WP-E1 | **Moved to DataRoundTrip R5.** `tests/integration/` | §2's two negative tests |
 | **WP-E4** | D2 | `tests/integration/` | A private, writable, DVC-backed repository inside the same scenario, with its permissions asserted |
 | **WP-E5** | D1 | **Moved to DataRoundTrip R5 and DvcBackend A3.** `.github/workflows/ci.yml` | The `dvc` environment job |
-| **WP-E8** | D4, DvcBackend D7 | `tests/integration/` | Only if D4 says yes: the SSH test, marked `dvc` and skipped where no SSH server is available |
+| **WP-E8** | DvcBackend A3 and S6 | `tests/integration/` | D4's SSH test, marked `dvc` and skipped where no SSH server is available |
 | **WP-E6** | — | `docs/tutorials/`, `README.md`, `docs/Text/user_guide.tex` | §4's guide, one row in README's *What you can do with it* table pointing at it, and a check that the command documentation from M3–M5 is complete. The guide's commands work over HTTPS, as every tutorial's do (TutorialsOverHttps) |
 | **WP-E7** | all | `.localSpec/AdditionalSpecs.md`, this ticket and its five siblings | Architecture sections updated; the six milestone tickets archived as they land |
 
@@ -194,8 +210,8 @@ throwaway key. Another host needs a real machine, so HtbsReady checks that.
   permissions intact.
 - `pixi run test` in the **default** environment passes without DVC
   installed.
-- If D4 says yes, the SSH test passes in the `dvc` environment, and no output
-  or snapshot holds the server's address.
+- The SSH test (D4) passes in the `dvc` environment, and no output or snapshot
+  holds the server's address.
 - The guide exists and a reader who has never used DVC can follow it.
 - `pixi run lint`, `pixi run test` and `pixi run check-ceilings` pass, and
   `HT-BETA` is ready to merge into `CGS-ALPHA`.
