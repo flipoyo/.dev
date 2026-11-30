@@ -4,11 +4,11 @@
 
 *Branch: HT-BETA*
 
-> **Origin.** The short ticket [data-on-root](../archive/.closedUserTicket/20261130_data-on-root.md), found by DEV1.
+> **Origin.** The short ticket [data-on-root](.closedUserTicket/20261130_data-on-root.md), found by DEV1.
 > DEV1 answered its decisions on 2026-11-30, before the first edit, and asked for a planning ticket and an
 > orchestrator. The ticket is at the end of pile 1 and has no role, because it is not on the HTBS roadmap yet. ORX
 > places it there. It is needed before step A2 of
-> [DvcBackend](HT-BETA_1-4_DEV1_DvcBackend_DevPlanTicket.md).
+> [DvcBackend](../openTickets/HT-BETA_1-4_DEV1_DvcBackend_DevPlanTicket.md).
 
 ## Abstract — read this first
 

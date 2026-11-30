@@ -7,7 +7,7 @@
 > **Decisions — 2026-11-30, DEV1.** C1 to C7 are answered (§7), by DEV1 after discussing the points with NF. D6 is
 > answered: schema 2 is extended. **Decided by DEV1; ORX not consulted yet** (roadmap §6, rule 6), so ORX is told
 > before DvcBackend S1 is pushed. The same goes for DvcBackend D1. A bug is recorded: `data` on the root is dropped
-> (ticket [DataOnRoot](HT-BETA_1-8_DataOnRoot_DevPlanTicket.md)). This banner replaces *"Nothing open is decided
+> (ticket [DataOnRoot](../archive/20261130_DataOnRoot_DevPlanTicket.md)). This banner replaces *"Nothing open is decided
 > here"* in the update below.
 
 > **Ticket update — 2026-11-30, DEV1.** The work of 2026-11-23 to 2026-11-25 was never pushed to `.dev`, so the
@@ -175,7 +175,7 @@ carry them are regrouped so that what can run together is in one ticket, and wha
 |---|---|---|---|---|
 | done | [DataSchema](../archive/20261125_DataSchema_DevPlanTicket.md) | M1 | `data = { backend = "dvc" }` in `.cgs`, `DataSpec`, the `.gts` carrying it (8.14.1) | — |
 | done | [DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md) | M2a (WP-B2, B4, B6, B7) | `DataManager`, the protocol, the results, the fake backend, the client seam (8.14.2) | M1 |
-| 1 | [DvcBackend](HT-BETA_1-4_DEV1_DvcBackend_DevPlanTicket.md) | M2b (WP-B1, B3, B5, B8), and the server alias (its Part B) | the process boundary, `DvcBackend` registered, the `dvc` Pixi feature (with `dvc-ssh`) and CI job; `service = { alias, path }`, missing remote settings added, and no address in clear | M2a; MergeDataEncrypt (done, 8.16.0); *DataOnRoot* before its A2 |
+| 1 | [DvcBackend](HT-BETA_1-4_DEV1_DvcBackend_DevPlanTicket.md) | M2b (WP-B1, B3, B5, B8), and the server alias (its Part B) | the process boundary, `DvcBackend` registered, the `dvc` Pixi feature (with `dvc-ssh`) and CI job; `service = { alias, path }`, missing remote settings added, and no address in clear | M2a; MergeDataEncrypt (done, 8.16.0); *DataOnRoot* (done, 8.16.3) |
 | 2 | [DataRoundTrip](HT-BETA_1-5_DEV1_DataRoundTrip_DevPlanTicket.md) | the HTBS slice of M3–M6 | `status` column, `push` publishes first, `bootstrap`/`initialise`/`pull`/restore materialise last, `release freeze` verifies; the changed-data check, and the update of tracked outputs; the real-DVC scenario | DvcBackend |
 | 3 | [DataWorkspace](HT-BETA_2-7_DEV1_DataWorkspace_DevPlanTicket.md) | rest of M3 and M4, in parallel | `add`/`rm`/`commit` routing, offline `checkout`, `merge`, `launch-release`, the destructive preflight | DataRoundTrip |
 | 4 | [DataPublication](HT-BETA_2-8_DEV1_DataPublication_DevPlanTicket.md) | rest of M5 | `tag` verification, revalidation, the retry path, `artefact:data` | DataWorkspace |
@@ -363,10 +363,10 @@ was. The DevPlan's version 5 follows these answers.
 M2b adds none. `git_repo/data_spec.py` still refuses `service` and cites §7 C2,
 until DvcBackend S1 changes it.
 
-**A bug in M1, found on 2026-11-30.** `data` on the root repository is dropped
-without an error, and the State declares schema 1. Children are not affected.
+**A bug in M1, found on 2026-11-30 and fixed in 8.16.3.** `data` on the root
+repository was dropped without an error, and the State declared schema 1. Children are not affected.
 `ht-synthcase-1` declares it on its root, so its four States under DEV1's
 `TESTING/5…` do not record it. Its data is safe: Git and DVC still track it, and
 the States pin the root's commit. The fix is the ticket
-[DataOnRoot](HT-BETA_1-8_DataOnRoot_DevPlanTicket.md), needed before DvcBackend A2. A workspace
+[DataOnRoot](../archive/20261130_DataOnRoot_DevPlanTicket.md), archived the same day. A workspace
 made before the fix also needs `cgitsync pull <spec>.cgs` once.

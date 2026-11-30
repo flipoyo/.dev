@@ -202,7 +202,7 @@ pushed, and nobody has run `dvc gc --cloud`.
   to be pushed. No test ever sees `dvc add`, `dvc commit` or `dvc push` run on an input.
 - `cgitsync add` updates an existing pointer, creates none, and refuses a pipeline output.
 - Every scenario above also passes with `data` declared on the root (ticket
-  [DataOnRoot](HT-BETA_1-8_DataOnRoot_DevPlanTicket.md)).
+  [DataOnRoot](../archive/20261130_DataOnRoot_DevPlanTicket.md)).
 - `release freeze` with one data repository unavailable writes no `.gts`, no tag and no ledger entry, and names
   the repository.
 - `status` of a Git-only tree is unchanged byte for byte. `status` of a data tree shows `DATA`, and its `--json`

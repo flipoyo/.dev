@@ -9,7 +9,7 @@
 > points with NF. **§5.1 holds the answers. Where they differ from Part B, which is carried word for word, §5.1
 > wins.** The main changes: `service` is a table with an alias and a path; cgitsync adds missing remote settings
 > (step S6, new) and keeps existing ones; schema 2 is extended; and the root must keep its `data` before A2 (ticket
-> [DataOnRoot](HT-BETA_1-8_DataOnRoot_DevPlanTicket.md)). **D1 and the schema change shared rules, and ORX has not
+> [DataOnRoot](../archive/20261130_DataOnRoot_DevPlanTicket.md)). **D1 and the schema change shared rules, and ORX has not
 > been consulted yet.** D8 is new, and answered the same day.
 
 > **Ticket update — 2026-11-30, DEV1.** Brings in the DvcBackend ticket split from DataBackendContract on 2026-11-23,
@@ -54,8 +54,8 @@ Nothing in DataRoundTrip can run until a backend exists and knows where its remo
 
 **Who it is for.** The worker and orchestrator. ORX is told about D1 and the schema (§5.1).
 
-**What you need to do with it.** Read §5.1, then follow §3. A1, S1, S3 and the root fix can start now. A2 needs A1
-and the root fix. S6 needs S2, and S5 needs S6. Tell ORX about D1 before A1 is pushed, and about the schema before
+**What you need to do with it.** Read §5.1, then follow §3. The root fix is done (8.16.3). A1, S1 and S3 can start now.
+A2 needs A1. S6 needs S2, and S5 needs S6. Tell ORX about D1 before A1 is pushed, and about the schema before
 S1 is pushed.
 
 ```mermaid
@@ -85,12 +85,12 @@ graph LR
 - `git_repo/data_spec.py`: `DataSpec` with `backend = "dvc"` only. `git-lfs` is reserved; `service` and `paths` are
   refused as not implemented, `service` with the words *"wait for DataArchitecture §7 C2"*. C2 is answered
   (§5.1), so step S1 removes that message.
-- **The root repository loses its `data`.** `_apply_repo_identity` (`tree/git_tree.py`), which fills in the root's
+- **The root repository lost its `data` (fixed by DataOnRoot, 8.16.3).** `_apply_repo_identity` (`tree/git_tree.py`), which fills in the root's
   entry, does not copy it. A `data` declared on `relative_path = "."` is accepted and dropped without an error, and
   the State declares schema 1. `ht-synthcase-1` keeps its results in its root, so its data would never reach a
   backend. Reproduced in memory on 8.16.2 (2026-11-30). After the fix, a workspace made before it also needs
   `cgitsync pull <spec>.cgs` once: its latest `.gts` has no `data` for the root, and prevails over the `.cgs`. The fix is the ticket
-  [DataOnRoot](HT-BETA_1-8_DataOnRoot_DevPlanTicket.md), needed by A2.
+  [DataOnRoot](../archive/20261130_DataOnRoot_DevPlanTicket.md), archived 2026-11-30.
 - **No command can check a data remote today.** Every command with an `INSPECT` phase (`validate`, `discover`,
   `status`, `view-tree`, `verify`) is offline, so `DataContext(offline=False)` changes nothing. `bootstrap`,
   `initialise`, `push` and `release load` have no `INSPECT` phase, and asking for one raises `ValueError`. S2 and
@@ -176,7 +176,7 @@ S1–S4 are §B3's steps 1–4, changed by §5.1. S5 and S6 are new. *DataOnRoot
 | Wave | Step | Needs |
 |---|---|---|
 | 1 | **A1** the process boundary; **S1** `DataService`, the alias in `DataSpec`; **S3** the refusal of an address in clear | Nothing open. ORX is told about D1 before A1 is pushed, and about the schema before S1 is pushed |
-| 2 | **A2** `DvcBackend` and its registration; **S2** `DvcBackend` binds the alias | A2: A1 and *DataOnRoot*. S2: A2, S1 |
+| 2 | **A2** `DvcBackend` and its registration; **S2** `DvcBackend` binds the alias | A2: A1 (*DataOnRoot* is done, 8.16.3). S2: A2, S1 |
 | 3 | **A3** the `dvc` feature and the CI job; **S6** cgitsync adds missing remote settings | A3: A2. S6: S2 |
 | 4 | **S5** the install reports the remote; **S4** docs and the test tree; **A4** specs and ceilings | S5: S2, S6. S4: S2, S3, S6. A4: all |
 
