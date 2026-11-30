@@ -29,9 +29,9 @@ graph LR
         C["1-1 CheckoutBareTip"] --> M["1-2 MergeDataEncrypt"] --> N["1-3 NestedInstall"]
     end
     subgraph DEV1["DEV1 — data class and its coupling"]
-        V1["1-4 DvcBackend<br/>A1, S1, A2, A3"] --> V3["1-4 DvcBackend<br/>S3, then S2, S4, S5"] --> R["1-5 DataRoundTrip"]
+        V["1-4 DvcBackend<br/>Part A: A1 to A4<br/>Part B: S1 to S5"] --> R["1-5 DataRoundTrip"]
     end
-    M -->|"G2: git-crypt on HT-BETA"| V3
+    M -->|"G2: git-crypt on HT-BETA"| V
     N --> H["1-6 HtbsReady (ORX)"]
     R --> H
     H -->|"G4"| P["HTBS pins HT-BETA vX"]
@@ -40,14 +40,15 @@ graph LR
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
     class C,M,N done;
-    class V1,V3 ready;
+    class V ready;
     class R,H,P waiting;
 ```
 
 **Colors.** Green: archived. Blue: ready, every ticket it waits for is archived, so someone can start it now.
 Grey: waiting. Whoever archives a roadmap ticket recolors its node and updates the *Status* column of §3 in the same
-change (TICKETLIFECYCLE §8). *As of 2026-11-27: CheckoutBareTip, MergeDataEncrypt and NestedInstall (the whole DEV2 lane) are archived, so
-DvcBackend (DEV1) is the one ticket ready; DataRoundTrip waits for it.*
+change (TICKETLIFECYCLE §8). *As of 2026-11-30: CheckoutBareTip, MergeDataEncrypt and NestedInstall (the whole DEV2 lane) are archived, so
+DvcBackend (DEV1) is the one ticket ready; DataRoundTrip waits for it. A color counts tickets, not decisions: some
+DvcBackend steps still wait for a decision (§7.1).*
 
 ---
 
@@ -83,24 +84,26 @@ openTickets/<branch>_<priority>-<rank>_<ROLE>_<Name>_DevPlanTicket.md
 | [CheckoutBareTip](../archive/20261127_CheckoutBareTip_DevPlanTicket.md) | DEV2 | done | — (**archived 2026-11-27, cgitsync 8.15.1: gate G1 reached**) | MergeDataEncrypt | every space (stable derived branches) |
 | [MergeDataEncrypt](../archive/20261127_MergeDataEncrypt_DevPlanTicket.md) | DEV2 | done | CheckoutBareTip (**archived and committed 2026-11-27, cgitsync 8.16.0: gate G2 reached**) | NestedInstall; DvcBackend S3 and S2's locked hint (G2) | the gate space (encrypted server addresses) |
 | [NestedInstall](../archive/20261127_NestedInstall_DevPlanTicket.md) | DEV2 | done | MergeDataEncrypt (both edit `orchestre/installer.py`) | HtbsReady | P1, C1, D3 |
-| [HT-BETA_1-4 DvcBackend](../openTickets/HT-BETA_1-4_DEV1_DvcBackend_DevPlanTicket.md) | DEV1 | ready | **nothing for A1, S1, A2, A3**: they start now, on 8.14.2's `DataManager`. **G2 for S3**, and for S2's locked-snippet hint (G2 is reached: S3 may start) | DataRoundTrip | G, C1, gate |
-| [HT-BETA_1-5 DataRoundTrip](../openTickets/HT-BETA_1-5_DEV1_DataRoundTrip_DevPlanTicket.md) | DEV1 | waiting | DvcBackend archived (G3) | HtbsReady | G, C1, E1 |
+| [HT-BETA_1-4 DvcBackend](../openTickets/HT-BETA_1-4_DEV1_DvcBackend_DevPlanTicket.md) | DEV1 | ready | **No open ticket**: it builds on 8.14.2's `DataManager`, and G2 is reached. Each step waits for the steps and decisions its §3 lists. **A1 needs only its D1.** The decisions are in §7.1 | DataRoundTrip | G, C1, gate |
+| [HT-BETA_1-5 DataRoundTrip](../openTickets/HT-BETA_1-5_DEV1_DataRoundTrip_DevPlanTicket.md) | DEV1 | waiting | DvcBackend archived (G3), then DataArchitecture §7 C1 and its own RD1 to RD9 (§7.1) | HtbsReady | G, C1, E1 |
 | [HT-BETA_1-6 HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md) | ORX | waiting | all five above (G4) | HTBS's pin | all |
 
 **After the goal (pile 2, DEV1, not needed by HTBS):** DataWorkspace, DataPublication, DataAcceptance, under
-DataArchitecture. **ORX bookkeeping:** DataSchema and DataBackendContract landed in 8.14.1 and 8.14.2. They wait
-only for their records to be archived.
+[DataArchitecture](../openTickets/HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md). **Done before this roadmap:**
+[DataSchema](../archive/20261125_DataSchema_DevPlanTicket.md) (8.14.1) and
+[DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md) (8.14.2), both archived on
+2026-11-30. What is left to check about their records is in HtbsReady §1.1.
 
-**The two lanes run side by side from day one.** DEV1 has four steps of DvcBackend to do before it needs anything
-from DEV2. DEV2's three tickets touch no data file.
+**The two lanes were planned to run side by side.** DEV2's three tickets touched no data file and are archived. No
+DvcBackend step waits for DEV2 any more. What holds steps back now is their order and the decisions of §7.1.
 
 ## 4. The gates — where ORX syncs the plan
 
 | Gate | When | ORX does |
 |---|---|---|
-| **G0** | This roadmap is accepted | DEV1 gets access (§6), the §7 points are settled |
+| **G0** | This roadmap is accepted | DEV1 gets access (§7), the §7 points are settled (those of §7.1 are settled before the steps they block) |
 | **G1** (reached 2026-11-27) | CheckoutBareTip archived | Confirm a fresh `checkout` of every branch is stable. DEV1 pulls |
-| **G2** (reached 2026-11-27, 8.16.0) | MergeDataEncrypt archived | Tell DEV1 that S3 may start. `data-encrypt` is closed (its D4) |
+| **G2** (reached 2026-11-27, 8.16.0) | MergeDataEncrypt archived | Tell DEV1 that no ticket holds S3 back any more (it needs SD1 and SD3). `data-encrypt` is closed (its D4) |
 | **G3** | DvcBackend archived | DataRoundTrip may start |
 | **G4** | NestedInstall and DataRoundTrip archived | Start HtbsReady |
 
@@ -108,7 +111,8 @@ At each gate ORX re-ranks the piles, updates §3, and commits the change in `.de
 
 ## 5. Where the two lanes touch the same files
 
-Most of the work is apart: DEV1 is in `git_repo/data_spec.py`, `tree/data_manager.py` and the new `dvc_backend.py`;
+Most of the work is apart: DEV1 is in `git_repo/data_spec.py`, `tree/data_manager.py`, `tree/data_command.py`
+and the new `dvc_backend.py`;
 DEV2 in `git_repo/git_branch.py`, `tree/operations/branch.py` and `tree/discovery.py`. Four places are shared, and
 whoever lands second adapts:
 
@@ -116,7 +120,7 @@ whoever lands second adapts:
 |---|---|---|
 | `orchestre/installer.py`, end-of-install report | NestedInstall N1 (adopted clone), CheckoutBareTip's report block | DvcBackend S5, DataRoundTrip R3 (data line per repository) |
 | `orchestre/reporting.py`, `status` columns | MergeDataEncrypt (`CRYPT`) | DataRoundTrip R1 (`DATA`) |
-| `tree/operations/push.py` | MergeDataEncrypt (`EncryptionGuard`) | DataRoundTrip R2 (publish first, beside it) |
+| `tree/operations/push.py` | MergeDataEncrypt (`EncryptionGuard`) | DvcBackend S3 (no address in clear), DataRoundTrip R2 (publish first, beside it) and R4 (`release freeze`, RD8) |
 | `scripts/ceiling_baseline.json`, `CHANGELOG.md`, the version files | every release | every release |
 
 The last row is the one that collides every time. That is what §6's commit rule is for.
@@ -152,3 +156,25 @@ The last row is the one that collides every time. That is what §6's commit rule
   push must pull first. ORX decides whether that is enough, or whether DEV1's workspace gets a memory of its own.
 - **DEV1's test data:** a DVC remote for tests (a temporary filesystem remote suffices for every ticket) and, for
   HtbsReady only, access to the HTBS VPS by its SSH alias.
+
+### 7.1 Decisions the data lane waits for (2026-11-30)
+
+None is answered yet. The options and recommendations are in the tickets, not here. C1 to C7 are the points of
+[DataArchitecture](../openTickets/HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md) §7, which NF answers. They are
+not the HTBS steps of §3's last column, which also has a C1.
+
+| Decision | Who answers | Blocks |
+|---|---|---|
+| DvcBackend D1: where data processes start | DEV1, and ORX too if it changes the digest's one-`subprocess`-module rule | DvcBackend A1 |
+| DvcBackend D4: where `DvcBackend` lives | DEV1 | DvcBackend A2 |
+| DvcBackend D2: the DVC version pin | DEV1 | DvcBackend A3 |
+| C6, with DvcBackend D7: `dvc-ssh` and the feature's name | NF, with DEV1 | DvcBackend A3, and the SSH test (DataAcceptance D4) |
+| C2, with DvcBackend SD1, SD2, SD5 and D5: the server alias, and who writes the remote | NF, with DEV1 | DvcBackend S1 |
+| DataArchitecture D6: the integrity schema when `data` gains a key | DEV1 and ORX (a stored format) | DvcBackend S1, DataWorkspace's `data.paths` |
+| DvcBackend SD1 and SD3: the alias, and which files and patterns the address check covers | DEV1 (SD1 with NF, as part of C2) | DvcBackend S3 |
+| DvcBackend D6: how a command checks a data remote | DEV1 | DvcBackend S2 and S5 |
+| DvcBackend D3: what an unreachable remote does to an install | DEV1 | DvcBackend S5 |
+| C1: extended commands, or `cgitsync data …` | NF | DataRoundTrip |
+| DataRoundTrip RD1 to RD9, including the order of `release freeze` (RD8) | DEV1 | DataRoundTrip |
+| C4: `data verify` and `data diff` | NF | No roadmap ticket. The POC's bit-for-bit check needs `data diff`, which no ticket carries |
+| C3, C5, C7: the `htdata-1` contract, where the code lives, review and version | NF | No roadmap ticket |

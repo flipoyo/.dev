@@ -4,6 +4,10 @@
 
 *Branch: HT-BETA*
 
+> **Ticket update — 2026-11-30, DEV1, with ORX's agreement.** DataSchema and DataBackendContract are archived, so
+> §1.1 keeps only the check of their records. §1.2 names the decision its alias depends on, and says which test on
+> another host it covers. The other checks, the rank and the role are unchanged.
+
 > **From the owner, 2026-11-27** (short ticket [htbs-roadmap](../archive/.closedUserTicket/20261127_htbs-roadmap.md)):
 > the data class and DVC serving are developed by a collaborator, DEV1; DEV2 holds the other mandatory work; ORX
 > holds the sync of the DevPlanTickets towards the goal. This is ORX's ticket. It is the last step of the
@@ -14,8 +18,8 @@
 **The one-line version.** When the five DEV tickets of the HTBS roadmap are archived, ORX checks the result
 against HTBS's real trees, gives HTBS a ComplexGitSync version to pin, and closes the dependencies HTBS filed.
 
-**What this document is.** The acceptance of the whole roadmap, and the bookkeeping only ORX does: archiving the
-two landed data tickets, and closing the dependency short tickets on HTBS's side.
+**What this document is.** The acceptance of the whole roadmap, and the bookkeeping only ORX does: checking the
+records of the two archived data tickets, and closing the dependency short tickets on HTBS's side.
 
 **Why it exists.** Each DEV ticket proves its own part, mostly on local bare remotes and synthetic data. None
 proves that HTBS's own `.cgs` files install and run end to end. That is the claim HTBS relies on when it moves its
@@ -40,8 +44,10 @@ graph LR
 ## 1. Steps
 
 1. **Bookkeeping, at any time before the end.**
-   - Archive DataSchema and DataBackendContract once their orchestrator's records are on the shared memory
-     (`pixi run check-tickets` names them `ok`).
+   - [DataSchema](../archive/20261125_DataSchema_DevPlanTicket.md) and
+     [DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md) were archived on 2026-11-30.
+     On that day their orchestrator's records were still pending on DEV1's machine. Once DEV1 has published them
+     (roadmap §6, rule 5), check that `pixi run check-tickets` names both `ok` on ORX's machine.
    - After each DEV ticket is archived, re-rank the pile and update the roadmap's table (status column).
 2. **Check HTBS's trees on the last `HT-BETA` release**, from clean directories:
    - `bootstrap .config/htbs-dev-beta.cgs` ends `READY` with `errors=0`. The CaWaQS libraries are on `cawaqs_4X`
@@ -49,8 +55,10 @@ graph LR
    - A nested `.cgs` that declares ComplexGitSync installs without deleting it, and its States record its commit
      (NestedInstall).
    - On `ht-synthcase-1`'s shape: the TwinLaunch report's steps F and G run as `cgitsync push`, `initialise`,
-     `release freeze` and `release load`, with the DVC remote named by its alias, and no `dvc` typed. A restore on
-     a second machine matches `sha256sum` file by file (HtbsFirstSpecs step G).
+     `release freeze` and `release load`, with the DVC remote named by its alias, and no `dvc` typed. The alias is
+     the proposed answer to DataArchitecture §7 C2; if NF answers otherwise, this check follows that answer. The
+     remote is on the HTBS VPS, so this is also the check with a remote on another host (DataAcceptance D4). A
+     restore on a second machine matches `sha256sum` file by file (HtbsFirstSpecs step G).
 3. **Hand the version over.** Tell HTBS the version to pin (`HT-BETA` vX), and close the five
    `dependency/CGS/` short tickets in HTAS's `DevTickets/`. That is done in HTAS's own development space, with
    HtbsFirstSpecs' dependency table updated there.

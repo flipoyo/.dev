@@ -69,7 +69,7 @@ graph LR
 
 ---
 
-## 1. The order (from DataMaterialisation §1 and DataPublication §1)
+## 1. The order (from DataWorkspace §B1 and DataPublication §1)
 
 | Command | Order | On a data failure |
 |---|---|---|
@@ -100,7 +100,7 @@ still be needed. `data verify` is only partly covered here, and `data diff` is n
 
 ## 2. Steps
 
-- **R1. `status` gains a `DATA` column** (DataAuthoring §3, WP-A5, RD1). The column is printed only when the tree
+- **R1. `status` gains a `DATA` column** (DataWorkspace §A3, WP-A5, RD1). The column is printed only when the tree
   holds a data repository, with a legend. Its values are the `DataResult` states, offline. `--json` gains a field
   and reinterprets none. `view-tree` marks a data repository `[DVC]` without walking its files.
   `status_render.py` owns the words.
@@ -109,7 +109,7 @@ still be needed. `data verify` is only partly covered here, and `data diff` is n
   pushed. A commit made outside cgitsync whose pointers name an object neither the cache nor the remote has is
   refused by name: repository, pointer file, *"not in the remote"*. The check needs `inspect(offline=False)`, which
   `push` cannot ask for yet (RD9). The refusal sits beside EncryptionGuard's, after the push preflight.
-- **R3. `bootstrap`, `initialise`, `pull` and restore materialise last** (DataMaterialisation §1, WP-M1 and the
+- **R3. `bootstrap`, `initialise`, `pull` and restore materialise last** (DataWorkspace §B1, WP-M1 and the
   restore part of WP-M5, RD3, RD4). After the Git side has settled on its final revision, `materialize` runs with
   the network allowed. A restore checks that the bytes are present before reporting `READY`
   (RD9). Whether `pre_git_change` runs before `initialise` and `pull` is RD7. The install report
@@ -153,13 +153,13 @@ still be needed. `data verify` is only partly covered here, and `data diff` is n
 
 ## 4. Decisions for the owner
 
-- **RD1** (DataAuthoring D1). How does the data state reach `status`: a column, a suffix on `LOCAL`, or a second
+- **RD1** (DataWorkspace AD1). How does the data state reach `status`: a column, a suffix on `LOCAL`, or a second
   line? Its recommendation: a column, printed only when there is data.
 - **RD2** (DataPublication D1). Does `push` publish data by default? Its recommendation: yes, with no flag to skip.
   The Git half alone is `git push`.
-- **RD3** (DataMaterialisation D2). `pull` when materialisation fails after a successful Git sync? Its
+- **RD3** (DataWorkspace MD2). `pull` when materialisation fails after a successful Git sync? Its
   recommendation: report partial readiness, never roll back Git, never report success.
-- **RD4** (DataMaterialisation D4). Which command is named on a cache miss? Its recommendation: the one that fits
+- **RD4** (DataWorkspace MD4). Which command is named on a cache miss? Its recommendation: the one that fits
   (`pull`, or `release load` during a restore).
 - **RD5** (DataPublication D3). The shape of a partial failure? Its recommendation: `RepoOutcome` per repository.
   This review adds: `TreePartialFailure` for the tree, as push already does.
