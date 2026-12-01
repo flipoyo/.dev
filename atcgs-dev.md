@@ -91,6 +91,16 @@ AdditionalSpecs §4–§5, chooses the level and runs `pixi run bump-version`, a
 with `pixi run cgitsync self-history add --ticket <Name>` (score out of 100: 33 spec respect, 33
 gating, 34 quality, always shown with its maxima).
 
+**Parallel lanes** ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.3). A
+ticket that lists lanes is implemented by one worker per lane, each launched with the Agent
+tool and `isolation: "worktree"`, all ready lanes in one message. The orchestrator freezes the
+shared interfaces in AdditionalSpecs first, quotes each lane and then the merged whole, writes
+one record per lane, and runs `bump-version` once. A lane's worktree is a copy of the public
+atCGS only: it holds no `.agent/` mount and no `./ComplexGitSync`, so a lane owns files of
+atCGS, never a spec, a ticket or a version file; those stay with the lead and the
+orchestrator. Files several lanes add to (`REFERENCE.md`, `CHANGELOG.md`) are reconciled at the
+merge. A lane is never worth it when two lanes would edit the same file.
+
 **The gate.** `cgitsync commit` refuses to add a planning ticket archived on or after
 2026-10-09 at the top of `DevTickets/archive/` with no orchestrator's record (ComplexGitSync's
 `TicketGate`). A ticket the owner dropped opens with
