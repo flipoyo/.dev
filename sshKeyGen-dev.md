@@ -80,6 +80,13 @@ above and AdditionalSpecs §4–§5, chooses the level and runs `pixi run bump-v
 writes the record with `pixi run cgitsync self-history add --ticket <Name>` (score out of
 100: 33 spec respect, 33 gating, 34 quality, always shown with its maxima).
 
+**Parallel lanes** ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.3). A
+ticket that lists lanes is implemented by one worker per lane, each launched with the Agent
+tool and `isolation: "worktree"`, all ready lanes in one message. The orchestrator freezes
+the shared interfaces in AdditionalSpecs first, quotes each lane and then the merged whole,
+writes one record per lane, and runs `bump-version` once. Files several lanes add to
+(`cli.py`'s subcommand table, `__init__.py`'s `__all__`) are reconciled at the merge.
+
 **The gate.** `cgitsync commit` refuses to add a planning ticket archived on or after
 2026-10-09 with no orchestrator's record (ComplexGitSync's `ticket_gate.py`; the date is
 ComplexGitSync's and is not set per project). A ticket the owner dropped opens with

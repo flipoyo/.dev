@@ -2,7 +2,7 @@
 
 *Created: 2026-12-01*
 
-*Revised: 2026-12-01 — the tutorial "Get your keys and accounts organised", `doctor` inside the UniversalKey, and the revision of every tutorial (owner)*
+*Revised: 2026-12-01 — the tutorial "Get your keys and accounts organised", `doctor` inside the UniversalKey, and the revision of every tutorial (owner); then the work in parallel lanes (§5), with D8–D10*
 
 *Branch: HT-BETA*
 
@@ -17,7 +17,8 @@ should. A new tutorial, *Get your keys and accounts organised*, walks through it
 
 **What this document is.** The request (§1), what exists today, with the audit of
 2026-12-01 (§2), the design (§3), the tutorials (§4), the work in milestones (§5), the
-decisions for the owner (§6), acceptance (§7) and what is out of scope (§8).
+decisions for the owner (§6), acceptance (§7) and what is out of scope (§8). §5 splits the
+work into parallel lanes behind three frozen interfaces.
 
 **Why it exists.** On 2026-12-01 a commit pushed by the account `flipoyo` showed on
 GitHub as `quantic-btc`, because a repository-level `user.email` was an address verified
@@ -29,7 +30,9 @@ them.
 
 **Who it is for.** The owner, and the agent who implements it.
 
-**What you need to do with it.** Pile 1, rank 1. Answer §6 before M2; M1 needs only D7.
+**What you need to do with it.** Pile 1, rank 1. D8 and D9 come first: they unlock every
+lane (§5). Plain `doctor`, the forge client and the tutorial's first sections can start
+before them. The M1–M5 labels below name pieces of work; §5.3 says which release ships each.
 
 ```mermaid
 graph LR
@@ -231,19 +234,102 @@ It explains why the boundary is the repository and not the hour (§1), in two se
 | `docs/ssh-git-guide.md` | `Host` per account, `insteadOf`, `includeIf`, ssh signing: the git side of Tutorial 5 | M3, M5 |
 | `README.md` | One use-case line: *several accounts, keys everywhere: Tutorial 5* | M1 |
 
-## 5. The work
+## 5. The work, in parallel lanes
 
-| Milestone | Delivers | Tutorials | Needs §6 |
+### 5.1 What depends on what
+
+The milestones are releases, not a work order. Most of the work behind them is independent
+once three interfaces are frozen; only those three are on the critical path.
+
+| Interface | Frozen at | Who needs it |
+|---|---|---|
+| **I1 — The UniversalKey payload v2**: where identities and tokens go inside the file, so that atCGS neither breaks on them nor erases them (atCGS reads a list of `{repo, role, private}` and, on `reseal`, rewrites the file from its keys alone) | G0, with D8 | every lane that reads or writes identities or tokens |
+| **I2 — The `Finding` record**: severity, what, where, fix command; how `doctor` prints it and `--json` | G0 | DOC, and each lane that adds a check |
+| **I3 — The identity model**: `Identity` fields (3.1) and the `identities.toml` view | G0, with D1, D5 | ID, CFG, FORGE, DOC |
+
+### 5.2 The lanes
+
+Each lane is one role (TICKETLIFECYCLE §2.4, §8) and, under `implement`, one worker subagent
+in its own git worktree. Lanes touch disjoint files once D9 splits the module.
+
+| Lane | Holds | Files (after D9) | Starts | Waits for |
+|---|---|---|---|---|
+| **ORX** | G0: freeze I1–I3 and write them in AdditionalSpecs; the gates; quotes each lane; merges; versions; archives | specs, this ticket, roadmap | first | the owner's D1, D5, D7, D8, D9 |
+| **DEV1 · ID** | Identities and tokens in the UniversalKey (I1, I3), `genkey identity add/list/show/bind/token`, the `includeIf` files (3.1, 3.2) | `keygen.py` (UniversalKey payload), `identity.py` | G0 | — |
+| **DEV2 · DOC** | `genkey doctor`, plain then `--universal` (3.5): the checks, the fix commands, fake trees in tests | `doctor.py`, `tests/test_doctor.py` | **now**: the plain depth needs no frozen interface but I2, which it proposes | G0 for I2; DEV1's API for `--universal` checks |
+| **DEV3 · CFG** | ssh aliases per account, `insteadOf`, migration of duplicate `Host` blocks (3.3); `gpg.format = ssh` (M5) | `sshconfig.py`, `gitconfig.py` | G0 | D3; D4 for signing |
+| **DEV4 · FORGE** | The forge client for `push-key` (3.4): GitHub first, scopes check, against a local fake HTTP server (no network in tests) | `forge.py`, `tests/test_forge.py` | **now**, on GitHub's documented API | D6; I1 for reading the token |
+| **EDIT** | TUTOS/05, each section as its lane lands; the §4.2 revisions; CHANGELOG prose | `TUTOS/`, `docs/`, `README.md` | **now**: section 1–2 from 3.5's spec | each lane's CLI, before its release |
+
+```mermaid
+graph LR
+    G0["G0 · ORX<br/>freeze I1 I2 I3<br/>D1 D5 D7 D8 D9"]
+    DOC1["DEV2 · doctor<br/>plain depth"]
+    FORGE["DEV4 · forge client<br/>fake server"]
+    ED1["EDIT · TUTOS/05 §1-2"]
+    ID["DEV1 · identities,<br/>tokens in ukey"]
+    CFG["DEV3 · aliases,<br/>includeIf writer"]
+    DOC2["DEV2 · doctor --universal"]
+    PUSH["DEV1+DEV4 · push-key"]
+    SIGN["DEV3 · signing"]
+    R1["M1 release"] 
+    R2["M2-M3 release"]
+    R3["M4-M5 release"]
+
+    DOC1 --> R1
+    ED1 --> R1
+    G0 --> ID
+    G0 --> CFG
+    G0 --> DOC2
+    ID --> DOC2
+    ID --> PUSH
+    FORGE --> PUSH
+    CFG --> SIGN
+    ID --> R2
+    CFG --> R2
+    DOC2 --> R2
+    PUSH --> R3
+    SIGN --> R3
+
+    classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
+    classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
+    class DOC1,FORGE,ED1,G0 ready;
+    class ID,CFG,DOC2,PUSH,SIGN,R1,R2,R3 waiting;
+```
+
+*Blue: can start today, 2026-12-01. Grey: waits for what points to it.*
+
+### 5.3 Waves and releases
+
+| Wave | In parallel | Gate at its end | Release |
 |---|---|---|---|
-| **M1 Doctor** | `genkey doctor` without a secret (3.5, first depth), tests on fake `~/.ssh`/`~/.gitconfig` trees | TUTOS/05 §1–2; README, TUTOS/README, 01 and 04 pointers | D7 |
-| **M2 Profiles and bindings** | Identities in the UniversalKey and `identities.toml`, `genkey identity add/list/show/bind`, `doctor --universal` (3.1, 3.2, 3.5) | TUTOS/05 §3, §4, §6 (keys); 02, 03 | D1, D2, D5 |
-| **M3 Aliases** | One `Host` per account, `insteadOf`, migration of duplicate `Host github.com` (3.3) | TUTOS/05 §5; 01; ssh-git-guide | D3 |
-| **M4 Propagation** | `genkey identity token`, `genkey push-key` for account, signing and deploy keys (3.4) | TUTOS/05 §6 (tokens), §7, §9; 02, 04 | D4, D6 |
-| **M5 Signing** | `gpg.format = ssh` per identity; `doctor` checks *Verified* | TUTOS/05 §8; ssh-git-guide | D4 |
+| **W0** | ORX freezes I1–I3 (needs D8, D9); DEV2 builds plain `doctor`; DEV4 builds the forge client on a fake server; EDIT writes TUTOS/05 §1–2 and the M1 pointers | **G1**: plain `doctor` finds §2's four findings, lint, test | **M1** (minor) |
+| **W1** | DEV1 identities and tokens; DEV3 aliases and the `includeIf` writer; DEV2 `doctor --universal` on DEV1's API (stubbed until it lands); EDIT §3–6 | **G2**: the §7 loop ends in *nothing to fix* on the §2 state, minus tokens | **M2 + M3** together (minor) |
+| **W2** | DEV1 + DEV4 `push-key`; DEV3 signing; EDIT §7–9 and the §4.2 revisions | **G3**: §7 in full | **M4 + M5** together (minor) |
 
-Each milestone is a minor release merged from `HT-BETA` to `main`, with its CHANGELOG
-entry and its tutorial sections. A milestone is not done while a tutorial it lists still
-says something the release no longer does.
+Three releases instead of five, because lanes that finish together ship together. Each gate
+is one orchestrator quote of every lane merged into `HT-BETA`, as AgentConduct §4 asks, with
+one record per lane.
+
+### 5.4 Running the lanes
+
+`implement GitIdentities` follows `CLAUDE.md`'s orders for a ticket with lanes, and
+AgentConduct §4.3: the orchestrator (ORX) freezes I1–I3 at G0; the lead launches every ready
+lane of the wave at once, each in its own worktree on the files of §5.2; a lane waiting for
+another codes against the frozen interface with a stub; ORX quotes each lane, then the
+merged wave at its gate, writes one record per lane (`--ticket GitIdentities`), and bumps
+once per release. `cli.py`'s subcommand table and `__init__.py`'s `__all__`, which several
+lanes add to, are reconciled at each merge.
+
+Each release is a minor merged from `HT-BETA` to `main`, with its CHANGELOG entry and its
+tutorial sections. A release is not done while a tutorial it lists still says something
+the release no longer does.
+
+| Old milestone | Now in |
+|---|---|
+| M1 Doctor | W0 → M1 |
+| M2 Profiles and bindings, M3 Aliases | W1 → one release |
+| M4 Propagation, M5 Signing | W2 → one release |
 
 ## 6. Decisions for the owner
 
@@ -266,6 +352,24 @@ says something the release no longer does.
   which opens the UniversalKey in memory, read-only, and never rewrites it; plain `doctor`
   asks for nothing. The alternative, no secret ever, leaves §3.5's second table to the user
   reading `genkey list` by hand, and section 6 of the tutorial without its guide.
+- **D8 — Where identities and tokens live inside the UniversalKey** (I1, blocks G0). atCGS
+  1.13.2-alpha reads the payload as a list of `{repo, role, private}` and its `reseal`
+  rewrites the file from that list alone: an identity put in the list breaks atCGS, and one
+  put beside it is erased by atCGS's next write. Options: (a) a second length-prefixed block
+  after the key list, plus a rule in the rename-uKey ticket that atCGS keeps it on reseal;
+  (b) entries in the list with a reserved `role` (`genkey:identity`, `genkey:token`) that
+  atCGS skips, also asked in rename-uKey; (c) a second file, `~/.cgs/.ukey/<uid>.id.ukey`,
+  sealed the same way, that atCGS never opens. Proposed: (c), the only one that needs
+  nothing from atCGS and cannot be erased by it.
+- **D9 — Split `keygen.py` for parallel lanes** (blocks G0). AdditionalSpecs §1 keeps all the
+  logic in one module so atCGS can vendor it whole. Proposed: `keygen.py` keeps what atCGS
+  needs (derivation, `SshKey`, the UniversalKey); `doctor.py`, `identity.py`, `forge.py`,
+  `sshconfig.py`, `gitconfig.py` hold one class each and import `keygen.py`, never the
+  reverse. Without the split, lanes edit one file and run one after the other.
+- **D10 — A roadmap, or one ticket.** TICKETLIFECYCLE §8 gives several developers a roadmap,
+  `DevTickets/Roadmap/GitIdentities_Roadmap.md`, and one ticket per lane with its role in
+  the name (`HT-BETA_1-1_ORX_…`, `HT-BETA_1-2_DEV2_Doctor_…`). Proposed: yes, written by ORX
+  at G0, this ticket becoming the ORX ticket; or keep this one ticket with §5 as the plan.
 
 ## 7. Acceptance
 
@@ -275,17 +379,17 @@ says something the release no longer does.
 - `genkey doctor --universal` changes no file either, the UniversalKey included (same
   bytes before and after), and the master password appears in no argv, environment or log
   (S6, tested).
-- After M2–M4, starting from the §2 state and following only the commands `doctor` prints,
+- After W2, starting from the §2 state and following only the commands `doctor` prints,
   `doctor --universal` ends with *nothing to fix*, and the UniversalKey holds every key and
   token every identity names.
-- After M2–M3, in a repository bound to `perso`, `git commit` uses `flipoyo@pm.me`, `git
+- After W1, in a repository bound to `perso`, `git commit` uses `flipoyo@pm.me`, `git
   push` authenticates as `flipoyo` with the perso key, and `doctor` reports nothing; the
   same holds for `pro` in a repository bound to it, with no command typed in between.
-- After M4, `genkey push-key --deploy-key flipoyo/adminSys` on a server replaces TUTOS/04
+- After W2, `genkey push-key --deploy-key flipoyo/adminSys` on a server replaces TUTOS/04
   step 2, and the token never appears in a process list, an environment, a log or a file
   outside the UniversalKey (S6, tested).
-- After M5, a commit from each identity shows *Verified* under the right account.
-- TUTOS/05 exists from M1; at each release, every command it shows runs as written, and
+- After W2, a commit from each identity shows *Verified* under the right account.
+- TUTOS/05 exists from the M1 release; at each release, every command it shows runs as written, and
   each tutorial of §4.2 says nothing the release no longer does.
 - No hour-based rule exists anywhere in the code or the docs, except to say why not (§1).
 
