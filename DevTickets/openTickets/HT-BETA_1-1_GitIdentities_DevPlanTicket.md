@@ -2,7 +2,7 @@
 
 *Created: 2026-12-01*
 
-*Revised: 2026-12-01 — the tutorial "Get your keys and accounts organised", `doctor` inside the UniversalKey, and the revision of every tutorial (owner); then the work in parallel lanes (§5), with D8–D10*
+*Revised: 2026-12-01 — the tutorial "Get your keys and accounts organised", `doctor` inside the UniversalKey, and the revision of every tutorial (owner); then the work in parallel lanes (§5), with D1–D10 decided on 2026-12-02*
 
 *Branch: HT-BETA*
 
@@ -20,25 +20,24 @@ should. A new tutorial, *Get your keys and accounts organised*, walks through it
 decisions for the owner (§6), acceptance (§7) and what is out of scope (§8). §5 splits the
 work into parallel lanes behind three frozen interfaces.
 
-**Why it exists.** On 2026-12-01 a commit pushed by the account `flipoyo` showed on
-GitHub as `quantic-btc`, because a repository-level `user.email` was an address verified
-on that other account; and every push from the owner's workstation used a key labelled
-`minesparis` because the key the first `Host github.com` block named had gone. Identities
+**Why it exists.** On 2026-12-01 a commit pushed by one forge account showed on the forge
+as another account, because a repository-level `user.email` was an address verified on
+that other account; and every push from the owner's workstation used a key labelled for
+another context because the key the first `Host github.com` block named had gone. Identities
 matter beyond comfort: who wrote what, for whom, is evidence of intellectual property
 (employer, the owner, a future company). Today nothing declares them and nothing checks
 them.
 
 **Who it is for.** The owner, and the agent who implements it.
 
-**What you need to do with it.** Pile 1, rank 1. D8 and D9 come first: they unlock every
-lane (§5). Plain `doctor`, the forge client and the tutorial's first sections can start
+**What you need to do with it.** Pile 1, rank 1. All ten decisions (§6) are answered. The next step is `implement GitIdentities`, which starts at G0. Plain `doctor`, the forge client and the tutorial's first sections can start
 before them. The M1–M5 labels below name pieces of work; §5.3 says which release ships each.
 
 ```mermaid
 graph LR
     U["UniversalKey<br/>~/.cgs/.ukey/&lt;uid&gt;.ukey"] --> P["identity profile<br/>pro · perso · company"]
     P --> E["commit e-mail<br/>includeIf per repository"]
-    P --> A["ssh alias per account<br/>github-flipoyo …"]
+    P --> A["ssh alias per account<br/>github-<account> …"]
     P --> S["signing key<br/>Verified on the forge"]
     P --> T["token<br/>for push-key"]
     A -->|"POST /user/keys<br/>or /repos/R/keys"| F["forge account<br/>or one repository"]
@@ -91,10 +90,10 @@ argument or environment value (S6), nothing on disk on a machine you do not own 
 
 | Finding | Effect |
 |---|---|
-| `~/.ssh/config` has **two** `Host github.com` blocks; the first names `~/.ssh/flpdev`, which no longer exists | ssh silently falls back to the second, `id_ed25519_github_io_pro` (comment `nicolas.flipo@minesparis.psl.eu`), for **every** GitHub push |
-| `sshKeyGen/.git/config` set `user.email = flipoyo@proton.me`, overriding the global `flipoyo@pm.me` | the commit showed as `quantic-btc`, the account where `proton.me` is verified (rewritten and force-pushed the same day: `286f6a5`) |
-| `flipoyo@pm.me` is verified on **no** GitHub account | the owner's commits show unlinked, with no account |
-| ComplexGitSync's history carries five owner e-mails (`pm.me`, `minesparis`, `gmail`, `users.noreply`, and `proton.me` via `quantic-btc`) | one product, five identities: no rule ever applied |
+| `~/.ssh/config` has **two** `Host github.com` blocks; the first names a key file that no longer exists | ssh silently falls back to the second, whose key carries another context's address, for **every** GitHub push |
+| A repository's `.git/config` set a `user.email` that overrides the global one | the commit showed as a second account, the one where that address is verified (rewritten and force-pushed the same day) |
+| The owner's main personal address is verified on **no** GitHub account | the owner's commits show unlinked, with no account |
+| ComplexGitSync's history carries five different owner e-mails | one product, five identities: no rule ever applied |
 
 **What git and ssh already offer, without a daemon.**
 
@@ -110,26 +109,31 @@ argument or environment value (S6), nothing on disk on a machine you do not own 
 
 ## 3. The design
 
-**3.1 An identity profile** is a named record, kept **in the UniversalKey** with the keys
-(it holds a token), with a public, secret-free view in
+**3.1 An identity profile** is a named record, kept in the UniversalKey's **index file**
+(`<uid>.id.ukey`, public data, D7) with its token in the **token file** (`<uid>.tok.ukey`),
+next to the keys file and never inside it (D8), with a public, secret-free view in
 `~/.config/sshKeyGen/identities.toml`:
 
 ```toml
 [identity.perso]
-name = "Flipoyo"
-email = "flipoyo@pm.me"
-forge = { github = "flipoyo" }
+kind = "perso"                                  # "pro" or "perso": the category, kept apart (D1)
+name = "<full name>"
+emails = ["<perso-address-1>", "<perso-address-2>"]   # N addresses
+default_email = "<perso-address-1>"              # what a commit uses unless a binding says otherwise
+forge = { github = "<account>" }
 access_key = "id_ed25519_github_<host>_perso"
-signing_key = "id_ed25519_github_<host>_perso"   # may be the access key (D4)
-token = "ukey:github/flipoyo"                     # a reference into the UniversalKey, never the value
+signing_key = "id_ed25519_github_<host>_perso_sign"   # a separate key, signing only (D4)
+token = "ukey:github/<account>"                    # a reference into the token file, never the value
 
 [identity.pro]
-name = "Nicolas Flipo"
-email = "nicolas.flipo@minesparis.psl.eu"
-forge = { github = "flipoyo", gitlab = "<login>" }
+kind = "pro"
+name = "<full name>"
+emails = ["<pro-address>"]
+default_email = "<pro-address>"
+forge = { github = "<account>", gitlab = "<login>" }
 ```
 
-The UniversalKey is the source of truth (S1): the TOML view is rewritten from it, and a
+The index file is the source of truth (S1): the TOML view is rewritten from it, and a
 difference between the two is a `doctor` finding.
 
 **3.2 Binding a repository to an identity.** genkey writes one included file per identity
@@ -143,15 +147,17 @@ between markers it owns, so it can rewrite them and never touches the rest:
 # <<< genkey identities <<<
 ```
 
-`genkey identity bind <identity> <dir>` adds a binding; `--remote <pattern>` binds by
-remote instead. A repository-level `user.email` that contradicts its binding is reported
+`genkey identity bind <identity> <dir> [--email <address>]` adds a binding, with the
+identity's default address unless `--email` names another of its list; `--remote <pattern>`
+binds by remote instead. A repository-level `user.email` that contradicts its binding is reported
 by `doctor`, never silently overwritten.
 
 **3.3 One ssh alias per forge account**, replacing duplicate `Host github.com` blocks:
-`Host github-flipoyo`, `Host github-quanticbtc`, each with its own key and
+`Host github-<account-a>`, `Host github-<account-b>`, each with its own key and
 `IdentitiesOnly yes`, plus the `insteadOf` line for the owners that account works on. This
-generalises the deploy-key alias (`github-<repo>`) to accounts. `Host github.com` is left
-to the default identity, or removed when the owner says so (D3).
+generalises the deploy-key alias (`github-<repo>`) to accounts. `Host github.com` is kept for one
+default identity (D3). Two identities on one forge account share that account's alias and
+access key and differ by address and signing key: the alias belongs to the account.
 
 **3.4 Propagation** (the owner's "propagate my keys to my identity or the repositories"):
 
@@ -175,7 +181,7 @@ It works at two depths:
 | Depth | Asks | Reads | Finds |
 |---|---|---|---|
 | `genkey doctor [DIR…]` | nothing (no secret) | `~/.ssh`, `~/.ssh/config`, `~/.gitconfig`, every repository under `DIR`, the public `identities.toml` | duplicate `Host` blocks, `IdentityFile`s that do not exist, keys with no `IdentitiesOnly`; the key ssh **really** offers to each forge (`ssh -G`, then `ssh -v -T`) and the account it authenticates as; each repository's effective `user.email`, where it comes from (`--show-origin`), its binding, and the account that e-mail is verified on ("unknown" without a token); account keys on a machine marked as a server (TUTOS/04's mistake) |
-| `genkey doctor --universal [DIR…]` | the master password, as every level 2 command (getpass or `--password-fd`, S6) | the above, and the UniversalKey, opened in memory, read-only, never rewritten | what is **not yet in the UniversalKey** and should be, and what is in it but used nowhere — see below |
+| `genkey doctor --universal [DIR…]` | the master password, as every level 2 command (getpass or `--password-fd`, S6) | the above, and the **index** file only (D7): identities and public fingerprints. No private key and no token is decrypted; nothing is rewritten | what is **not yet in the UniversalKey** and should be, and what is in it but used nowhere — see below |
 
 **What `--universal` checks inside the UniversalKey**, each with its fix:
 
@@ -213,7 +219,7 @@ section, so the tutorial is true at every release.
 | 2. Fix what needs no identity | M1 | Follow `doctor`'s fixes for dead `IdentityFile`s, duplicate `Host` blocks and keys left on a server; run `doctor` again |
 | 3. Declare your identities | M2 | `genkey identity add perso`, `pro`: e-mail, forge accounts; they go into the UniversalKey, and `identities.toml` shows them |
 | 4. Bind each repository | M2 | `genkey identity bind pro ~/Programmes/DEV/cawaqs`; `git config user.email` now answers by itself |
-| 5. One alias per account | M3 | The `Host github-flipoyo` blocks and `insteadOf` lines; clone and push through the right account |
+| 5. One alias per account | M3 | The `Host github-<account>` blocks and `insteadOf` lines; clone and push through the right account |
 | 6. Put everything in your UniversalKey | M2, M4 | Run `genkey doctor --universal`; follow its fixes (`make-universal`, `identity token`) until nothing is missing; the UniversalKey then holds every key and token of every identity |
 | 7. Register your keys on the forges | M4 | `genkey push-key --identity perso`; no more copy-paste into a settings page |
 | 8. Sign your commits | M5 | `--signing`, then a commit shown *Verified* under the right account |
@@ -243,35 +249,35 @@ once three interfaces are frozen; only those three are on the critical path.
 
 | Interface | Frozen at | Who needs it |
 |---|---|---|
-| **I1 — The UniversalKey payload v2**: where identities and tokens go inside the file, so that atCGS neither breaks on them nor erases them (atCGS reads a list of `{repo, role, private}` and, on `reseal`, rewrites the file from its keys alone) | G0, with D8 | every lane that reads or writes identities or tokens |
-| **I2 — The `Finding` record**: severity, what, where, fix command; how `doctor` prints it and `--json` | G0 | DOC, and each lane that adds a check |
-| **I3 — The identity model**: `Identity` fields (3.1) and the `identities.toml` view | G0, with D1, D5 | ID, CFG, FORGE, DOC |
+| **I1 — The UniversalKey payload v2**: where identities and tokens go inside the file, so that atCGS neither breaks on them nor erases them (atCGS reads a list of `{repo, role, private}` and, on `reseal`, rewrites the file from its keys alone) | G0 | every lane that reads or writes identities or tokens |
+| **I2 — The `Finding` record**: severity, what, where, fix command; how `doctor` prints it and `--json` | G0 | doctor, and each lane that adds a check |
+| **I3 — The identity model**: `Identity` fields (3.1) and the `identities.toml` view | G0 | identities, config, forge, doctor |
 
 ### 5.2 The lanes
 
-Each lane is one role (TICKETLIFECYCLE §2.4, §8) and, under `implement`, one worker subagent
-in its own git worktree. Lanes touch disjoint files once D9 splits the module.
+Each lane is one worker subagent under `implement`, in its own git worktree (AgentConduct §4.3).
+The orchestrator is not a lane: it freezes, quotes and releases. Lanes touch disjoint files once D9 splits the module.
 
 | Lane | Holds | Files (after D9) | Starts | Waits for |
 |---|---|---|---|---|
-| **ORX** | G0: freeze I1–I3 and write them in AdditionalSpecs; the gates; quotes each lane; merges; versions; archives | specs, this ticket, roadmap | first | the owner's D1, D5, D7, D8, D9 |
-| **DEV1 · ID** | Identities and tokens in the UniversalKey (I1, I3), `genkey identity add/list/show/bind/token`, the `includeIf` files (3.1, 3.2) | `keygen.py` (UniversalKey payload), `identity.py` | G0 | — |
-| **DEV2 · DOC** | `genkey doctor`, plain then `--universal` (3.5): the checks, the fix commands, fake trees in tests | `doctor.py`, `tests/test_doctor.py` | **now**: the plain depth needs no frozen interface but I2, which it proposes | G0 for I2; DEV1's API for `--universal` checks |
-| **DEV3 · CFG** | ssh aliases per account, `insteadOf`, migration of duplicate `Host` blocks (3.3); `gpg.format = ssh` (M5) | `sshconfig.py`, `gitconfig.py` | G0 | D3; D4 for signing |
-| **DEV4 · FORGE** | The forge client for `push-key` (3.4): GitHub first, scopes check, against a local fake HTTP server (no network in tests) | `forge.py`, `tests/test_forge.py` | **now**, on GitHub's documented API | D6; I1 for reading the token |
-| **EDIT** | TUTOS/05, each section as its lane lands; the §4.2 revisions; CHANGELOG prose | `TUTOS/`, `docs/`, `README.md` | **now**: section 1–2 from 3.5's spec | each lane's CLI, before its release |
+| **Orchestrator** (not a lane) | G0: freeze I1–I3 and write them in AdditionalSpecs; the gates; quotes each lane; versions; archives. The lead merges | specs, this ticket | first | nothing: D1–D10 are decided |
+| **identities** | Identities and tokens in the UniversalKey (I1, I3), `genkey identity add/list/show/bind/token`, the `includeIf` files (3.1, 3.2) | `keygen.py` (UniversalKey payload), `identity.py` | G0 | — |
+| **doctor** | `genkey doctor`, plain then `--universal` (3.5): the checks, the fix commands, fake trees in tests | `doctor.py`, `tests/test_doctor.py` | **now**: the plain depth needs no frozen interface but I2, which it proposes | G0 for I2; the identities API for `--universal` checks |
+| **config** | ssh aliases per account, `insteadOf`, migration of duplicate `Host` blocks (3.3); `gpg.format = ssh` (M5) | `sshconfig.py`, `gitconfig.py` | G0 | — |
+| **forge** | The forge client for `push-key` (3.4): GitHub first, scopes check, against a local fake HTTP server (no network in tests) | `forge.py`, `tests/test_forge.py` | **now**, on GitHub's documented API | the Codeberg check of D6, its first task; I1 for reading the token |
+| **tutorials** | TUTOS/05, each section as its lane lands; the §4.2 revisions; CHANGELOG prose | `TUTOS/`, `docs/`, `README.md` | **now**: section 1–2 from 3.5's spec | each lane's CLI, before its release |
 
 ```mermaid
 graph LR
-    G0["G0 · ORX<br/>freeze I1 I2 I3<br/>D1 D5 D7 D8 D9"]
-    DOC1["DEV2 · doctor<br/>plain depth"]
-    FORGE["DEV4 · forge client<br/>fake server"]
-    ED1["EDIT · TUTOS/05 §1-2"]
-    ID["DEV1 · identities,<br/>tokens in ukey"]
-    CFG["DEV3 · aliases,<br/>includeIf writer"]
-    DOC2["DEV2 · doctor --universal"]
-    PUSH["DEV1+DEV4 · push-key"]
-    SIGN["DEV3 · signing"]
+    G0["G0 · orchestrator<br/>freeze I1 I2 I3<br/>D1–D10 decided"]
+    DOC1["doctor<br/>plain depth"]
+    FORGE["forge client<br/>fake server"]
+    ED1["tutorials · TUTOS/05 §1-2"]
+    ID["identities,<br/>tokens in ukey"]
+    CFG["aliases,<br/>includeIf writer"]
+    DOC2["doctor --universal"]
+    PUSH["identities + forge · push-key"]
+    SIGN["config · signing"]
     R1["M1 release"] 
     R2["M2-M3 release"]
     R3["M4-M5 release"]
@@ -297,15 +303,15 @@ graph LR
     class ID,CFG,DOC2,PUSH,SIGN,R1,R2,R3 waiting;
 ```
 
-*Blue: can start today, 2026-12-01. Grey: waits for what points to it.*
+*Blue: can start now. Grey: waits for what points to it.*
 
 ### 5.3 Waves and releases
 
 | Wave | In parallel | Gate at its end | Release |
 |---|---|---|---|
-| **W0** | ORX freezes I1–I3 (needs D8, D9); DEV2 builds plain `doctor`; DEV4 builds the forge client on a fake server; EDIT writes TUTOS/05 §1–2 and the M1 pointers | **G1**: plain `doctor` finds §2's four findings, lint, test | **M1** (minor) |
-| **W1** | DEV1 identities and tokens; DEV3 aliases and the `includeIf` writer; DEV2 `doctor --universal` on DEV1's API (stubbed until it lands); EDIT §3–6 | **G2**: the §7 loop ends in *nothing to fix* on the §2 state, minus tokens | **M2 + M3** together (minor) |
-| **W2** | DEV1 + DEV4 `push-key`; DEV3 signing; EDIT §7–9 and the §4.2 revisions | **G3**: §7 in full | **M4 + M5** together (minor) |
+| **W0** | the orchestrator freezes I1–I3; the doctor lane builds plain `doctor`; the forge lane builds the client on a fake server; tutorials write TUTOS/05 §1–2 and the M1 pointers | **G1**: plain `doctor` finds §2's four findings, lint, test | **M1** (minor) |
+| **W1** | identities lane: identities and tokens; config lane: aliases and the `includeIf` writer; doctor lane: `doctor --universal` on the identities API (stubbed until it lands); tutorials §3–6 | **G2**: the §7 loop ends in *nothing to fix* on the §2 state, minus tokens | **M2 + M3** together (minor) |
+| **W2** | identities + forge lanes: `push-key`; config lane: signing; tutorials §7–9 and the §4.2 revisions | **G3**: §7 in full | **M4 + M5** together (minor) |
 
 Three releases instead of five, because lanes that finish together ship together. Each gate
 is one orchestrator quote of every lane merged into `HT-BETA`, as AgentConduct §4 asks, with
@@ -314,9 +320,9 @@ one record per lane.
 ### 5.4 Running the lanes
 
 `implement GitIdentities` follows `CLAUDE.md`'s orders for a ticket with lanes, and
-AgentConduct §4.3: the orchestrator (ORX) freezes I1–I3 at G0; the lead launches every ready
+AgentConduct §4.3: the orchestrator freezes I1–I3 at G0; the lead launches every ready
 lane of the wave at once, each in its own worktree on the files of §5.2; a lane waiting for
-another codes against the frozen interface with a stub; ORX quotes each lane, then the
+another codes against the frozen interface with a stub; the orchestrator quotes each lane, then the
 merged wave at its gate, writes one record per lane (`--ticket GitIdentities`), and bumps
 once per release. `cli.py`'s subcommand table and `__init__.py`'s `__all__`, which several
 lanes add to, are reconciled at each merge.
@@ -333,43 +339,55 @@ the release no longer does.
 
 ## 6. Decisions for the owner
 
-- **D1 — Which e-mail on which forge account.** An e-mail is verified on one account only,
-  and that is what a forge displays. Proposed: `pm.me` (or the `users.noreply` address) on
-  `flipoyo`; `minesparis` on `flipoyo` too if the pro identity uses the same account;
-  `proton.me` stays on `quantic-btc` and is used only for its work.
-- **D2 — The identity of the low-level tools** (ComplexGitSync, sshKeyGen, adminSys).
-  Waits for the valorisation service's written position; until then, `doctor` reports
-  them as "binding pending" instead of guessing.
-- **D3 — `Host github.com`**: keep it for one default identity, or remove it so that every
-  clone must say which account it uses (safer, one more step on a new clone).
-- **D4 — Signing**: sign every commit, and with the access key or a separate signing key.
-- **D5 — Where genkey may write**: only its own files under `~/.config/sshKeyGen/` plus
-  marked blocks in `~/.gitconfig` and `~/.ssh/config` (proposed), or nothing outside
-  `~/.config/sshKeyGen/`, the owner adding the include lines by hand.
-- **D6 — Forges in scope for M4**: GitHub first; GitLab (cawaqs is on gitlab) and Codeberg
-  (GX4G) in the same milestone or after.
-- **D7 — May `doctor` ask for the master password?** Proposed: only with `--universal`,
-  which opens the UniversalKey in memory, read-only, and never rewrites it; plain `doctor`
-  asks for nothing. The alternative, no secret ever, leaves §3.5's second table to the user
-  reading `genkey list` by hand, and section 6 of the tutorial without its guide.
-- **D8 — Where identities and tokens live inside the UniversalKey** (I1, blocks G0). atCGS
-  1.13.2-alpha reads the payload as a list of `{repo, role, private}` and its `reseal`
-  rewrites the file from that list alone: an identity put in the list breaks atCGS, and one
-  put beside it is erased by atCGS's next write. Options: (a) a second length-prefixed block
-  after the key list, plus a rule in the rename-uKey ticket that atCGS keeps it on reseal;
-  (b) entries in the list with a reserved `role` (`genkey:identity`, `genkey:token`) that
-  atCGS skips, also asked in rename-uKey; (c) a second file, `~/.cgs/.ukey/<uid>.id.ukey`,
-  sealed the same way, that atCGS never opens. Proposed: (c), the only one that needs
-  nothing from atCGS and cannot be erased by it.
-- **D9 — Split `keygen.py` for parallel lanes** (blocks G0). AdditionalSpecs §1 keeps all the
-  logic in one module so atCGS can vendor it whole. Proposed: `keygen.py` keeps what atCGS
-  needs (derivation, `SshKey`, the UniversalKey); `doctor.py`, `identity.py`, `forge.py`,
-  `sshconfig.py`, `gitconfig.py` hold one class each and import `keygen.py`, never the
-  reverse. Without the split, lanes edit one file and run one after the other.
-- **D10 — A roadmap, or one ticket.** TICKETLIFECYCLE §8 gives several developers a roadmap,
-  `DevTickets/Roadmap/GitIdentities_Roadmap.md`, and one ticket per lane with its role in
-  the name (`HT-BETA_1-1_ORX_…`, `HT-BETA_1-2_DEV2_Doctor_…`). Proposed: yes, written by ORX
-  at G0, this ticket becoming the ORX ticket; or keep this one ticket with §5 as the plan.
+- **D1 — Identities, addresses and accounts.** *Decided 2026-12-02 (owner), for the
+  model only.* An identity has a **category**, `pro` or `perso`, kept apart, and **N
+  addresses**, one of them the default; a binding may pick another address of the list
+  (`--email`). This prepares a separation of IP between an employer and a start-up, and
+  several personal addresses. **The values are not in this ticket**: the addresses, the
+  forge accounts each is verified on, and an account to abandon (whose keys and commits
+  `doctor` then lists, deleting nothing) are asked of the owner at execution, with
+  `AskUserQuestion`, by the identities lane (§5.2). No ticket holds a real address or
+  account name.
+- **D2 — The identity of the low-level tools.** *Decided 2026-12-02 (owner): which
+  category each project is bound to is asked at execution, and is a declaration by the
+  owner, not a ruling on ownership (§8).* `doctor` reports a repository bound otherwise. If
+  the valorisation service's written position changes it, the binding changes, not the code.
+- **D3 — `Host github.com`.** *Decided 2026-12-02 (owner): keep it.* It points at one default
+  identity; the other accounts go through `Host github-<account>` and `insteadOf`. `doctor`
+  reports a repository whose pushes leave as another account than its binding.
+- **D4 — Signing.** *Decided 2026-12-02 (owner): sign every commit, with a separate signing
+  key per identity.* The signing key is registered as a signing key on the forge account
+  and never as an access key, so a leaked access key cannot forge *Verified* commits.
+- **D5 — Where genkey may write.** *Decided 2026-12-02 (owner): its own files under
+  `~/.config/sshKeyGen/`, plus marked blocks in `~/.gitconfig` and `~/.ssh/config`,
+  after a backup copy.* Markers `# >>> genkey >>>` and `# <<< genkey <<<`; nothing outside
+  them is touched; `--dry-run` prints the change first.
+- **D6 — Forges for `push-key`.** *Decided 2026-12-02 (owner), conditional:* GitHub and
+  GitLab, **and Codeberg if its interface also manages a private git of the Forgejo type**.
+  Codeberg runs Forgejo, whose API follows Gitea's (`/user/keys`, `/repos/{owner}/{repo}/keys`);
+  the forge lane confirms this against Codeberg's published API and Forgejo's own, as its
+  first task, and writes the answer here. If it holds, all three; if not, GitHub and
+  GitLab only.
+- **D7 — May `doctor` ask for the master password?** *Decided 2026-12-02 (owner): yes, only
+  with `--universal`, and without opening any private key or token.* The UniversalKey is
+  split into three files, each sealed with its own key derived from the master password
+  (`HKDF` with a different purpose each, so one cannot open another):
+  the **keys** (atCGS's file, unchanged), the **index** (`<uid>.id.ukey`: identities and the
+  fingerprints of the keys, public data only) and the **tokens** (`<uid>.tok.ukey`).
+  `doctor --universal` opens the index only. A hash of the master password is never stored:
+  it would let anyone test passwords offline, which S2 forbids. The password still sits in
+  memory for the length of the command, as in every level 2 command.
+- **D8 — Where identities and tokens live.** *Decided 2026-12-02 (owner): a second file,
+  not the keys' list.* atCGS rewrites its file from its list of keys alone, so anything put
+  in or beside that list would break or be erased; the index and token files of D7 sit
+  next to it and atCGS never opens them.
+- **D9 — Split `keygen.py`.** *Decided 2026-12-02 (owner): split.* `keygen.py` keeps what
+  atCGS needs (derivation, `SshKey`, the UniversalKey file); `doctor.py`, `identity.py`,
+  `forge.py`, `sshconfig.py` and `gitconfig.py` hold one class each and import `keygen.py`,
+  never the reverse. AdditionalSpecs §1 is rewritten at G0.
+- **D10 — Roadmap or not.** *Decided 2026-12-02 (owner): no roadmap.* A roadmap
+  (TICKETLIFECYCLE §8) coordinates people across tickets; the lanes here are temporary
+  workers of one `implement`, coordinated by AgentConduct §4.3. This ticket stays whole.
 
 ## 7. Acceptance
 
@@ -382,10 +400,10 @@ the release no longer does.
 - After W2, starting from the §2 state and following only the commands `doctor` prints,
   `doctor --universal` ends with *nothing to fix*, and the UniversalKey holds every key and
   token every identity names.
-- After W1, in a repository bound to `perso`, `git commit` uses `flipoyo@pm.me`, `git
-  push` authenticates as `flipoyo` with the perso key, and `doctor` reports nothing; the
+- After W1, in a repository bound to `perso`, `git commit` uses that identity's default
+  address, `git push` authenticates as its account with its access key, and `doctor` reports nothing; the
   same holds for `pro` in a repository bound to it, with no command typed in between.
-- After W2, `genkey push-key --deploy-key flipoyo/adminSys` on a server replaces TUTOS/04
+- After W2, `genkey push-key --deploy-key <owner>/<repo>` on a server replaces TUTOS/04
   step 2, and the token never appears in a process list, an environment, a log or a file
   outside the UniversalKey (S6, tested).
 - After W2, a commit from each identity shows *Verified* under the right account.

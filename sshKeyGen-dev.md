@@ -96,6 +96,15 @@ A fix the owner asks for directly, with no ticket and no orchestrator, is bumped
 `patch` by the worker; if it adds or breaks something, the worker says so in its report
 instead of choosing the level alone (shared `Versioning.md` §5).
 
+## Tickets are anonymous (owner, 2026-12-02)
+
+A ticket, open or closed, never holds a real e-mail address, forge account name, employer or
+full name of a person. It writes a placeholder (`<pro-address>`, `<account>`, `<full name>`),
+and the worker asks the owner for the value at execution with `AskUserQuestion`, before
+using it. This is a rule about the planning surface, not about the product: genkey's own
+tests use only the public test credentials of `tests/vectors.toml`. Archived tickets are
+history and are not rewritten (TICKETLIFECYCLE §4.1); the owner decides case by case.
+
 ## Attribution — this project's fill-ins
 
 - **Publication rule.** The agent is named in README's *LLM assistance* section and in no

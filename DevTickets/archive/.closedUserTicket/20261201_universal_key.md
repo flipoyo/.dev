@@ -4,7 +4,7 @@
 
 The owner, 2026-12-01, in their own words:
 
-> par rapport à la discussion sur les perimètres, le GLYPH appartient à FLiPOYO, il doit
+> par rapport à la discussion sur les perimètres, le GLYPH appartient à [another party], il doit
 > disparaître de sshKeyGen et etre remplacé par UniversalKey
 
 Then, the same day:
