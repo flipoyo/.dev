@@ -21,8 +21,9 @@ each gives a ticket, and what does not belong here.
 Space on 2026-12-01 (`.config/keygen-dev-beta.cgs`), with the `HT-BETA`
 branch. Its planning starts from zero here: ComplexGitSync's tickets, which
 this mount was seeded with, stay on ComplexGitSync's branch. The earlier
-ticket `KeyGenPackage` (branch `1-gk`) is tracked in the public repository's
-own `.localSpec/DevTickets/` and predates this Operating Space.
+ticket `KeyGenPackage` (branch `1-gk`), which predates this Operating Space,
+was tracked in the public repository's own `.localSpec/DevTickets/`; it was
+moved here and archived on 2026-12-01, and the public `.localSpec/` removed.
 
 **What you will find.** §1 where the tickets sit. §2 the branches and their
 prefixes. §3 what does not belong here.
@@ -59,9 +60,15 @@ private and writable.
 | `archive/` | Planning tickets whose work has landed, or that were dropped (opening with `> **Dropped — YYYY-MM-DD, owner's decision.** <why>`): `YYYYMMDD_<Name>_DevPlanTicket.md` | The agent, in the commit that finishes the work |
 | `archive/.closedUserTicket/` | Short tickets acted on: `YYYYMMDD_<name>.md` | The agent, when the request is satisfied |
 | `archive/.deepArchive/` | The immutable copy of each archived ticket, as it was the day it was archived | The agent, in the same change that archives it |
+| `Dependency/<project>/` | Requests sshKeyGen makes to a project it shares a contract with (atCGS): `<name>.md`, written to be copied into that project's own tickets | The agent, on the owner's word |
 
 `DevTickets/` holds nothing else. The list of open tickets is the sorted
 `openTickets/` directory.
+
+**`Dependency/` is this project's exception** to TICKETLIFECYCLE §1 (owner, 2026-12-01). A
+dependency ticket is not sshKeyGen's work: it carries no branch, priority or rank, and is
+planned and closed in the other project. It is removed from here, or moved to
+`archive/`, when the other project has taken it over or done it.
 
 ## 2. Branches and ticket prefixes
 

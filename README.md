@@ -1,16 +1,21 @@
 # .dev
 
-*Created: 2026-09-22*
+*Created: 2026-12-01*
 
-How ComplexGitSync's work gets done: the before-committing checklist with
-this project's commands (`cgitsync-dev.md`), how it numbers and releases
-(`Versioning.md`, with the real release script in `scripts/bump_version.py`),
-and the planning surface (`DevTickets/`, with its own `README.md`).
+## Abstract — read this first
 
-This project's own, private and writable (`private = true, writable =
-true`) — unlike `dev-sync` (`DevSpec`), which is shared, read-only, and the
-same for every project. Each document here fills in a shared pattern and
-opens with a `*Fills in:*` line naming it; the shared one holds the rule.
-`.versioning` and `.auto` were folded into this repository (`AgenticTwoLevels`,
-2026-10-08), and `DevTickets/` came here from `.localSpec`, because a ticket
-is part of how the work gets done and not a specification.
+How sshKeyGen's work gets done: the before-committing checklist with this project's
+commands ([sshKeyGen-dev.md](sshKeyGen-dev.md)), how it numbers releases
+([Versioning.md](Versioning.md), with the script in `scripts/bump_version.py`), and the
+planning surface ([DevTickets/](DevTickets/README.md)).
+
+This mount is the project's own, private and writable, on the branch `sshKeyGen_HT-BETA`.
+Each document fills in a shared pattern of `.agent/.distant/` and opens with a
+`*Fills in:*` line naming it; the shared one holds the rule.
+
+```mermaid
+graph LR
+    R[".dev"] --> C["sshKeyGen-dev.md<br/>checklist"]
+    R --> V["Versioning.md<br/>+ scripts/bump_version.py"]
+    R --> T["DevTickets/"]
+```

@@ -33,7 +33,7 @@ graph LR
     P["identity profile<br/>pro · perso · company"] --> E["commit e-mail<br/>includeIf per repository"]
     P --> A["ssh alias per account<br/>github-flipoyo …"]
     P --> S["signing key<br/>Verified on the forge"]
-    P --> T["token<br/>in the GLYPH"]
+    P --> T["token<br/>in UniversalKey"]
     A -->|"POST /user/keys<br/>or /repos/R/keys"| F["forge account<br/>or one repository"]
     R["repository or<br/>Operating Space"] -->|bound to one| P
     D["genkey doctor<br/>YOU ARE HERE (M1)"] -.->|reads, changes nothing| R
@@ -97,8 +97,8 @@ on a machine you do not own (S4).
 
 ## 3. The design
 
-**3.1 An identity profile** is a named record, kept in the GLYPH (it holds a token) with
-a public, secret-free view in `~/.config/gk/identities.toml`:
+**3.1 An identity profile** is a named record, kept in UniversalKey (it holds a token; see the UniversalKey ticket) with
+a public, secret-free view in `~/.config/sshKeyGen/identities.toml`:
 
 ```toml
 [identity.perso]
@@ -116,14 +116,14 @@ forge = { github = "flipoyo", gitlab = "<login>" }
 ```
 
 **3.2 Binding a repository to an identity.** genkey writes one included file per identity
-(`~/.config/gk/git/<identity>.gitconfig`) and the `includeIf` lines in `~/.gitconfig`,
+(`~/.config/sshKeyGen/git/<identity>.gitconfig`) and the `includeIf` lines in `~/.gitconfig`,
 between markers it owns, so it can rewrite them and never touches the rest:
 
 ```
-# >>> gk identities >>>
+# >>> genkey identities >>>
 [includeIf "gitdir:~/Programmes/DEV/cawaqs/"]
-    path = ~/.config/gk/git/pro.gitconfig
-# <<< gk identities <<<
+    path = ~/.config/sshKeyGen/git/pro.gitconfig
+# <<< genkey identities <<<
 ```
 
 `genkey identity bind <identity> <dir>` adds a binding; `--remote <pattern>` binds by
@@ -143,7 +143,7 @@ left to the default identity, or removed when the owner says so (D3).
 - `genkey push-key --deploy-key OWNER/REPO` registers a deploy key on one repository,
   read-only unless `--write`, so the manual step 2 of TUTOS/04 becomes one command.
 
-The token is read from the GLYPH, used for the call, and never printed or written (S6).
+The token is read from UniversalKey, used for the call, and never printed or written (S6).
 It needs `admin:public_key` (and `admin:ssh_signing_key`) for the account, or repository
 administration for a deploy key: genkey says which scope is missing.
 
@@ -174,11 +174,12 @@ ComplexGitSync ticket, opened when M2 and M3 have landed; here, genkey only expo
 | **M1 Doctor** | `genkey doctor` (3.5), tests on fake `~/.ssh`/`~/.gitconfig` trees, TUTOS/05 *Untangling your identities* | no |
 | **M2 Profiles and bindings** | `identities.toml`, `genkey identity add/list/show/bind` (3.1, 3.2) | D1, D2, D5 |
 | **M3 Aliases** | one `Host` per account, `insteadOf`, migration of duplicate `Host github.com` (3.3) | D3 |
-| **M4 Propagation** | `genkey push-key` for account, signing and deploy keys; tokens in the GLYPH (3.4) | D4, D6 |
+| **M4 Propagation** | `genkey push-key` for account, signing and deploy keys; tokens in UniversalKey (3.4) | D4, D6 |
 | **M5 Signing** | `gpg.format = ssh` per identity; `doctor` checks *Verified* | D4 |
 
-Each milestone is a minor release (0.5.0 … 0.9.0) merged from `HT-BETA` to `main`, with
-its CHANGELOG entry and its tutorial.
+Each milestone is a minor release merged from `HT-BETA` to `main`, with
+its CHANGELOG entry and its tutorial. M2 and M4 keep their token in UniversalKey,
+the name the GLYPH took on 2026-12-01 (owner).
 
 ## 5. Decisions for the owner
 
@@ -192,9 +193,9 @@ its CHANGELOG entry and its tutorial.
 - **D3 — `Host github.com`**: keep it for one default identity, or remove it so that every
   clone must say which account it uses (safer, one more step on a new clone).
 - **D4 — Signing**: sign every commit, and with the access key or a separate signing key.
-- **D5 — Where genkey may write**: only its own files under `~/.config/gk/` plus marked
+- **D5 — Where genkey may write**: only its own files under `~/.config/sshKeyGen/` plus marked
   blocks in `~/.gitconfig` and `~/.ssh/config` (proposed), or nothing outside
-  `~/.config/gk/`, the owner adding the include lines by hand.
+  `~/.config/sshKeyGen/`, the owner adding the include lines by hand.
 - **D6 — Forges in scope for M4**: GitHub first; GitLab (cawaqs is on gitlab) and Codeberg
   (GX4G) in the same milestone or after.
 
@@ -207,7 +208,7 @@ its CHANGELOG entry and its tutorial.
   same holds for `pro` in a repository bound to it, with no command typed in between.
 - After M4, `genkey push-key --deploy-key flipoyo/adminSys` on a server replaces TUTOS/04
   step 2, and the token never appears in a process list, an environment, a log or a file
-  outside the GLYPH (S6, tested).
+  outside UniversalKey (S6, tested).
 - After M5, a commit from each identity shows *Verified* under the right account.
 - No hour-based rule exists anywhere in the code or the docs, except to say why not (§1).
 
