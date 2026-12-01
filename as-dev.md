@@ -132,7 +132,12 @@ The rule in full is [AgentConduct.md](../../.distant/dev-sync/AgentConduct.md)
 takes a worker agent that makes the change and an independent orchestrator
 agent that quotes it against this checklist, runs step 4 (`cgitsync version
 bump`), and writes the record with `cgitsync self-history add`. Drafting,
-ranking or closing a ticket is orchestration already. **The orders are in
+ranking or closing a ticket is orchestration already. A ticket that names
+lanes (AgentConduct §4.3) has one worker per lane, each in its own git
+worktree, and still **one** orchestrator: it quotes each lane, then the
+merged wave at each gate, and makes step 4's call once per gate, never per
+lane. Only the orchestrator writes `CHANGELOG.md`'s version heading, the
+version fields and `pixi.lock`. **The orders are in
 [CLAUDE.md](../.claude/CLAUDE.md)**, *When the owner says `implement
 <ticket>`*.
 
