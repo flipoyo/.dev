@@ -26,7 +26,7 @@
 > - the seam in the orchestrator.
 >
 > It starts no process. The DVC half moves to
-> [DvcBackend](../openTickets/HT-BETA_1-4_DEV1_DvcBackend_DevPlanTicket.md) in pile 2:
+> [DvcBackend](20261201_DvcBackend_DevPlanTicket.md) in pile 2:
 > - the process boundary (old §2, D1, WP-B1);
 > - `DvcBackend` itself (WP-B3);
 > - the optional Pixi feature (old §4, D5, WP-B5).
@@ -147,7 +147,7 @@ last one.
 
 ### D1. Where does the data subprocess live? — moved
 
-To [DvcBackend](../openTickets/HT-BETA_1-4_DEV1_DvcBackend_DevPlanTicket.md) D1. This
+To [DvcBackend](20261201_DvcBackend_DevPlanTicket.md) D1. This
 ticket starts no process.
 
 ### D2. Where does `DataManager` sit? — answered (owner, 2026-11-25)
@@ -185,7 +185,7 @@ this interface is called from every command in the matrix.
 
 ### D5. Confirm the DVC version pin — moved
 
-To [DvcBackend](../openTickets/HT-BETA_1-4_DEV1_DvcBackend_DevPlanTicket.md) D2.
+To [DvcBackend](20261201_DvcBackend_DevPlanTicket.md) D2.
 
 ### D6. How does a backend report its own version, and what does asking cost? — settled (owner, 2026-09-16)
 

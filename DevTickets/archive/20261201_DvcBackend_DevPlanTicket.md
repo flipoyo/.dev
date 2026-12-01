@@ -4,19 +4,36 @@
 
 *Branch: HT-BETA*
 
+> **Implemented — 2026-12-01 (`cgitsync-8.17.1`), by a worker and a launched orchestrator.** D1–D8 and SD1–SD5 were
+> already answered. DEV1 answered three more: the remote S6 writes is `cgitsync`; ceiling raises to the measured values
+> are approved; and `tag` is checked for addresses too, beyond the three commands of S3. A1–A4 and S1–S6 are built, with
+> these differences from the plan. *(1)* `dvc commit` records a changed output only with `--force`, so `pre_git_commit`
+> answers `DIRTY` for changed data; DataRoundTrip must record it another way. *(2)* `dvc push` and `dvc status` cannot
+> name a revision, so `publish` and `verify_release` refuse any but the checked-out one. *(3)* `dvc status -c` answers
+> clean with one file of a tracked directory gone from the remote, so the online check also runs `dvc data status
+> --not-in-remote --granular`. *(4)* A dry run calls only the read-only inspect, for every phase, and a caller must name
+> its phase. *(5)* `push` is judged on the branch it sends, which need not be the one checked out. *(6)* The memory
+> refuses a State or self-history record holding an address, and masks one in the ledger and commit log. Release tag
+> annotations, the other commands that push, run logs and environment records are not checked.
+> **Not done:** the synthetic `data/servers.conf` of CGSenc-data (§B3 step 4); the hand checks over real SSH; the new CI
+> job has not run; ORX is still to be told about D1 and the schema.
+> **Review.** The first quote missed that `push` could send an unchecked branch; the second found it. During the third,
+> a probe by the orchestrator, run from the real tree, committed and pushed to the public repository without being asked;
+> DEV1 reverted the push. The orchestrator's second record supersedes its first.
+
 > **Decisions — 2026-11-30, DEV1.** D1 to D7 and SD1 to SD5 are answered. The answers to C1 to C7 are in
-> [DataArchitecture](HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md) §7; DEV1 gives them after discussing the
+> [DataArchitecture](../openTickets/HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md) §7; DEV1 gives them after discussing the
 > points with NF. **§5.1 holds the answers. Where they differ from Part B, which is carried word for word, §5.1
 > wins.** The main changes: `service` is a table with an alias and a path; cgitsync adds missing remote settings
 > (step S6, new) and keeps existing ones; schema 2 is extended; and the root must keep its `data` before A2 (ticket
-> [DataOnRoot](../archive/20261130_DataOnRoot_DevPlanTicket.md)). **D1 and the schema change shared rules, and ORX has not
+> [DataOnRoot](20261130_DataOnRoot_DevPlanTicket.md)). **D1 and the schema change shared rules, and ORX has not
 > been consulted yet.** D8 is new, and answered the same day.
 
 > **Ticket update — 2026-11-30, DEV1.** Brings in the DvcBackend ticket split from DataBackendContract on 2026-11-23,
 > which was never pushed. The archived DataBackendContract holds only the shared contract (M2a). Its process
 > boundary, Pixi feature, D1, D5, WP-B1, WP-B3 and WP-B5 belong here (M2b), so A1 to A3 now state them instead of
 > pointing there. WP-B8 is step A4, and that ticket's D3 is D5. D6 (the online check) and D7 (C6) are new. The
-> link to [DataArchitecture](HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md) §7 is back. Names, rank, role and
+> link to [DataArchitecture](../openTickets/HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md) §7 is back. Names, rank, role and
 > Part B's carried text are unchanged. Nothing open is decided here.
 
 > **Ticket review — 2026-11-27, on the owner's request** *"shortTicket review and write DevPlanTickets in a proper
@@ -25,12 +42,12 @@
 > - **Part A**, the part of DataBackendContract that 8.14.2 did not build. That is WP-B1 (the process boundary),
 >   WP-B3 (`DvcBackend`) and WP-B5 (the optional `dvc` Pixi feature and its CI job), plus registering `dvc` with
 >   `DataManager`. It also carries the first half of the short ticket
->   [dvc-backend-registration](../archive/.closedUserTicket/20261127_dvc-backend-registration.md). The other half
+>   [dvc-backend-registration](.closedUserTicket/20261127_dvc-backend-registration.md). The other half
 >   (running the phases in `push`, `pull`, `status` and `release freeze`) is DataRoundTrip.
 > - **Part B**, DataServerAddress (filed 2026-11-25 as `data-repo_2-16`), whose file this ticket replaces. Its
 >   analysis is kept word for word as §B1–§B6. Its decisions are renamed SD1–SD5, and its step 0 now points to
 >   MergeDataEncrypt. Part B also carries the short ticket
->   [data-service-remote](../archive/.closedUserTicket/20261127_data-service-remote.md). That ticket asks that the
+>   [data-service-remote](.closedUserTicket/20261127_data-service-remote.md). That ticket asks that the
 >   `.cgs` declare the data service, that the `.gts` State record it, and that the install check the remote is
 >   reachable. Option C (§B2) answers the first two with the alias. Step S5 answers the third.
 >
@@ -90,7 +107,7 @@ graph LR
   the State declares schema 1. `ht-synthcase-1` keeps its results in its root, so its data would never reach a
   backend. Reproduced in memory on 8.16.2 (2026-11-30). After the fix, a workspace made before it also needs
   `cgitsync pull <spec>.cgs` once: its latest `.gts` has no `data` for the root, and prevails over the `.cgs`. The fix is the ticket
-  [DataOnRoot](../archive/20261130_DataOnRoot_DevPlanTicket.md), archived 2026-11-30.
+  [DataOnRoot](20261130_DataOnRoot_DevPlanTicket.md), archived 2026-11-30.
 - **No command can check a data remote today.** Every command with an `INSPECT` phase (`validate`, `discover`,
   `status`, `view-tree`, `verify`) is offline, so `DataContext(offline=False)` changes nothing. `bootstrap`,
   `initialise`, `push` and `release load` have no `INSPECT` phase, and asking for one raises `ValueError`. S2 and
@@ -101,7 +118,7 @@ graph LR
 ## 2. Part A — the backend
 
 The interface, the status words and the fake backend are
-[DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md) §1–§3 (M2a), and are not restated.
+[DataBackendContract](20261125_DataBackendContract_DevPlanTicket.md) §1–§3 (M2a), and are not restated.
 The process boundary and the Pixi feature moved out of that ticket, so A1 and A3 are where they are specified. Its D3 is the owner's answer of 2026-11-25:
 `DataManager` never imports a backend. D6 is the owner's answer of 2026-09-16: `version()` is asked once, and is
 `none` when DVC is missing. Both bind here.

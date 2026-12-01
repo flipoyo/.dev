@@ -73,7 +73,7 @@ graph LR
 
 > **Milestone M3** of [DataArchitecture](HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md).
 > Needs [DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md) (M2a) and
-> [DvcBackend](HT-BETA_1-4_DEV1_DvcBackend_DevPlanTicket.md) (M2b);
+> [DvcBackend](../archive/20261201_DvcBackend_DevPlanTicket.md) (M2b);
 > independent of Part B.
 > Analysed from §4 and §9/P3 of the owner's short ticket,
 > `.dev/DevTickets/archive/.closedUserTicket/20260916_DevPlanTicket_DataManager_DVC.md`.
@@ -306,7 +306,7 @@ without `paths` keeps its name.
 
 > **Milestone M4** of [DataArchitecture](HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md).
 > Needs [DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md) (M2a) and
-> [DvcBackend](HT-BETA_1-4_DEV1_DvcBackend_DevPlanTicket.md) (M2b);
+> [DvcBackend](../archive/20261201_DvcBackend_DevPlanTicket.md) (M2b);
 > independent of Part A.
 > Analysed from §5, §7 and §9/P4 of the owner's short ticket,
 > `.dev/DevTickets/archive/.closedUserTicket/20260916_DevPlanTicket_DataManager_DVC.md`.
