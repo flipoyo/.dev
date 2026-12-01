@@ -135,8 +135,8 @@ bump`), and writes the record with `cgitsync self-history add`. Drafting,
 ranking or closing a ticket is orchestration already. A ticket that names
 lanes (AgentConduct §4.3) has one worker per lane, each in its own git
 worktree, and still **one** orchestrator: it quotes each lane, then the
-merged wave at each gate, and makes step 4's call once per gate, never per
-lane. Only the orchestrator writes `CHANGELOG.md`'s version heading, the
+merged wave at each gate, writes one `cgitsync self-history add` record per
+lane, and makes step 4's call once per gate, never per lane. Only the orchestrator writes `CHANGELOG.md`'s version heading, the
 version fields and `pixi.lock`. **The orders are in
 [CLAUDE.md](../.claude/CLAUDE.md)**, *When the owner says `implement
 <ticket>`*.
