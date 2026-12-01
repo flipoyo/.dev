@@ -1,126 +1,131 @@
 #!/usr/bin/env python3
-"""Bump atCGS's release version and sync it into every file that mirrors it.
+"""Bump atCGS's SemVer: every mention of it, or none.
 
-    pixi run bump-version minor             # 1.8.0-alpha -> 1.9.0-alpha
-    pixi run bump-version patch --dry-run   # print the plan, write nothing
-    pixi run bump-version major --stage beta
+    pixi run bump-version patch              # 1.14.0 -> 1.14.1
+    pixi run bump-version minor              # 1.14.0 -> 1.15.0
+    pixi run bump-version minor --pre beta   # 1.14.0 -> 1.15.0-beta
+    pixi run bump-version --release          # 1.15.0-beta -> 1.15.0
+    pixi run bump-version patch --dry-run    # prints the change, writes nothing
 
-**This script lives in atCGS's private mount** (`.agent/.local/.dev`, branch
-`cgs_CGS-ALPHA` of `flipoyo/.dev`), not in the public atCGS repository: a public
-checkout, a project's read-only gate included, cannot cut a release (DevSpec
-Versioning.md §6). The level is the caller's judgement against the public
-interface stated in `atcgs-versioning.md` next to this file; nothing here
-computes it.
+**This script lives in atCGS's private mount** (`.agent/.local/.dev`, branch `cgs_HT-BETA` of
+`flipoyo/.dev`), not in the public atCGS repository: a public checkout, a project's read-only
+gate `.atcgs` included, cannot cut a release (DevSpec Versioning.md §6). The level is the
+orchestrator's judgement against the public interface of `Versioning.md` next to this folder;
+nothing here computes it.
 
-`pixi.toml` `[workspace] version` is the reference. The same value is written into
-`@cgs/pixi.toml`, `atcgs/__init__.py` `__version__`, `spec/contracts.toml` (header
-and `[contract] version`), the README title and two lines of ALPHA.md. Every file
-is read and rewritten in memory first; a missing file or a field found other than
-exactly once stops the bump with nothing on disk changed.
+Plain SemVer since 1.14.0 (HT-BETA): a level drops a pre-release stage unless `--pre` names
+one, as ComplexGitSync's does. `atcgs.__version__` is the single source; the targets are the
+ones atCGS's tests/test_version.py checks. The last line printed is `<old> -> <new>`, which
+`cgitsync version bump` reads. Commit subjects are then `cgs-<version> ...`.
 """
 
 from __future__ import annotations
 
 import argparse
-import os
 import re
 import sys
-from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-# .agent/.local/.dev/scripts/bump_version.py -> the atCGS root
-ROOT = Path(__file__).resolve().parents[4]
-SEMVER = re.compile(r"(?P<major>0|[1-9]\d*)\.(?P<minor>0|[1-9]\d*)\.(?P<patch>0|[1-9]\d*)(?:-(?P<stage>[0-9A-Za-z.-]+))?")
+ROOT = Path(__file__).resolve().parents[4]  # .agent/.local/.dev/scripts/ -> the atCGS root
+INIT_PATH = ROOT / "atcgs" / "__init__.py"
+_V = r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?"
+SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$")
+_INIT_RE = re.compile(rf'(^__version__ = ")({_V})(")', re.MULTILINE)
+
+
+class VersionSyncError(RuntimeError):
+    """A version that is not SemVer, or a mention that cannot be found or written."""
 
 
 @dataclass(frozen=True)
 class Target:
-    path: str
-    pattern: str  # must contain {v}: the current version, escaped
+    """One file, and the patterns that must each match once: (prefix)(version)(suffix)."""
 
-    def rewrite(self, text: str, old: str, new: str) -> str:
-        regex = re.compile(self.pattern.format(v=re.escape(old)), re.M)
-        found = regex.findall(text)
-        if len(found) != 1:
-            raise SystemExit(f"bump-version: {self.path}: expected one match of {self.pattern!r}, found {len(found)}; nothing written")
-        return regex.sub(lambda m: m.group(0).replace(old, new), text)
+    path: str
+    patterns: tuple[str, ...]
 
 
 TARGETS = (
-    Target("pixi.toml", r'^version = "{v}"'),
-    Target("@cgs/pixi.toml", r'^version = "{v}"'),
-    Target("atcgs/__init__.py", r'^__version__ = "{v}"'),
-    Target("spec/contracts.toml", r"^# atCGS {v} "),
-    Target("spec/contracts.toml", r'^version = "{v}"'),
-    Target("README.md", r"^# atCGS — ComplexGraphSync {v}$"),
-    Target("ALPHA.md", r"^Inner version: `{v}`"),
-    Target("ALPHA.md", r"# ComplexGraphSync {v} \(local"),
+    Target("atcgs/__init__.py", (_INIT_RE.pattern,)),
+    Target("pyproject.toml", (rf'(^version = ")({_V})(")',)),
+    Target("pixi.toml", (rf'(^version = ")({_V})(")',)),
+    Target("spec/contracts.toml", (rf"(^# atCGS )({_V})( )", rf'(^version = ")({_V})(")')),
+    Target("README.md", (rf"(^# atCGS — ComplexGraphSync )({_V})($)",)),
+    Target("ALPHA.md", (rf"(^Inner version: `)({_V})(`)", rf"(# ComplexGraphSync )({_V})( \(local)")),
+    Target("TUTOS/TUTO_1_OPERATE_A_PROJECT.md", (rf"(^\*\*atCGS )({_V})(,)",)),
+    Target("TUTOS/TUTO_2_OMNISCIENCE.md", (rf"(^\*\*atCGS )({_V})(,)",)),
 )
 
 
-def current(root: Path = ROOT) -> str:
-    match = re.search(r'^version = "([^"]+)"', (root / "pixi.toml").read_text(encoding="utf-8"), re.M)
-    if not match:
-        raise SystemExit("bump-version: no [workspace] version in pixi.toml")
-    return match.group(1)
+def parse_version(text: str) -> tuple[int, int, int, str | None]:
+    match = SEMVER.match(text)
+    if match is None:
+        raise VersionSyncError(f"{text!r} is not a valid SemVer 2.0.0 version")
+    return int(match[1]), int(match[2]), int(match[3]), match[4]
 
 
-def next_version(old: str, level: str, stage: str | None = None) -> str:
-    parts = SEMVER.fullmatch(old)
-    if not parts:
-        raise SystemExit(f"bump-version: {old!r} is not SemVer")
-    major, minor, patch = (int(parts[k]) for k in ("major", "minor", "patch"))
-    if level == "major":
-        major, minor, patch = major + 1, 0, 0
-    elif level == "minor":
-        minor, patch = minor + 1, 0
-    elif level == "patch":
-        patch += 1
-    else:
-        raise SystemExit(f"bump-version: level is major, minor or patch, not {level!r}")
-    label = parts["stage"] if stage is None else stage
-    return f"{major}.{minor}.{patch}" + (f"-{label}" if label else "")
+def read_current_version(init_path: Path = INIT_PATH) -> str:
+    match = _INIT_RE.search(init_path.read_text(encoding="utf-8"))
+    if match is None:
+        raise VersionSyncError(f"{init_path}: no __version__ field found")
+    parse_version(match[2])
+    return match[2]
 
 
-def plan(old: str, new: str, root: Path = ROOT) -> dict[Path, str]:
-    """Every rewritten file's new text, all computed before any is written."""
+def next_version(current: str, level: str | None = None, pre: str | None = None, release: bool = False) -> str:
+    """The next version: a *level* drops the stage unless *pre* names one; *release* drops it alone."""
+    major, minor, patch, stage = parse_version(current)
+    if release:
+        if level or pre or stage is None:
+            raise VersionSyncError(f"{current} is not a pre-release" if stage is None else "--release takes no level")
+        return f"{major}.{minor}.{patch}"
+    if level is None:
+        raise VersionSyncError("Specify a bump level (major, minor, patch) or --release")
+    major, minor, patch = {"major": (major + 1, 0, 0), "minor": (major, minor + 1, 0),
+                           "patch": (major, minor, patch + 1)}[level]
+    stage = pre  # a level releases: the stage goes, unless --pre names one
+    return f"{major}.{minor}.{patch}" + (f"-{stage}" if stage else "")
+
+
+def apply_version(new: str, root: Path = ROOT, targets: tuple[Target, ...] = TARGETS) -> list[str]:
+    """Rewrite every target; check them all first, so a bump is all the files or none of them."""
+    parse_version(new)
     texts: dict[Path, str] = {}
-    for target in TARGETS:
+    for target in targets:
         path = root / target.path
         if not path.is_file():
-            raise SystemExit(f"bump-version: {target.path} is missing; nothing written")
-        texts[path] = target.rewrite(texts.get(path, path.read_text(encoding="utf-8")), old, new)
-    return texts
-
-
-def write(texts: dict[Path, str]) -> None:
-    drafts = []
+            raise VersionSyncError(f"{target.path}: missing; nothing was written")
+        text = path.read_text(encoding="utf-8")
+        for pattern in target.patterns:
+            text, count = re.subn(pattern, rf"\g<1>{new}\g<3>", text, count=1, flags=re.MULTILINE)
+            if count != 1:
+                raise VersionSyncError(f"{target.path}: could not find a version field ({pattern}); nothing was written")
+        texts[path] = text
     for path, text in texts.items():
-        draft = path.with_name(f".{path.name}.bump")
-        draft.write_text(text, encoding="utf-8")
-        drafts.append((draft, path))
-    for draft, path in drafts:
-        os.replace(draft, path)
+        path.write_text(text, encoding="utf-8")
+    return [target.path for target in targets]
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("level", choices=("major", "minor", "patch"))
-    parser.add_argument("--stage", help="pre-release label (default: keep the current one, e.g. alpha); '' drops it")
-    parser.add_argument("--dry-run", action="store_true", help="print the plan, write nothing")
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Bump atCGS's inner SemVer in every file that states it.")
+    parser.add_argument("level", nargs="?", choices=("major", "minor", "patch"))
+    parser.add_argument("--pre", metavar="STAGE", help="the pre-release stage of the new version (default: the current one)")
+    parser.add_argument("--release", action="store_true", help="drop the pre-release stage")
+    parser.add_argument("--dry-run", action="store_true", help="print the change, write nothing")
     args = parser.parse_args(argv)
-    old = current()
-    new = next_version(old, args.level, args.stage)
-    texts = plan(old, new)
-    print(f"{old} -> {new}")
-    for path in texts:
-        print(f"  {path.relative_to(ROOT)}")
-    if args.dry_run:
-        print("dry run: nothing written")
-        return 0
-    write(texts)
-    print(f"written; commit subject: cgs-{new} …")
+    if args.level is None and not args.release:
+        parser.error("a level (major, minor, patch) or --release is required")
+    try:
+        current = read_current_version()
+        new = next_version(current, args.level, args.pre, args.release)
+        written = [] if args.dry_run else apply_version(new)
+    except VersionSyncError as exc:
+        print(f"bump-version: {exc}", file=sys.stderr)
+        return 2
+    print(f"{current} -> {new}" + (" (dry run)" if args.dry_run else ""))
+    for path in written:
+        print(f"  {path}")
     return 0
 
 
