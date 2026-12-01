@@ -16,7 +16,7 @@ of a GATE (OS, file systems, Unix accounts, services); atCGS and ComplexGitSync 
 adminSys only prepares its place.
 
 **What this document is.** The request (§1), what exists (§2), the proposal (§3), the
-work in milestones (§4), the decisions for the owner (§5), acceptance (§6), out of
+work in parallel lanes (§4), the decisions for the owner (§5), acceptance (§6), out of
 scope (§7).
 
 **Why it exists.** Shell commands are intuitive but say nothing about the state they
@@ -26,8 +26,9 @@ reproduced, the way ComplexGitSync declares a tree in a `.cgs`.
 
 **Who it is for.** The owner, and the agents who implement it.
 
-**What you need to do with it.** Pile 1, rank 1. Answer §5 (D1–D7) before M1. Nothing
-here is built yet.
+**What you need to do with it.** Pile 1, rank 1. Answer D7 (§5) to open the contract
+C0; wave 0 starts at once, and each other decision blocks only the lanes §4.2 names.
+Nothing here is built yet.
 
 ```mermaid
 graph TD
@@ -180,17 +181,118 @@ area = "/dat/twins/htas"
 - **`bin/sys` stays** for the bootstrap (bash, no Python) and calls the package once it
   is installed; a `bin/sys` command is retired only when its `Role` has parity (D2).
 
-## 4. The work
+## 4. The work — parallel lanes
 
-| Milestone | Delivers |
-|---|---|
-| **M1 Skeleton** | `adminsys` package, `pyproject.toml`, the cgs-like `pixi` feature, `asys` task, `Host`, `OsFamily` (`Rhel`, `Debian`) reading `packages.ini`, `asys detect` = `bin/sys detect`; pytest on fake `/etc/os-release` |
-| **M2 Resources and plan** | `Resource` base, `Package`, `Service`, `FirewallRule`, `SshdSetting`; `asys plan --role base`, read-only, compared with `common/base.sh` on a fresh AlmaLinux container |
-| **M3 Apply** | `apply` with the command log, idempotence test (second run = 0 change), `Role` `Base`, `Build`, `SshHarden` (with the keep-a-session-open guard of docs/02) |
-| **M4 Levels** | `Level` ORX/DEV/USR, `User`, `Group`, `Directory` with ACL and quota, `AuthorizedKey` from `.omniscience` |
-| **M5 Gate** | gate TOML, `Gate`, `TwinHost` (accounts, areas, UniversalKey places); a TUTO *Install a GATE*; `TUTOS/Config-server-Infra-DigitalTwin` rewritten around `asys` |
+The work is cut into **lanes** that run at the same time. One thing makes that possible:
+a small **contract** (C0) that fixes every interface and every class signature before
+anyone writes a body. After it, each lane fills in its own files against stubs and
+fakes, and the lanes meet only at three **joins**. The critical path is four steps
+(C0 → the longest lane → a join → J3), where the milestone plan had five steps in a row.
 
-Each milestone is a minor release (0.2.0 … 0.6.0), with its CHANGELOG entry.
+```mermaid
+graph LR
+    D7["D7 answered"] --> C0
+    subgraph W0["Wave 0 — starts now"]
+        C0["C0 contract"]
+        L5["L5 gate TOML"]
+        L7["L7 root install<br/>bin/sys front"]
+        LH["LH container<br/>harness"]
+        L8["L8 guard tests"]
+        L9["L9 doc drafts"]
+    end
+    subgraph W1["Wave 1 — after C0, all in parallel"]
+        L1["L1 OsFamily<br/>Rhel · Debian · detect"]
+        L2a["L2a Package<br/>Service"]
+        L2b["L2b FirewallRule"]
+        L2c["L2c SshdSetting"]
+        L2d["L2d PixiInstall"]
+        L3a["L3a User · Group"]
+        L3b["L3b Directory<br/>ACL · quota"]
+        L3c["L3c AuthorizedKey<br/>.omniscience reader"]
+        L4["L4 engine<br/>plan · apply · Role"]
+        L6["L6 Level<br/>ORX · DEV · USR"]
+    end
+    C0 --> L1 & L2a & L2b & L2c & L2d & L3a & L3b & L3c & L4 & L6
+    L1 & L2a & L2b & L2c & L2d & L4 & LH --> J1["J1 system roles<br/>Base · Build · SshHarden"]
+    L3a & L3b & L3c & L4 & L5 & L6 --> J2["J2 Gate · TwinHost"]
+    J1 & J2 & L7 & L8 & L9 --> J3["J3 acceptance §6<br/>docs final"]
+
+    classDef join fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
+    class C0,J1,J2,J3 join;
+```
+
+### 4.1 The contract (C0) — the only serial step
+
+One worker, small, merged before wave 1 opens. It holds **no logic**: interfaces,
+signatures, stubs that raise `NotImplementedError`, and the fakes the lanes test against.
+
+- `pyproject.toml` (src layout), the pixi feature with **every** dependency the lanes
+  need (pytest, ruff; `tomllib` is stdlib), the `asys` console script and pixi task.
+- `cli.py` with every subcommand already declared (`detect`, `plan`, `apply`, `--role`,
+  `--help`), each calling a stub: no lane edits `cli.py` afterwards.
+- `core/`: `Change` (kind `+ ~ =`, label, **exact shell command**), `Resource` (abstract
+  `check/plan/apply`), `Runner` (runs and logs a command; `FakeRunner` records it),
+  `Host`.
+- `os/base.py`: the abstract `OsFamily`, i.e. every method a resource may ask for
+  (install, service enable, firewall rule, sudo group, ssh service name, package group).
+- The **constructor signature** of every resource, `Role`, `Level` and `Gate`, as stubs, so
+  a lane that composes another lane's class codes against the signature, not the body.
+- `tests/fakes.py`: `FakeOsFamily`, `FakeRunner`, a fake root file system.
+
+D7 is the only decision that blocks C0: push or pull decides whether `Runner` is local
+or goes over ssh.
+
+### 4.2 The lanes
+
+Each lane is one worker in its own git worktree, quoted by its own orchestrator, and
+**owns its files**: no two lanes write the same file. Paths are under `src/adminsys/`
+unless stated; each lane also owns `tests/test_<its module>.py`.
+
+| Lane | Wave | Waits for | Owns | Delivers |
+|---|---|---|---|---|
+| **C0** contract | 0 | D7 | `pyproject.toml`, `pixi.toml`, `cli.py`, `core/`, `os/base.py`, `tests/fakes.py`, every stub | 4.1 |
+| **L5** gate TOML | 0 | — (D5 only decides where the files live) | `gate/schema.py`, `gate/load.py` | the TOML of 3.5 parsed and validated into a `Gate` dataclass |
+| **L7** root install | 0 | D2, D4 | `.config/as.cgs`, `bin/sys` | adminSys root-owned under `/opt/adminSys`; `bin/sys` calls `asys` once installed, else stays bash |
+| **LH** harness | 0 | — | `tests/containers/` | disposable AlmaLinux and Debian containers, a fixture that runs `common/*.sh` or `asys` inside one and returns the machine's state |
+| **L8** guards | 0 | — | `tests/guards/` | the static tests of §6: no package manager, firewall or service name outside `os/`; no import or file access towards a key, a UniversalKey or a token |
+| **L9** doc drafts | 0 | — | `TUTOS/Install-a-GATE.md` (new), drafts of `TUTOS/Config-server-Infra-DigitalTwin.md` and the `asys` section of `README.md` | written from this ticket; finished at J3 |
+| **L1** OS families | 1 | C0 | `os/rhel.py`, `os/debian.py`, `os/packages.py`, `host.py` body | `packages.ini` read as data; `asys detect` prints what `bin/sys detect` prints; tests on fake `/etc/os-release` |
+| **L2a** | 1 | C0 | `resources/package.py`, `resources/service.py` | `Package`, `Service` |
+| **L2b** | 1 | C0 | `resources/firewall.py` | `FirewallRule` |
+| **L2c** | 1 | C0 | `resources/sshd.py` | `SshdSetting`, with the keep-a-session-open guard of docs/02 |
+| **L2d** | 1 | C0 | `resources/pixi.py` | `PixiInstall` |
+| **L3a** | 1 | C0 | `resources/account.py` | `User`, `Group` |
+| **L3b** | 1 | C0 | `resources/directory.py` | `Directory` with owner, mode, ACL, quota |
+| **L3c** | 1 | C0 | `resources/authorized_key.py`, `omniscience.py` | `AuthorizedKey`, public keys read from `.omniscience` |
+| **L4** engine | 1 | C0 | `engine/plan.py`, `engine/apply.py`, `roles/role.py` | the `plan` display of 3.1 with its totals, `apply` with the command log, `Role` as a named set of resources, the idempotence test on fakes |
+| **L6** levels | 1 | C0, D3 | `levels.py` | `ORX`, `DEV`, `USR` as data: directories and groups of 3.3 |
+
+Every resource lane tests against `FakeOsFamily` and `FakeRunner` only: none waits for
+L1 or L4.
+
+### 4.3 The joins
+
+| Join | Waits for | Owns | Delivers |
+|---|---|---|---|
+| **J1** system roles | L1, L2a–d, L4, LH | `roles/base.py`, `roles/build.py`, `roles/ssh_harden.py` | `asys plan --role base` compared with `common/base.sh` on a fresh container of each family; `apply` twice, second run 0 change |
+| **J2** gate | L3a–c, L4, L5, L6, D6 | `roles/gate.py`, `roles/twin_host.py` | `Gate`, `TwinHost`: accounts, areas, UniversalKey places of 3.4, from a gate TOML |
+| **J3** acceptance | J1, J2, L7, L8, L9 | the final docs, `CHANGELOG.md` | every line of §6 on a container of each family; L9's drafts finished; `bin/sys` commands retired or kept per D2 |
+
+J1 and J2 run in parallel: J2 resolves role names (`"base"`) through `Role`, not through
+J1's classes, and J3 checks a gate TOML that names both.
+
+### 4.4 The rules that keep the lanes apart
+
+- **One lane, one set of files.** A lane that needs a change in a file it does not own
+  (a signature in C0, most often) stops and asks; the change lands in C0's files as its
+  own small commit, and every lane rebases on it.
+- **Shared files belong to the merge, not to a lane**: `CHANGELOG.md`, the version
+  fields and `pixi.lock` are written only by the orchestrator when it merges a lane, one
+  merge at a time.
+- **Each lane lands as its own commit** (one concern per commit), quoted against the
+  eight steps by its own orchestrator.
+- **Versions, proposed** (the orchestrator decides): a lane is a `patch`; each join is a
+  `minor`: C0 → 0.2.0, J1 → 0.3.0, J2 → 0.4.0, J3 → 0.5.0.
 
 ## 5. Decisions for the owner
 
