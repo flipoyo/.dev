@@ -1,0 +1,163 @@
+# as-dev — building, testing and finishing a change in adminSys
+
+*Created: 2026-12-01*
+
+*Fills in: ../../.distant/dev-sync/AgentConduct.md*
+
+## Abstract — read this first
+
+**What this document is.** This project's own fill-in for the
+before-committing checklist, the pair rule and the testing section that
+`DevSpecs.md` and `AgentConduct.md` state in general: which commands, which
+repository, which paths, which choices. It restates none of their rules.
+
+**Why it exists.** The shape of "finish a change" is the same for every
+project, so it is written once in `AgentConduct.md`. The commands are this
+project's, and this is the only place that holds them; `CLAUDE.md` keeps
+the step titles. It was seeded from ComplexGitSync's `cgitsync-dev.md`
+through HTAS's `htas-dev.md`, and cut down to what adminSys has: bash
+scripts, no Python yet, no build.
+
+**What you will find.** The Pixi commands, how to bootstrap a working
+checkout, the eight checklist steps with this project's commands, the
+doc-impact map that step 7 reads, the pair rule's fill-in, the attribution
+fill-ins, and the testing layout.
+
+**Who it is for.** Anyone — human or agent — changing scripts or docs in this
+repository. Server admins only need [README.md](../../../README.md).
+
+**What you need to do with it.** Follow it before every commit.
+
+```mermaid
+graph TD
+    AC["AgentConduct.md<br/>the shape (shared)"] -->|"filled in by"| ME["as-dev.md<br/>YOU ARE HERE"]
+    ME --> V["Versioning.md<br/>steps 4, 8"]
+    ME --> T["DevTickets/<br/>the pair rule"]
+    CLAUDE["CLAUDE.md<br/>the eight step titles"] -->|"points here"| ME
+
+    classDef here fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
+    class ME here;
+```
+
+---
+
+## Commands
+
+```bash
+pixi install                         # the admin shell: git, git-crypt, gnupg, openssh, shellcheck
+pixi run lint                        # bash -n on every script, then shellcheck
+pixi run sys detect                  # smoke test: which os/ layer applies to this machine
+pixi run check-public                # nothing private would be published
+pixi run cgitsync status             # the tree (cgs environment, ComplexGitSync on HT-BETA)
+cgitsync version diagnose            # how the tree is versioned; reads only
+cgitsync version bump <level>        # orchestrator: runs pixi run bump-version
+pixi run bump-version <level>        # writes pixi.toml, lib/common.sh, the README title
+```
+
+`pixi run cgitsync` resolves to the `cgs` environment by itself; the default
+environment keeps no Python. Commands that change a machine (`base`,
+`update`, `ssh-harden`) need root and are **never** run on the development
+workstation to test a change: see *Testing*.
+
+**There is no CI**: the agent runs the gate on its own machine before every
+commit. The gate is `pixi run lint`, `pixi run sys detect` and
+`pixi run check-public`.
+
+### Bootstrapping a working checkout
+
+A plain `git clone` gets the scripts but no agentic mount. Bootstrap the
+developer spec, `.config/as-dev-beta.cgs`; its header lists the install
+commands in order (bootstrap, `branch create HT-BETA`, `checkout HT-BETA`,
+`self-history adopt`, `push`, `push --private`).
+
+```bash
+pixi run cgitsync bootstrap .config/as-dev-beta.cgs adminSys
+cd ~/.cgs/adminSys-<timestamp>      # the CGSHOME bootstrap prints
+pixi install
+```
+
+The private/local mounts (`.agent/.local/*`, `.omniscience`) are on
+`adminSys_HT-BETA`, derived by `cgitsync` from the tree; the distant ones
+stay on `main`; ComplexGitSync, the tool, stays on `HT-BETA` and is never
+written from this tree. sshKeyGen is developed in its own Operating Space,
+never from this one.
+
+## Before committing — this project's own fill-ins
+
+Do all of these as part of the change, not as a follow-up. The shape is
+[AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §1.
+
+1. **`pixi run lint` must pass with no new finding**, and `pixi run sys
+   detect` must print a `family` line. The shellcheck findings that predate
+   the change are listed in the report, not hidden (`audit.md` #1).
+2. **No build counter**: adminSys has nothing built. This step is empty
+   until the Python package exists (ticket `AsPackage`).
+3. **`cgitsync status`, run from this tree's own root, must show
+   `errors=0`.**
+4. **`cgitsync version bump {patch,minor,major}`, from the tree's root,
+   for every change to `bin/`, `common/`, `lib/`, `os/`, `.config/`, a task,
+   or a user document**, `patch` at least; `--dry-run` first. The level is
+   the orchestrator's call ([Versioning.md](Versioning.md)). Never
+   hand-edit a version field.
+5. **Write the `CHANGELOG.md` entry** of the new version, user-facing, in
+   the same change.
+6. **Update [AdditionalSpecs.md](../.localSpec/AdditionalSpecs.md)** if a
+   responsibility moved between the portable part and `os/<family>/`, and
+   [CLASSIFICATION.md](../../../CLASSIFICATION.md) with it.
+7. **Update every document the doc-impact map names for the change**
+   (below), in the same change. The scripts are the reference: a document
+   names no command, option, file or task the scripts lack.
+8. **Deliver one commit message** and use it unchanged in every repository
+   the change touched: `adminSys-<version> <summary>`, plain English, three
+   lines at most, the version read from `pixi.toml` after step 4. Deliver it
+   as text; committing and pushing are the owner's call.
+
+## The doc-impact map — step 7
+
+| A change to | Updates |
+|---|---|
+| A `bin/sys` command or option | `bin/sys` usage text, README §3, the doc of `docs/` that covers it |
+| `common/*.sh`, `os/<family>/os.sh` | `CLASSIFICATION.md` if a line moved between portable and system-dependent; the `docs/` page of that topic |
+| `os/<family>/packages.ini` | README §3.6 if a group is added; `CLASSIFICATION.md` |
+| A new OS family | README §4 and §6 (*Status*), `CLASSIFICATION.md` |
+| `.config/as.cgs`, the server install | `TUTOS/Config-server-Infra-DigitalTwin.md`, README *A server of the HydrologicalTwin infrastructure* |
+| `.config/as-dev-beta.cgs` | this file's *Bootstrapping*, `AgenticManifest.md` |
+| `pixi.toml` tasks or environments | README §3, this file's *Commands* |
+| A version bump (step 4) | the three `bump-version` targets, written by the script, and `CHANGELOG.md` (step 5) |
+
+## The pair rule — this project's fill-in
+
+The rule in full is [AgentConduct.md](../../.distant/dev-sync/AgentConduct.md)
+§4. Implementing a ticket from [DevTickets/openTickets/](DevTickets/openTickets/)
+takes a worker agent that makes the change and an independent orchestrator
+agent that quotes it against this checklist, runs step 4 (`cgitsync version
+bump`), and writes the record with `cgitsync self-history add`. Drafting,
+ranking or closing a ticket is orchestration already. **The orders are in
+[CLAUDE.md](../.claude/CLAUDE.md)**, *When the owner says `implement
+<ticket>`*.
+
+## Attribution — this project's fill-ins
+
+[AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §3 states the
+rules.
+
+- **No agent credit on a commit**, merge or pull request, in any repository
+  of the tree. The README's *LLM assistance* section is the acknowledgement.
+- **Private repositories** (`adminSys` itself, `.localSpec`, `.claude`,
+  `.dev`, `.omniscience`, `.memory`, `.self-history`) name the real vendor
+  and model.
+- **Accounting.** What an agent did goes in `.cgitsync/.memory/.self-history`
+  only.
+- **Commit identity.** Commits use the identity the owner set for this
+  repository (`git config user.email`); an agent never changes it.
+
+## Testing — this project's own layout
+
+[DevSpecs.md](../../.distant/dev-sync/DevSpecs.md) *Testing* is the rule.
+
+- There is no test suite yet: `pixi run lint` (syntax and shellcheck) and
+  `pixi run sys detect` are the gate.
+- A command that changes a machine is tested on a disposable machine or
+  container of the family it targets, never on the workstation; the report
+  says on which family it ran, and that it did not run on the other.
+- `os/debian` is untested (README §6): a change there says so in the report.

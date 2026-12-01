@@ -1,220 +1,104 @@
-# Versioning — how ComplexGitSync numbers what it releases
+# Versioning — how adminSys numbers what it releases
 
-*Created: 2026-09-22*
+*Created: 2026-12-01*
 
 *Fills in: ../../.distant/dev-sync/Versioning.md*
 
 ## Abstract — read this first
 
-**The one-line version.** ComplexGitSync uses real SemVer, measured
-against the CLI contract in the user guide, plus a build counter. This file
-names the files, commands and choices; the rule itself is
+**The one-line version.** adminSys uses real SemVer, read from `pixi.toml`
+and copied to `lib/common.sh` and the README title, all written by
+`pixi run bump-version`, which `cgitsync version bump` runs. Nothing
+automatic writes it: there is no CI. The rule itself is
 [Versioning.md](../../.distant/dev-sync/Versioning.md) in `DevSpec`.
 
 **What this document is.** The fill-in of the shared versioning rule: the
-scheme and why, what the public interface is, where each number lives, the
-two commands and what they write, what must be rebuilt after a bump, and the
-release register.
+scheme, the public interface it is measured against, where the version
+lives, the commands, and how a release is tagged.
 
-**Why it exists.** The shared rule leaves these open on purpose, and the
-commands and files are this project's. It used to be copied into
-`AdditionalSpecs.md` as well, and the two copies drifted. This is now the
-only place.
+**Why it exists.** Up to 0.1.4 the owner bumped the three copies by hand,
+one patch per published change, each with its CHANGELOG entry. The
+Operating Space (2026-12-01) gives that a script, so the copies can no
+longer drift.
 
-**What you will find.** The scheme and public interface, where the numbers
-live, `bump-version`, `bump-build`, and the release register.
+**What you will find.** The scheme and public interface, where the version
+lives, the commands, the CHANGELOG, and the release tag.
 
-**Who it is for.** The worker who changes `src/`, the orchestrator who
+**Who it is for.** The worker who changes a script, the orchestrator who
 chooses the release level, and the owner.
 
-**What you need to do with it.** After any `bump-build`, run `bump-version`
-before calling the work done, then rebuild the PDFs and write the commit
-message with the new version ([cgitsync-dev.md](cgitsync-dev.md), steps 2, 4,
-5 and 8).
+**What you need to do with it.** Before calling a change done, the
+orchestrator runs `cgitsync version bump <level>`, and the commit message
+carries the new version ([as-dev.md](as-dev.md), steps 4 and 8).
 
 ```mermaid
 graph LR
-    C["change to src/<br/>or to what a script does"] --> B["pixi run bump-build"]
-    B --> V["pixi run bump-version<br/>patch at least<br/>YOU ARE HERE"]
-    V --> P["rebuild docs PDFs"]
-    P --> M["commit message<br/>cgitsync-&lt;new version&gt;"]
+    C["change to bin/, common/, lib/, os/<br/>or to what a task does"] --> CV["cgitsync version bump &lt;level&gt;<br/>YOU ARE HERE"]
+    CV -->|"runs"| BV["pixi run bump-version"]
+    BV --> P["pixi.toml<br/>read first"]
+    BV --> L["lib/common.sh"]
+    BV --> R["README.md title"]
+    P --> M["commit message and tag<br/>adminSys-&lt;version&gt;"]
 
     classDef here fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
-    class V here;
+    class CV here;
 ```
 
 ---
 
 ## The scheme, and the public interface
 
-**Real SemVer** (`MAJOR.MINOR.PATCH`, with an optional `-<stage>.<N>`
-pre-release suffix), authoritative in `pyproject.toml`, because this project
-publishes a package under exactly the promise SemVer exists to state. **No
-workflow writes it.** `.github/workflows/ci.yml` installs, reconstitutes the
-tree, lints and tests, and nothing more.
+**Real SemVer** (`MAJOR.MINOR.PATCH`), still `0.y.z`: the interface may
+change between minor versions until the owner declares `1.0.0`. The public
+interface is what [AdditionalSpecs.md](../.localSpec/AdditionalSpecs.md) §4
+names: the `bin/sys` commands and their options, the `pixi run` tasks, the
+`os/<family>/os.sh` function names, the `packages.ini` group names, and the
+`.config/*.cgs` install specs.
 
-SemVer's positions are defined against a public API, and this project
-already has one written down: the user guide's *What is stable, and what is
-not* table (`docs/Text/user_guide.tex`, *What `cgitsync` promises a
-script*).
-
-| Position | Increments when | From the CLI contract |
+| Position | Increments when | For example |
 |---|---|---|
-| **MAJOR** | The public interface breaks | A command or documented flag is removed or renamed; an exit code changes meaning; a `--json` field is repurposed or removed; a `.cgs`/`.gts` grammar change an older reader cannot load |
-| **MINOR** | Capability is added, compatibly | A new command, a new flag, a new `--json` field, a new provider — everything the contract calls "additive only" |
-| **PATCH** | Behaviour is fixed, nothing added | A bug fix with no interface change |
+| **MAJOR** | The interface breaks (from `1.0.0`) | A `bin/sys` command is removed or renamed |
+| **MINOR** | Capability is added, compatibly | A new `bin/sys` command, a new OS family, a new install spec |
+| **PATCH** | Behaviour or documentation is fixed, nothing added | A fix in a script, a new doc or tutorial |
 
-Two things this narrows a great deal: `src/ComplexGitSync/` is **not a
-public interface** (the contract says so outright — an internal refactor
-never forces a major bump and owes no deprecation), and `verify` is
-**experimental**, so its output changing is not a break either, until it
-stops being.
+## Where the version lives
 
-Pre-release identifiers (`3.1.0-alpha.1`, `3.1.0-beta.2`, `3.1.0-rc.1`, then
-`3.1.0`) are what `pixi run bump-version`'s `--pre`/`--release` flags
-produce.
-
-## Where the two numbers live
-
-| Number | Where | Says |
+| File | Field | Role |
 |---|---|---|
-| **SemVer** | `pyproject.toml`, `pixi.toml`, `src/ComplexGitSync/__init__.py`'s `__version__` | What the project promises |
-| **Build counter** | `src/ComplexGitSync/__init__.py`'s `__build__` | Exactly which build produced a given ledger entry |
+| `pixi.toml` | `[workspace].version` | The one `cgitsync` reads: commit prefix, release tag, `cgitsync version` |
+| `lib/common.sh` | `ADMINSYS_VERSION` | The copy `bin/sys` shows, on a server without pixi |
+| `README.md` | the title, `# adminSys v<version>` | The front page |
 
-Every change to `src/` bumps the build counter (`pixi run bump-build`,
-`scripts/bump_build.py`). The counter keeps the calendar scheme the whole
-package used to follow (`YYYY.XX`, `XX` rolling 01→99 into `YYYY+1`) — it is
-provenance, never identity, and like every toolchain version never enters a
-State's hash (`AdditionalSpecs.md`, *What a State's name is computed from*).
-A change outside `src/` that still changes what a command or script of this
-repository does (`scripts/`, a pixi task) is released the same way, at
-`patch` at least, though it has no build to bump.
+`bump-version` writes every target or none: it checks that each holds the
+same version as `pixi.toml` before it writes any. A new file that would hold
+the version becomes a target (its `TARGETS` list) in the same change, or
+holds no literal version.
 
 ## Who bumps what — the commands
 
 | Who | Does | With |
 |---|---|---|
-| **Worker** | Bumps `__build__`, then `bump-version patch` itself when no orchestrator quotes the work — a fix the owner asks for directly, never a ticket's implementation | `pixi run bump-build` — writes one file |
-| **Orchestrator** | Decides MAJOR/MINOR/PATCH, runs `bump-version`, tags, writes the release row | `pixi run bump-version {major,minor,patch} [--pre <stage>] [--release]` |
-| **CI** | Verifies: lint, tests, tree reconstitution | Never writes a version; `permissions: contents: read` never changes for this |
+| **Orchestrator** | Decides MAJOR/MINOR/PATCH and bumps; under `implement`, after quoting the work | `cgitsync version bump {patch,minor,major}` from the tree's root (`--dry-run` first), or `pixi run bump-version {major,minor,patch} [--dry-run]` |
+| **Worker** | Never bumps the version under `implement`; for a fix the owner asks for directly, `patch` | — |
+| **CI** | There is none: the local gate replaces it | Never writes a version |
 
-`bump-build` also prints the next step, so it cannot be missed. An
-orchestrator quoting a change can see in the diff whether `bump-build` ran.
+There is no build counter: adminSys is shell scripts, with nothing built.
+It comes with the Python package, if the owner adopts it (ticket `AsPackage`).
 
-## `bump-version`
+## The CHANGELOG
 
-`scripts/bump_version.py`, in this mount (`.agent/.local/.dev/scripts/`).
-Reads the current version from `pyproject.toml`, and writes the version the
-caller names — **five targets**:
-
-| File | Field |
-|---|---|
-| `pyproject.toml` | `[project].version` — the authoritative one |
-| `pixi.toml` | `[workspace].version` |
-| `src/ComplexGitSync/__init__.py` | `__version__` |
-| `README.md` | the version in the title heading (`v<semver>`) |
-| `docs/Setup/Shortcuts.tex`, `docs/preamble.tex` | `\newcommand{\cgsversion}{...}` |
-
-Exactly one of a bump level or a pre-release action is required —
-`major`/`minor`/`patch` (bumps that position, drops any pre-release suffix),
-`--pre <alpha|beta|rc>` (alone, advances an existing pre-release; combined
-with a level, starts a new pre-release cycle at `.1`), or `--release`
-(finalises a pre-release into its base version). `--dry-run` previews the
-`old -> new` transition without writing anything.
-
-**All five files or none.** `apply_version()` reads and rewrites every
-target in memory first, and only a complete set of new texts reaches the
-disk. A missing file, an unwritable one, or a version field the patterns
-cannot find stops the whole bump with nothing changed.
-
-The last two targets live in `docs/`, a separate repository
-(`DocComplexGitSync`). When they are absent — a checkout of
-`ComplexGitSync` alone — the script runs
-`cgitsync initialise examples/cgitsync-alpha.cgs` to clone them into
-place, *before* the first write rather than after three of them. Working on
-this repository from a standalone checkout is legitimate; releasing from
-one is not, which is why `tests/unit/test_bump_version.py` skips its two
-docs checks there instead of failing. Those checks assert both that each
-`\cgsversion` macro is still reachable by the script's pattern and that its
-value equals `pyproject.toml`'s — matchability alone let 2.49 ship with its
-documentation left on 2.48.
-
-**The PDFs.** The tracked PDFs in `docs/` embed the version on their title
-pages, so after the five sources are written `bump-version` rebuilds
-`MASTER.tex` and **every** `c_*.tex` itself (`latexmk -pdf MASTER.tex
-c_api_python.tex c_architecture.tex c_getting_started.tex c_user_guide.tex`,
-from `docs/`), not only the ones whose text you changed, and the result is
-committed in the same change (TreeVersion, Q9: the task is what keeps the
-documents true, so `cgitsync version bump` knows nothing about LaTeX).
-`latexmk` is looked for *before* anything is written, on a `--dry-run` too: a
-missing one stops the bump with nothing changed, and `--no-pdf` skips the
-rebuild. A docs change with no bump still needs its PDFs rebuilt by hand, with
-that same command. This paragraph is the one statement of the rule;
-[cgitsync-dev.md](cgitsync-dev.md) step 5 points here.
-
-`bump_version.py` lives in this private mount, not in the public
-`ComplexGitSync` repository, so a public-only checkout structurally cannot
-cut a release. Every target path it touches is specific to this project,
-which is also why it is not in the shared `DevSpec`.
+Every version has its `## <version>` entry in `CHANGELOG.md`, written in the
+same change as the bump, plain English, user-facing. It is history, not a
+copy of the version: `bump-version` does not write it.
 
 ## `cgitsync version` — the same bump, across the tree
 
-`cgitsync version diagnose | init | bump [patch|minor|major]` (TreeVersion)
-bumps every repository of a DEV or OPX tree that is versioned, without an
-agent. `diagnose` reads each repository's `pixi.toml`; `init` installs a
-version with Pixi where there is none, asking first; `bump` runs each
-modified repository's own `bump-version` task (Pixi's own bump only for
-plain SemVer that nothing else copies), leaf first and the root last, checks
-the root moved by exactly the level asked, and commits, pushes and tags
-nothing. This project's own task is `pixi run bump-version`, above, so
-`cgitsync version bump` from this tree's root runs it, and the PDFs with it.
-The level is still a person's judgement (shared `Versioning.md` §2): the
-owner types it, or the orchestrator does, and under `implement` the
-orchestrator runs `cgitsync version bump` in place of `pixi run bump-version`.
-Another project's tool mounted in a tree (ComplexGitSync in atCGS's) is listed
-`other project` and never bumped there: bump it from its own tree. CI never
-calls it. The contract a `bump-version` task meets and the verdicts are the
-user guide's (`docs/Text/user_guide.tex`).
+`cgitsync version bump` runs each modified versioned repository's own
+`bump-version` task and checks the root moved by the level asked; it
+commits, pushes and tags nothing. ComplexGitSync, mounted here as the tool,
+is another project's and is never bumped from this tree.
 
-## `bump-build`
+## The release tag
 
-Writes exactly one file: `src/ComplexGitSync/__init__.py`'s `__build__`.
-`scripts/bump_build.py`, same `--dry-run` convention as `bump-version`. A
-worker step, run alongside a change to `src/`, always followed by
-`bump-version`, at `patch` at least. `scripts/check_build_version.py` checks
-the pairing.
-
-## The release register
-
-The release register is the Ledger: a release is one ledger entry carrying
-an additive `release` field (`tree/memory/ledger_entry.py` — see
-`AdditionalSpecs.md`, *The hash-chained ledger*, for the field's schema),
-written automatically by `ComplexGitSyncClient.freeze_release()`
-(`release freeze`): the tool's own `__version__`/`__build__` (`semver`,
-`artefact:src`), the tag it applied (`git_tag`), the `project`, and the
-project's own version (`project:version`, from the root's `pixi.toml`, when it
-declares one). Tamper-evidence is then free: the field is inside the same
-hash chain as every other field, so a release row cannot be edited
-afterwards without breaking the chain from that point on. A version never
-enters a State's hash — a release row only ever cites a State by id,
-alongside it in the ledger, never inside it.
-
-`freeze_release()` also reads `.agent/.distant/dev-sync/agent-contracts/current`
-(`tree/memory/agent_contract.py`) and, when it names a signed
-`AgentContractRecord`, adds `artefact:agent_contract` to the row, naming that
-record's terms version — absent, not fatal, when nothing has been signed yet.
-
-**The tag, and the release's portable copy** (ReleaseCommand, owner
-2026-10-09). A release is tagged `<project-name>-<version>`, the version read
-from the root's `pixi.toml` as written, or `<project-name>-<n>`, the next
-number, when it declares none; `--force-tag X` gives `<project-name>-X`. The
-`v<semver>` tags of earlier releases stay as they are. The ledger reaches
-another user only through a pushed memory, so the root repository's tag is
-annotated and carries the project name, the version and the State restricted
-to the project's own repositories: `release list` and `release load` read it
-from any workspace, and it never names a private repository.
-
-**This project's own release** is therefore tagged `ComplexGitSync-<semver>`
-with no special case: the `.cgs` names the project `ComplexGitSync`, and
-`bump-version` keeps `pixi.toml` current. Run `release freeze` after
-`bump-version`, so the tag and the commit prefix carry the same version.
+A release is tagged `adminSys-<version>` by `cgitsync release freeze`, the
+version read from `pixi.toml`. Run it after the bump.
