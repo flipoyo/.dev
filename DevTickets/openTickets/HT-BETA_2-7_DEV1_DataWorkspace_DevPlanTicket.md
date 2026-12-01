@@ -5,7 +5,7 @@
 *Branch: HT-BETA*
 
 > **Decisions — 2026-11-30, DEV1.** **Moved to
-> [DataRoundTrip](HT-BETA_1-5_DEV1_DataRoundTrip_DevPlanTicket.md) R6:** the update of outputs DVC already tracks
+> [DataRoundTrip](../archive/20261201_DataRoundTrip_DevPlanTicket.md) R6:** the update of outputs DVC already tracks
 > (§A1 case 2, and the data half of case 5), and the changed-data check in `push` and `release freeze`. Tracking new
 > files, `data.paths`, `rm`, `commit`'s check and the destructive commands stay here. DataArchitecture D6 is
 > answered: `paths` is part of the extended schema 2, so §A8 adds no schema. §B6 is made consistent with read-only

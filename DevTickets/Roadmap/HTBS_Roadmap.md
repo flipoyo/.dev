@@ -39,16 +39,16 @@ graph LR
     classDef done fill:#2E7D32,color:#fff,stroke:#111,stroke-width:2px;
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
-    class C,M,N,V done;
-    class R ready;
-    class H,P waiting;
+    class C,M,N,V,R done;
+    class H ready;
+    class P waiting;
 ```
 
 **Colors.** Green: archived. Blue: ready, every ticket it waits for is archived, so someone can start it now.
 Grey: waiting. Whoever archives a roadmap ticket recolors its node and updates the *Status* column of §3 in the same
-change (TICKETLIFECYCLE §8). *As of 2026-12-01: CheckoutBareTip, MergeDataEncrypt, NestedInstall (the whole DEV2 lane) and
-DvcBackend are archived, so DataRoundTrip (DEV1) is the one ticket ready. A color counts tickets, not decisions: some
-DataRoundTrip steps still wait for a decision (§7.1).*
+change (TICKETLIFECYCLE §8). *As of 2026-12-01: CheckoutBareTip, MergeDataEncrypt, NestedInstall (the whole DEV2 lane), DvcBackend and
+DataRoundTrip (cgitsync 8.18.1) are archived, so HtbsReady (ORX) is the one ticket ready. A color counts tickets,
+not decisions or checks.*
 
 ---
 
@@ -85,8 +85,8 @@ openTickets/<branch>_<priority>-<rank>_<ROLE>_<Name>_DevPlanTicket.md
 | [MergeDataEncrypt](../archive/20261127_MergeDataEncrypt_DevPlanTicket.md) | DEV2 | done | CheckoutBareTip (**archived and committed 2026-11-27, cgitsync 8.16.0: gate G2 reached**) | NestedInstall; DvcBackend S3 and S2's locked hint (G2) | the gate space (encrypted server addresses) |
 | [NestedInstall](../archive/20261127_NestedInstall_DevPlanTicket.md) | DEV2 | done | MergeDataEncrypt (both edit `orchestre/installer.py`) | HtbsReady | P1, C1, D3 |
 | [DvcBackend](../archive/20261201_DvcBackend_DevPlanTicket.md) | DEV1 | done | — (**archived 2026-12-01, cgitsync 8.17.1: gate G3 reached**) | DataRoundTrip | G, C1, gate |
-| [HT-BETA_1-5 DataRoundTrip](../openTickets/HT-BETA_1-5_DEV1_DataRoundTrip_DevPlanTicket.md) | DEV1 | ready | DvcBackend is archived (G3). It still waits for DataArchitecture §7 C1 and its own RD1 to RD9 (§7.1) | HtbsReady | G, C1, E1 |
-| [HT-BETA_1-6 HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md) | ORX | waiting | all five above (G4) | HTBS's pin | all |
+| [DataRoundTrip](../archive/20261201_DataRoundTrip_DevPlanTicket.md) | DEV1 | done | DvcBackend (**archived 2026-12-01, cgitsync 8.18.1**) | HtbsReady | G, C1, E1 |
+| [HT-BETA_1-6 HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md) | ORX | ready | all five above (G4) | HTBS's pin | all |
 
 **After the goal (pile 2, DEV1, not needed by HTBS):** DataWorkspace, DataPublication, DataAcceptance, under
 [DataArchitecture](../openTickets/HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md). **Done before this roadmap:**
@@ -105,7 +105,7 @@ DvcBackend step waits for DEV2 any more. What holds steps back now is their orde
 | **G1** (reached 2026-11-27) | CheckoutBareTip archived | Confirm a fresh `checkout` of every branch is stable. DEV1 pulls |
 | **G2** (reached 2026-11-27, 8.16.0) | MergeDataEncrypt archived | Tell DEV1 that no ticket holds S3 back any more (it needs SD1 and SD3). `data-encrypt` is closed (its D4) |
 | **G3** (reached 2026-12-01, 8.17.1) | DvcBackend archived | DataRoundTrip may start |
-| **G4** | NestedInstall and DataRoundTrip archived | Start HtbsReady |
+| **G4** (reached 2026-12-01, 8.18.1) | NestedInstall and DataRoundTrip archived | Start HtbsReady |
 
 At each gate ORX re-ranks the piles, updates §3, and commits the change in `.dev` with one message.
 

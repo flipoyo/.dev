@@ -4,8 +4,39 @@
 
 *Branch: HT-BETA*
 
+> **Implemented — 2026-12-01 (`cgitsync-8.18.1`), by a worker and a launched orchestrator.** R1 to R6 are built,
+> with these differences from the plan. *(1)* What differs from a pointer is read from `dvc data status`, not
+> `dvc status`: with DVC 3.67.1 the latter says only "not in cache" for a changed file whose old copy is gone.
+> *(2)* `dvc push` exits 0 for an object found nowhere, so `push` also verifies the remote after each publication
+> and before that repository's Git push. *(3)* `release freeze` already ran add, commit, pull and push before its
+> tag pass, so its data steps come before that push (RD8). *(4)* A file fetched and then deleted is a change, and
+> `add` records no deletion: `dvc checkout <file>` brings it back. *(5)* `release load` applies the data the
+> restored State declares before it fetches, and runs no `inspect`. *(6)* `pull --force` fetches data too.
+> *(7)* R5's scenario and negative tests are run on demand (RD6); the other real-DVC tests run in the `dvc` CI job.
+> **Not covered:** only the checked-out, final commit's data is published; `tag` and the API's `freeze`,
+> `freeze_state` and `git(..., "freeze")` run no data step; `rm`, `commit`'s check, `checkout`, `merge` and
+> `pull --private` run no DVC. One missing file of a directory output reads `remote_unavailable` at `dvc pull`.
+> **Not done:** the HTBS check on `ht-synthcase-1` of §3; a run over real SSH; the CI job has not run.
+> **Review.** The first quote found three blocking defects, each reproduced: a push could send a pointer to
+> missing data when the remote check could not run; a resumed freeze could tag a commit and leave its branch
+> unpushed; `release load` could skip the data. They are fixed, and the third quote found nothing blocking. The
+> orchestrator's last record supersedes its earlier one.
+
+> **Decisions — 2026-12-01, the owner, asked before the first edit.** These answer §4 and win over the text below.
+> **RD1:** a `DATA` column. **RD2:** no flag to skip the data. **RD3:** Git is kept; `pull` and restores exit
+> non-zero and name the command to run; `bootstrap` and `initialise` from a `.cgs` keep DvcBackend D3 (exit 0, the
+> data lines say what is missing). **RD4:** the command that fits. **RD5:** `RepoOutcome` per repository and
+> `TreePartialFailure`. **RD6:** *on demand only*: R5's scenario and its two negative tests are marked `roundtrip`,
+> and CI runs `-m "dvc and not roundtrip"`. This replaces R5's *"runs it on every push"*. **RD7:** yes,
+> `pre_git_change` runs before `initialise` and `pull`; it warns. **RD8:** verify before any Git push. Because
+> `release freeze` runs add, commit, pull and push before its tag pass, the data steps come before that push.
+> **RD9:** the table gains `inspect` where it is asked, and a successful `materialize` is the proof for a restore;
+> no second `inspect` follows. **Ceilings:** raised to the measured values, listed in `AdditionalSpecs.md`, and
+> raised again for the review's fixes. **Added after the review:** the online check of a data remote gets a
+> transfer's time limit (six hours) instead of 120 s.
+
 > **Decisions — 2026-11-30, DEV1** (C1 to C7 after discussion with NF, as reported by DEV1; see
-> [DataArchitecture](HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md) §7). C1: the existing commands are extended,
+> [DataArchitecture](../openTickets/HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md) §7). C1: the existing commands are extended,
 > with no `cgitsync data …`. C4: no `verify` or `diff` command for the POC. **Scope added:** the input and output
 > rules, the changed-data check, and the update of outputs DVC **already tracks** (R6, taken from DataWorkspace §A1).
 > Tracking a new output, and `data.paths`, stay in DataWorkspace. RD2 is answered in part, and the new rules limit
@@ -14,13 +45,13 @@
 > **Ticket update — 2026-11-30, DEV1.** Checked against the command table shipped in 8.14.2 (`tree/data_command.py`).
 > It differs from §1 in three places, now RD7 to RD9: `pre_git_change` before `initialise` and `pull`, the order of
 > `release freeze`, and the online checks, which no command can run yet (DvcBackend D6). The steps also name the
-> points of [DataArchitecture](HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md) §7 they touch (C1, C4). Scope,
+> points of [DataArchitecture](../openTickets/HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md) §7 they touch (C1, C4). Scope,
 > rank and role are unchanged. Nothing open is decided here.
 
 > **Ticket review — 2026-11-27, on the owner's request** *"shortTicket review and write DevPlanTickets in a proper
 > order of execution. Merge paralell tasks in the same tickets. The goal is a CGS-HT-BETA ready for htbs."* This
 > ticket is the second half of the short ticket
-> [dvc-backend-registration](../archive/.closedUserTicket/20261127_dvc-backend-registration.md). It asks that
+> [dvc-backend-registration](.closedUserTicket/20261127_dvc-backend-registration.md). It asks that
 > `push`, `pull`, `status` and `release freeze` run the matching DVC phase, that a push whose pointers name data
 > missing on the remote be refused, and that `status` report the data. DvcBackend is the first half.
 >
@@ -92,18 +123,21 @@ graph LR
 
 A Git-only repository is never handed to a backend, and a Git-only tree behaves byte for byte as before.
 
-**Where 8.14.2 differs.** `DataCommand` already fixes each command's phases, and `dispatch` refuses any other:
+**The command table.** `DataCommand` fixes each command's phases, and `dispatch` refuses any other:
 
-| Command | Phases in 8.14.2 | Difference from the table above |
-|---|---|---|
-| `initialise`, `pull` | `pre_git_change`, `materialize` | The table has no `pre_git_change` (RD7) |
-| `bootstrap`, `release load` | `materialize` | A restore's check that the bytes are there has no phase (RD9) |
-| `push` | `publish` | R2's check of the remote has no phase (RD9) |
-| `release freeze` | `pre_git_commit`, `publish`, `verify_release` | The table only verifies, before the freeze (RD8) |
-| `status` | `inspect`, always offline | None |
+| Command | Phases as built (2026-12-01) |
+|---|---|
+| `initialise` | `pre_git_change`, `configure`, `materialize`, `inspect` |
+| `bootstrap` | `configure`, `materialize`, `inspect` |
+| `pull`, `pull --force` | `pre_git_change`, `configure`, `materialize` |
+| `release load` | `configure`, `materialize`. No `inspect`: nothing would call it (RD9) |
+| `push` | `inspect` (offline, then online after `configure`), `configure`, `publish`, `verify_release` (before each repository's Git push; added after the first review) |
+| `release freeze` | `inspect` (offline, then online), `configure`, `publish`, `verify_release`. No `pre_git_commit` |
+| `add` | `prepare_staging` |
+| `status` | `inspect`, always offline |
 
-The steps below follow the table above until RD7 to RD9 are answered. Then the two tables must agree, in the code
-and here.
+RD7 to RD9 are answered, and this table and `tree/data_command.py` agree. `release freeze` verifies after its
+commits and before its Git push, not before the whole freeze as the first table says (RD8).
 
 **No new command** (C1 and C4, answered). These steps extend the existing commands, and HT-beta calls those. For the
 POC, results are compared with the pointers' MD5s, `dvc diff` and full SHA-256 checksums, outside cgitsync.
@@ -202,7 +236,7 @@ pushed, and nobody has run `dvc gc --cloud`.
   to be pushed. No test ever sees `dvc add`, `dvc commit` or `dvc push` run on an input.
 - `cgitsync add` updates an existing pointer, creates none, and refuses a pipeline output.
 - Every scenario above also passes with `data` declared on the root (ticket
-  [DataOnRoot](../archive/20261130_DataOnRoot_DevPlanTicket.md)).
+  [DataOnRoot](20261130_DataOnRoot_DevPlanTicket.md)).
 - `release freeze` with one data repository unavailable writes no `.gts`, no tag and no ledger entry, and names
   the repository.
 - `status` of a Git-only tree is unchanged byte for byte. `status` of a data tree shows `DATA`, and its `--json`
