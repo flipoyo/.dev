@@ -13,7 +13,7 @@ The owner, 2026-12-01, in their own words:
 > (/home) qui est un miroir des profils gitRepo ORX, DEVX, USRX de atCGS ou GX4G. adminSys
 > doit gérer l'installation des GATE harware qui sont des serveurs distants qui servent de
 > GATE dans l'infrastructure digitalTwin, ces GATE hardware accueille des TWIN qui sont
-> eux-mêmes des OperatingSpace avec une GATE atCGS. Le GLYPH de sshKeyGen est à la
+> eux-mêmes des OperatingSpace avec une GATE atCGS. L'UniversalKey de sshKeyGen est à la
 > frontiere du hardware et des OperatingSpace
 
 Acted on the same day: the Operating Space `.config/as-dev-beta.cgs` was bootstrapped and

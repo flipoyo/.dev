@@ -1,4 +1,4 @@
-# AsPackage — adminSys as a class-based Python package with the `as` command line, for the GATEs of the DigitalTwin infrastructure
+# AsPackage — adminSys as a class-based Python package with the `asys` command line, for the GATEs of the DigitalTwin infrastructure
 
 *Created: 2026-12-01*
 
@@ -9,10 +9,10 @@
 **The one-line version.** Turn adminSys's install philosophy (bash commands, the
 system-dependent part isolated in `os/`) into a Python package, `adminsys`, whose
 classes describe **what a machine must be** and compute **what to change**, behind a
-command line `as` that keeps the verbs and the readability of `bin/sys`: every change is
+command line `asys` that keeps the verbs and the readability of `bin/sys`: every change is
 shown as the shell command it runs before it runs. adminSys owns the **hardware level**
 of a GATE (OS, file systems, Unix accounts, services); atCGS and ComplexGitSync own the
-**Operating Spaces** (TWINs) it hosts; sshKeyGen's **GLYPH** is the boundary, and
+**Operating Spaces** (TWINs) it hosts; sshKeyGen's **UniversalKey** is the boundary, and
 adminSys only prepares its place.
 
 **What this document is.** The request (§1), what exists (§2), the proposal (§3), the
@@ -35,7 +35,7 @@ graph TD
         H["Host<br/>OsFamily: Rhel · Debian"] --> L["Level<br/>ORX: /var /dat /home<br/>DEV: /data /home<br/>USR: /home"]
         L --> R["Resources<br/>Package · Service · Firewall<br/>User · Group · Directory+ACL · Sshd"]
     end
-    G["GLYPH slot<br/>adminSys prepares the place<br/>sshKeyGen / atCGS fill it"]
+    G["UniversalKey slot<br/>adminSys prepares the place<br/>sshKeyGen / atCGS fill it"]
     subgraph OS["Operating Spaces — ComplexGitSync + atCGS (user)"]
         T1["TWIN A<br/>.atcgs gate"]
         T2["TWIN B<br/>.atcgs gate"]
@@ -44,7 +44,7 @@ graph TD
     G --> T1
     G --> T2
     I["identities<br/>sshKeyGen · atCGS register<br/>.omniscience"] -. read only .-> R
-    CLI["as plan · as apply<br/>shows each shell command"] --> H
+    CLI["asys plan · asys apply<br/>shows each shell command"] --> H
 
     classDef here fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     class CLI here;
@@ -58,7 +58,8 @@ The owner, 2026-12-01 (filed closed as `archive/.closedUserTicket/20261201_as_pa
 
 - adapt the install philosophy to a **class-based Python package**: easier than shell
   commands, but less intuitive; propose a solution;
-- the command line is **`as`**, the project **adminSys**;
+- the command line is **`asys`**, the project **adminSys** (the request said `as`; the
+  owner chose `asys` the same day, since `as` is the GNU assembler `gcc` calls);
 - identities are managed by **sshKeyGen and atCGS**, not by adminSys;
 - an **admin level on the file systems** of a server: **ORX** (`/var`, `/dat`, `/home`),
   **DEV** (`/data`, `/home`), **USR** (`/home`), a mirror of the git-repository profiles
@@ -66,7 +67,7 @@ The owner, 2026-12-01 (filed closed as `archive/.closedUserTicket/20261201_as_pa
 - adminSys installs the **hardware GATEs**: remote servers that act as gates of the
   DigitalTwin infrastructure; a GATE hosts **TWINs**, which are Operating Spaces with an
   atCGS gate;
-- sshKeyGen's **GLYPH** sits at the boundary of the hardware and the Operating Spaces.
+- sshKeyGen's **UniversalKey** sits at the boundary of the hardware and the Operating Spaces.
 
 ## 2. What exists today
 
@@ -80,8 +81,8 @@ The owner, 2026-12-01 (filed closed as `archive/.closedUserTicket/20261201_as_pa
 - **atCGS** (1.13.2-alpha): the gate of an Operating Space; profiles **OPX** (`0000`),
   **DEV** (`1000`), **USR** (`1100`), **PUB** (`1111`) written in each twin's register
   (`.cgitsync/.memory/.register`); identities published in `.omniscience`; ssh keys
-  sealed in the GLYPH, loaded into a private ssh-agent for one command, never `~/.ssh`.
-- **sshKeyGen** (0.4.3): makes keys, GLYPH, deploy keys; its ticket `GitIdentities`
+  sealed in the UniversalKey, loaded into a private ssh-agent for one command, never `~/.ssh`.
+- **sshKeyGen** (0.4.3): makes keys, UniversalKey, deploy keys; its ticket `GitIdentities`
   (its own Operating Space) plans identity profiles bound per repository.
 
 ## 3. The proposal
@@ -92,14 +93,14 @@ The intuitive part of a shell script is that you can read what it does. The pack
 keeps that, and adds what a script lacks, the state:
 
 ```text
-$ as plan gates/htb1.toml
+$ asys plan gates/htb1.toml
 host htb1 (rhel, AlmaLinux 10) — level ORX
   + package fail2ban            dnf install -y fail2ban
   + service fail2ban enabled    systemctl enable --now fail2ban
   ~ directory /dat              chmod 2770 /dat ; chgrp as-orx /dat
   = sshd PasswordAuthentication no
 2 to add, 1 to change, 12 unchanged
-$ sudo as apply gates/htb1.toml       # the same list, then runs it
+$ sudo asys apply gates/htb1.toml       # the same list, then runs it
 ```
 
 Every resource class has three methods: `check()` reads the machine, `plan()` returns the
@@ -115,8 +116,8 @@ second run changes nothing.
 | `OsFamily` → `Rhel`, `Debian` | `os/<family>/os.sh` | package manager, firewall, sudo group, ssh service name; `packages.ini` stays data |
 | `Level` → `ORX`, `DEV`, `USR` | — (new) | the file-system layout and the Unix groups of that level (3.3) |
 | `Resource` → `Package`, `Service`, `FirewallRule`, `User`, `Group`, `Directory` (owner, mode, ACL, quota), `SshdSetting`, `AuthorizedKey`, `PixiInstall` | `common/*.sh` | one thing on the machine, with `check/plan/apply` |
-| `Role` → `Base`, `Build`, `SshHarden`, `Gate`, `TwinHost` | the `bin/sys` commands | a named set of resources (`as apply --role base` = today's `sys base`) |
-| `Gate` | — (new) | a `Host` of the DigitalTwin infrastructure: its level, the TWINs it hosts, the GLYPH slots |
+| `Role` → `Base`, `Build`, `SshHarden`, `Gate`, `TwinHost` | the `bin/sys` commands | a named set of resources (`asys apply --role base` = today's `sys base`) |
+| `Gate` | — (new) | a `Host` of the DigitalTwin infrastructure: its level, the TWINs it hosts, the UniversalKey slots |
 
 The OS boundary of adminSys holds unchanged: **only `OsFamily` subclasses know which
 distribution runs**; a `Resource` asks its `Host.os` for a command, never names `dnf`.
@@ -134,13 +135,13 @@ register of the TWINs the GATE hosts (the highest profile wins), or from the GAT
 declaration (3.5) while atCGS has no API for it (D3). adminSys turns it into a Unix
 account, a group and the ACLs of the level's directories.
 
-### 3.4 The boundary: hardware, GLYPH, Operating Spaces
+### 3.4 The boundary: hardware, UniversalKey, Operating Spaces
 
 | | adminSys | sshKeyGen | atCGS / ComplexGitSync |
 |---|---|---|---|
 | Runs as | root, on the GATE | the person | the person, inside a TWIN |
-| Owns | OS, packages, firewall, sshd, Unix accounts, groups, `/var` `/dat` `/data` `/home` layout, ACLs, quotas | keys, the GLYPH, the identity profiles | the TWINs: `.cgs`, register, profiles, `.omniscience` |
-| GLYPH | **prepares the place**: a private directory per account (0700), no private key in `~/.ssh` for a TWIN account, a tmpfs for agent sockets | **writes and opens** the GLYPH | **loads** its keys for one command |
+| Owns | OS, packages, firewall, sshd, Unix accounts, groups, `/var` `/dat` `/data` `/home` layout, ACLs, quotas | keys, the UniversalKey, the identity profiles | the TWINs: `.cgs`, register, profiles, `.omniscience` |
+| UniversalKey | **prepares the place**: a private directory per account (0700), no private key in `~/.ssh` for a TWIN account, a tmpfs for agent sockets | **writes and opens** the UniversalKey | **loads** its keys for one command |
 | Keys | installs **public** keys only (`AuthorizedKey`), read from `.omniscience` or a deploy key | makes them | uses them |
 
 adminSys never reads a secret, never holds a token, never writes a private key.
@@ -161,7 +162,7 @@ account = "htas"                 # the Unix account that holds the Operating Spa
 area = "/dat/twins/htas"
 ```
 
-`as apply` makes the accounts and the areas; installing the TWIN itself is
+`asys apply` makes the accounts and the areas; installing the TWIN itself is
 `cgitsync bootstrap` run **as that account**, by atCGS (D6), never by root.
 
 ### 3.6 Packaging and the command line
@@ -169,10 +170,10 @@ area = "/dat/twins/htas"
 - **Python package `adminsys`** (src layout, `pyproject.toml` beside `pixi.toml`, as
   ComplexGitSync and HTAS); Python in a new pixi feature, the default environment stays
   Python-free for the bash bootstrap.
-- **`as` is a pixi task** (`pixi run as plan …`), **not a console script on the PATH**:
-  `as` is the GNU assembler that `gcc` calls, and a binary named `as` in the environment
-  would break every C build (CaWaQS). The installed console script is `adminsys` (D1).
-- **Root without trusting user-writable code**: `sudo as apply` must not run Python from
+- **`asys` is the command line**: the package's console script, and a pixi task
+  (`pixi run asys plan …`). The name is free on the system and on conda-forge; the PyPI
+  name `asys` is taken, so the distribution stays `adminsys` (D1).
+- **Root without trusting user-writable code**: `sudo asys apply` must not run Python from
   a tree the admin's account can write, or any process of that account becomes root. The
   GATE install puts adminSys in a root-owned place (`/opt/adminSys`, from `as.cgs`) and
   `apply` runs from there (D4).
@@ -183,18 +184,18 @@ area = "/dat/twins/htas"
 
 | Milestone | Delivers |
 |---|---|
-| **M1 Skeleton** | `adminsys` package, `pyproject.toml`, the cgs-like `pixi` feature, `as` task, `Host`, `OsFamily` (`Rhel`, `Debian`) reading `packages.ini`, `as detect` = `bin/sys detect`; pytest on fake `/etc/os-release` |
-| **M2 Resources and plan** | `Resource` base, `Package`, `Service`, `FirewallRule`, `SshdSetting`; `as plan --role base`, read-only, compared with `common/base.sh` on a fresh AlmaLinux container |
+| **M1 Skeleton** | `adminsys` package, `pyproject.toml`, the cgs-like `pixi` feature, `asys` task, `Host`, `OsFamily` (`Rhel`, `Debian`) reading `packages.ini`, `asys detect` = `bin/sys detect`; pytest on fake `/etc/os-release` |
+| **M2 Resources and plan** | `Resource` base, `Package`, `Service`, `FirewallRule`, `SshdSetting`; `asys plan --role base`, read-only, compared with `common/base.sh` on a fresh AlmaLinux container |
 | **M3 Apply** | `apply` with the command log, idempotence test (second run = 0 change), `Role` `Base`, `Build`, `SshHarden` (with the keep-a-session-open guard of docs/02) |
 | **M4 Levels** | `Level` ORX/DEV/USR, `User`, `Group`, `Directory` with ACL and quota, `AuthorizedKey` from `.omniscience` |
-| **M5 Gate** | gate TOML, `Gate`, `TwinHost` (accounts, areas, GLYPH places); a TUTO *Install a GATE*; `TUTOS/Config-server-Infra-DigitalTwin` rewritten around `as` |
+| **M5 Gate** | gate TOML, `Gate`, `TwinHost` (accounts, areas, UniversalKey places); a TUTO *Install a GATE*; `TUTOS/Config-server-Infra-DigitalTwin` rewritten around `asys` |
 
 Each milestone is a minor release (0.2.0 … 0.6.0), with its CHANGELOG entry.
 
 ## 5. Decisions for the owner
 
-- **D1 — The command name.** `as` as a pixi task only and `adminsys` as the installed
-  command (proposed), or another short name on the PATH (`asys`, `adm`).
+- **D1 — The command name: decided** (owner, 2026-12-01). The command line is `asys`;
+  the package and its PyPI distribution are `adminsys`.
 - **D2 — `bin/sys` during the transition**: kept as the bash bootstrap and as a thin
   front of the package (proposed), or retired at M3.
 - **D3 — ORX versus OPX.** atCGS's profiles are OPX/DEV/USR/PUB; the request says ORX,
@@ -205,24 +206,24 @@ Each milestone is a minor release (0.2.0 … 0.6.0), with its CHANGELOG entry.
 - **D5 — Where GATE declarations live**: a private repository of GATEs (proposed, it
   names servers and addresses), or `secrets/` of adminSys under git-crypt.
 - **D6 — Who installs a TWIN on a GATE**: atCGS as the TWIN's account (proposed), or
-  `as apply` calling `cgitsync bootstrap` through `sudo -u`.
-- **D7 — Push or pull**: `as apply` runs **on the GATE** from its own adminSys
+  `asys apply` calling `cgitsync bootstrap` through `sudo -u`.
+- **D7 — Push or pull**: `asys apply` runs **on the GATE** from its own adminSys
   (proposed, as with VS Code Remote-SSH today), or from the operator's machine over ssh
   to many GATEs (Ansible-like, more to secure).
 
 ## 6. Acceptance
 
-- `as plan` on a machine already set up by `bin/sys base` reports **0 change**; on a
+- `asys plan` on a machine already set up by `bin/sys base` reports **0 change**; on a
   fresh AlmaLinux container it lists what `common/base.sh` would do, each line with its
   shell command.
-- `sudo as apply` twice in a row: the second run changes nothing.
+- `sudo asys apply` twice in a row: the second run changes nothing.
 - No `Resource` names a package manager, a firewall or a service name: only `OsFamily`
   does (test).
 - The default pixi environment still has no Python, and `bin/sys detect` still works on
   a server with only bash and git.
-- No code path of `adminsys` reads a private key, a GLYPH or a token (test on the
+- No code path of `adminsys` reads a private key, a UniversalKey or a token (test on the
   imports and the file accesses).
-- `which as` inside every pixi environment of adminSys is the GNU assembler or nothing.
+- `pixi run asys --help` and the installed `asys` show the same commands.
 
 ## 7. Out of scope
 

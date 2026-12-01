@@ -92,4 +92,4 @@ In this project:
 | `.agent/.local/.localSpec/audit.md` | Findings and open risks |
 | `.agent/.distant/` | The project-agnostic rules |
 | `docs/`, `TUTOS/`, `CLASSIFICATION.md` (in adminSys) | Anything a server admin needs |
-| sshKeyGen's own Operating Space | Keys, GLYPH, identities (ticket `GitIdentities` there) |
+| sshKeyGen's own Operating Space | Keys, UniversalKey, identities (ticket `GitIdentities` there) |
