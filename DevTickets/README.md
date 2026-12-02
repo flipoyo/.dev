@@ -24,7 +24,8 @@ tickets, which this mount was seeded with, stay on ComplexGitSync's branch
 (`ComplexGitSync_CGS-ALPHA`).
 
 **What you will find.** §1 where the tickets sit. §2 the branches and their
-prefixes. §3 what does not belong here.
+prefixes, and §2.1 the roadmaps and who holds each role. §3 what does not
+belong here.
 
 **Who it is for.** The owner, who writes short tickets, and the agent, who
 turns them into plans.
@@ -54,7 +55,8 @@ private and writable.
 | Directory | Holds | Written by |
 |---|---|---|
 | `shortTickets/` | Open requests, in the owner's own words | The owner |
-| `openTickets/` | Planning tickets: `<branch>_<priority>-<rank>_<Name>_DevPlanTicket.md` | The agent, on the owner's word |
+| `openTickets/` | Planning tickets: `<branch>_<priority>-<rank>_<Name>_DevPlanTicket.md`, and `<branch>_<priority>-<rank>_<ROLE>_<Name>_DevPlanTicket.md` for a ticket on a roadmap | The agent, on the owner's word |
+| `Roadmap/` | One roadmap per goal several roles share, `<Goal>_Roadmap.md` (TICKETLIFECYCLE §8); this project's are listed in §2.1 | ORX, the role that syncs the plans; whoever archives a roadmap ticket updates its row and node |
 | `archive/` | Planning tickets whose work has landed, or that were dropped (opening with `> **Dropped — YYYY-MM-DD, owner's decision.** <why>`): `YYYYMMDD_<Name>_DevPlanTicket.md` | The agent, in the commit that finishes the work |
 | `archive/.closedUserTicket/` | Short tickets acted on: `YYYYMMDD_<name>.md` | The agent, when the request is satisfied |
 | `archive/.deepArchive/` | The immutable copy of each archived ticket, as it was the day it was archived | The agent, in the same change that archives it |
@@ -93,6 +95,16 @@ workspace and in the user install alike.
 and the shared `DevSpec`, `.ticketing` and `DocSpec` (`.agent/.distant/`) on
 `main`. A ticket's branch line names the branch of the project's own
 repository, never theirs, nor the libraries'.
+
+### 2.1 Roadmaps
+
+The method is [TICKETLIFECYCLE.md](../../../.distant/ticket/TICKETLIFECYCLE.md)
+§8, and the role in a ticket's name §2.4 (owner, 2026-12-02). A roadmap's
+tickets keep this project's branch prefix; the role comes after the rank.
+
+| Roadmap | Goal | ORX | DEV lanes |
+|---|---|---|---|
+| [Merge4XIntoMain_Roadmap.md](Roadmap/Merge4XIntoMain_Roadmap.md) | `4X` merged into `main` across the tree by `cgitsync merge`, with `libprint` reconciled first | the owner, who runs the merge | `DEV1` the agent: the `libprint` reconciliation, the rehearsal, ComplexGitSync's request |
 
 ## 3. What does not belong here
 
