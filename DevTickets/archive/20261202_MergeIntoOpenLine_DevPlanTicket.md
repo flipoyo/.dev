@@ -4,6 +4,13 @@
 
 *Branch: HT-BETA*
 
+> **Implemented — 2026-12-02 (`cgitsync-9.0.1`), by a worker and a launched orchestrator; no decision was open.** M1 and M2
+> as written, with two differences. *(1)* The root counts as holding the target when its plan says so, or when one read-only
+> `ls-remote` finds it on its remote; that probe runs only on the refusal path and an offline failure is read as no. *(2)* The
+> `--dry-run` note reads the plans only, so a single-branch clone whose root has no remote-tracking ref for the target gets
+> the note on the real refusal and not in the dry run; the user guide does not say so yet. The new tests are in
+> `tests/integration/test_shared_main_branch_trees.py`.
+
 > **From the owner, ORX, 2026-12-02** (short ticket [SharedMainLine](../archive/.closedUserTicket/20261202_SharedMainLine.md),
 > filed by CaWaQS's development workspace, and request [main-is-shared](../archive/.closedUserTicket/20261202_main-is-shared.md)).
 > This ticket was reworked several times that day as the naming rule was settled. Its final form:

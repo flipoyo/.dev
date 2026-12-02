@@ -13,7 +13,7 @@
 
 > **Re-ranked — 2026-12-02, ORX: now `1-5`.** On its first day the DEV2 lane was reordered several times while the
 > branch-naming rule was settled. Its final order is [SharedMainBranch](../archive/20261202_SharedMainBranch_DevPlanTicket.md)
-> (1-3, a MAJOR release), then [MergeIntoOpenLine](HT-BETA_1-4_DEV2_MergeIntoOpenLine_DevPlanTicket.md) (1-4), then this
+> (1-3, a MAJOR release), then [MergeIntoOpenLine](../archive/20261202_MergeIntoOpenLine_DevPlanTicket.md) (1-4), then this
 > ticket. HTBS's first pin then carries the final naming rule, and P2's release branch is cut from a 9.x release.
 > StrictDerivedBranch, which stood at 1-3 for a while, is dropped
 > ([archived](../archive/20261202_StrictDerivedBranch_DevPlanTicket.md)).
