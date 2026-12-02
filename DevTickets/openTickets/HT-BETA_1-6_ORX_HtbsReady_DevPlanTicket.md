@@ -8,7 +8,7 @@
 > [pin-tool-version](../archive/.closedUserTicket/20261202_pin-tool-version.md)). HTBS pins ComplexGitSync on a
 > protected release branch, typed as `default_branch` on the tool's `private = true` entry, and its State records the
 > exact commit. A `tag` on an entry is refused by name. That work is the DEV2 ticket
-> [PinToolVersion](HT-BETA_1-3_DEV2_PinToolVersion_DevPlanTicket.md), and this ticket now waits for it too (gate G5).
+> [PinToolVersion](HT-BETA_1-4_DEV2_PinToolVersion_DevPlanTicket.md), and this ticket now waits for it too (gate G5).
 > §1.2 gains the four pin checks, §1.3 names the release branch. Fixing `tag` is
 > [TagPin](HT-BETA_2-10_DEV2_TagPin_DevPlanTicket.md), after the goal.
 
@@ -74,7 +74,7 @@ graph LR
      - in a ComplexGitSync development workspace, a new branch started at the pinned version can be committed and
        pushed.
 3. **Hand the version over.** Tell HTBS the release branch to pin (PinToolVersion PD1, for example
-   `release-8.19.0`), and that its hand clone of the tool uses the same branch: in a nested install `initialise`
+   `release-9.0.1`), and that its hand clone of the tool uses the same branch: in a nested install `initialise`
    never moves the tool. If §1.2 needed a fix, the fix gets a new release branch and HTBS pins that one. Then close the five
    `dependency/CGS/` short tickets in HTAS's `DevTickets/`. That is done in HTAS's own development space, with
    HtbsFirstSpecs' dependency table updated there.

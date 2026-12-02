@@ -4,6 +4,15 @@
 
 *Branch: HT-BETA*
 
+> **Ticket update — 2026-12-02, ORX: the naming answer below is reversed.** The owner decided later that day that a
+> shared dependency is on `<project>_<branch>` with no exception for `main` (request
+> [strict-derived-branch](../archive/.closedUserTicket/20261202_strict-derived-branch.md), carried by
+> [StrictDerivedBranch](HT-BETA_1-3_DEV2_StrictDerivedBranch_DevPlanTicket.md)). So on CaWaQS's `main` a library's line
+> is `cawaqs_main`, not `cawaqs`. Everything below that says "`<project>` on `main`" or names a library's `cawaqs`
+> branch reads `<project>_main` and `cawaqs_main` once StrictDerivedBranch is released. §1 is kept as it was checked,
+> with 8.18.1. This ticket waits for StrictDerivedBranch. Its point, a refusal that names `cgitsync branch create`,
+> holds under either rule.
+
 > **From the owner, ORX, 2026-12-02** (short ticket [SharedMainLine](../archive/.closedUserTicket/20261202_SharedMainLine.md),
 > filed by CaWaQS's development workspace and closed with this ticket). The request found a refusal and read it as a
 > gap in the branch-naming rule. ORX's answers:
@@ -85,10 +94,10 @@ branch is as likely a typing mistake). It is wrong only in not naming the comman
 ### M2. The user guide says how a line is opened before its first merge
 
 In `docs/Text/user_guide.tex`, under `merge --into`: a tree that has never been on `<target>` opens it with
-`cgitsync branch create <target>` first. In a library, the line for project `main` is `<project>`, started at the
-tip of the library's own `main`, and the merge goes there. The library's own `main` is the library's, not the
+`cgitsync branch create <target>` first. In a library, the line for project `main` is `<project>_main` (StrictDerivedBranch),
+started at the tip of the library's own `main`, and the merge goes there. The library's own `main` is the library's, not the
 project's. `cgitsync` never moves a library's own `main`. A project that wants it to follow, as CaWaQS does by
-convention (each library's `main` kept in sync with `cawaqs`), does that in the library, after its release. That is
+convention (each library's `main` kept in sync with `cawaqs_main`), does that in the library, after its release. That is
 not a `cgitsync` step. `CHANGELOG.md` names the change. The PDFs are rebuilt.
 
 ## 3. Acceptance

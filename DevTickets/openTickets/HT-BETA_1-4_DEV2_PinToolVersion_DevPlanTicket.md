@@ -15,6 +15,10 @@
 > was put first in the DEV2 lane, then `1-3` again the same day, when that ticket went to pile 2: CaWaQS's merge
 > does not need it (CaWaQS's MainMergeReadiness opens the `cawaqs` line itself). This ticket waits for nothing.
 
+> **Re-ranked — 2026-12-02, ORX: `1-3` became `1-4` again.** [StrictDerivedBranch](HT-BETA_1-3_DEV2_StrictDerivedBranch_DevPlanTicket.md)
+> comes first in the DEV2 lane. It is a MAJOR release, and HTBS's first pin should already carry the final naming
+> rule. P2's release branch is therefore cut from a 9.x release.
+
 ## Abstract — read this first
 
 **The one-line version.** HTBS needs a fixed ComplexGitSync version to pin. A `tag` on an entry does not keep one
@@ -32,7 +36,7 @@ while `status` still says `errors=0`. A silent loss is not acceptable for a bit-
 **Who it is for.** DEV2, who implements it, the orchestrator, who quotes it, and ORX, who checks the pin in
 HtbsReady.
 
-**What you need to do with it.** Answer §4, then do P1, then P2 on P1's release, then P3.
+**What you need to do with it.** Wait for StrictDerivedBranch to be archived. Answer §4, then do P1, then P2 on P1's release, then P3.
 
 ```mermaid
 graph LR
@@ -109,7 +113,7 @@ fixes them.
 
 Asked before the first edit. A recommendation is never the answer.
 
-- **PD1. The release branch's name.** Recommended: `release-<version>`, for example `release-8.19.0`. A name with
+- **PD1. The release branch's name.** Recommended: `release-<version>`, for example `release-9.0.1`. A name with
   `_` is refused by the tool. One branch per released version.
 - **PD2. Who creates the branch, and who may push to it.** Recommended: ORX creates and protects it. Nobody pushes
   to it after creation.
