@@ -51,6 +51,8 @@ graph LR
 |---|---|---|
 | `shortTickets/` | Open requests, in the owner's own words | The owner |
 | `openTickets/` | Planning tickets: `<branch>_<priority>-<rank>_<Name>_DevPlanTicket.md` | The agent, on the owner's word |
+| `Roadmap/` | `<Goal>_Roadmap.md`, when several people share a goal; none yet | The agent, on the owner command `plan`, acting as ORX |
+| `dependencies/<name>/` | Short tickets for another Operating Space (`sshKeyGen`, `ComplexGitSync`, `adminSys`), in the words of that space; no priority, rank or branch line | The agent, never in the other space; only the owner command `transfer ticket` moves one (TICKETLIFECYCLE §1.2) |
 | `archive/` | Planning tickets whose work has landed, or that were dropped: `YYYYMMDD_<Name>_DevPlanTicket.md` | The agent, in the commit that finishes the work |
 | `archive/.closedUserTicket/` | Short tickets acted on: `YYYYMMDD_<name>.md` | The agent, when the request is satisfied |
 | `archive/.deepArchive/` | The immutable copy of each archived ticket, as it was the day it was archived | The agent, in the same change that archives it |
@@ -65,10 +67,6 @@ record, so they are kept out of `archive/`, where `cgitsync commit`'s gate would
 They are history, not a precedent: every ticket archived from now on goes to `archive/` with
 its record. Quoting them after the fact, as sshKeyGen did for KeyGenPackage, is the owner's
 call (`audit.md`, A2).
-
-**No dependency tickets are kept.** A request from another project (sshKeyGen's
-`rename-uKey`, 2026-12-01) is done in atCGS's own change and recorded in `CHANGELOG.md`; the
-request file itself is deleted when the change is committed (owner, 2026-12-01).
 
 ## 2. Branches and ticket prefixes
 

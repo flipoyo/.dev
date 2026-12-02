@@ -42,7 +42,7 @@ pixi install                      # one environment: atCGS editable, ComplexGitS
 pixi run lint                     # ruff check .
 pixi run test                     # pytest tests (test_docs included)
 pixi run check-spectree           # the spec tree: links, orphans, Fills in lines, digest
-pixi run contract-inspect         # spec/contracts.toml against the code
+pixi run contract-inspect         # spec/contracts.toml against the code (.dev/scripts/contract_check.py)
 pixi run cgs --help               # the command
 pixi run bump-version {major,minor,patch} [--pre STAGE] [--release] [--dry-run]
 pixi run cgitsync status          # the Operating Space; errors=0 before finishing
@@ -79,8 +79,9 @@ released.
    public `atCGS` and each private mount that changed). It starts with `cgs-<version>`
    (`atcgs-<version>` is accepted too: `cgitsync commit` takes the distribution name of
    `pyproject.toml` or its console-script name), the version read after step 4. Plain English,
-   three lines at most, no backtick, no `$(`, no `'` (pixi quotes task arguments with single
-   quotes), no agent credit. Whether to commit is the owner's call.
+   three lines at most, no apostrophe, no double quote, no backtick and no `$` (the owner
+   commits it from a shell, and pixi quotes task arguments), no agent credit. Check the text
+   for these characters before delivering it. Whether to commit is the owner's call.
 
 ## The pair rule — this project's fill-in
 
