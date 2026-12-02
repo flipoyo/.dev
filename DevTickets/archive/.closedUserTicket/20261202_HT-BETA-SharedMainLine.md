@@ -32,3 +32,5 @@ So a project cannot bring a development line back to its published line with `me
 `merge --into main` refuses a target only the remote holds, naming `git -C <root> branch main origin/main` (MergeIntoLocalTarget, 8.8.2). Once S1 is in, a tree of 19 repositories will refuse 19 times over. The refusal already lists each repository. Proposed: also print the commands as one block a user can copy, or offer `--track` to create every missing local target from its remote in the same run. The refusal itself stays the default.
 
 Needed by: a development workspace's own merge of its `4X` line into `main` (example: CaWaQS's Merge4XIntoMain roadmap, gate G3).
+
+Dropped, 2026-12-02, owner: not transferred; ComplexGitSync 9.0.x answers it or the owner no longer needs it. Closed here.

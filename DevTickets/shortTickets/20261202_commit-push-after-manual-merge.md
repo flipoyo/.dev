@@ -1,5 +1,5 @@
 Owner, 2026-12-02, in conversation (filed as said): the 4X merge into main was done by hand, the tickets and roadmap are closed and 4.4.0 is bumped. `pixi run cgitsync commit --all` refuses with the pair rule (a record exists, but one agent is both worker and orchestrator). "I should be able to by-pass the agentic for a manual commit and push." First: put the private/local repositories back on `cawaqs`, not `cawaqs_4X`, then commit and push. Write a ticket for cawaqs and one for cgitsync if necessary.
 
-Carried into [HT-BETA-20261202_PairGateOwnerBypass.md](../dependencies/ComplexGitSync/HT-BETA-20261202_PairGateOwnerBypass.md) (the owner bypass, P1; the record test, P2; private `merge`, P3).
+Carried into [HT-BETA-20261202_PairGateOwnerBypass.md](../archive/.closedUserTicket/20261202_HT-BETA-PairGateOwnerBypass.md) (the owner bypass, P1; the record test, P2; private `merge`, P3).
 
 For cawaqs: until that release, the closing of a hand merge is a manual commit in two repositories (the cawaqs root and `.dev`), after `cawaqs <- cawaqs_4X` in `.omniscience`, `.localSpec`, `.dev` and `ComplexGitSync_cawaqs <- ComplexGitSync_cawaqs_4X` in `.memory`. The procedure belongs in the Merge4XIntoMain archive entry and in `cawaqs-dev.md` only once ComplexGitSync's answer is known.
