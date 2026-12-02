@@ -71,7 +71,7 @@ graph LR
   every repository the merge touched, then `pixi run cgitsync push`.
 - **M6. `4X` follows `main`.** As OD2 says.
 - **M7. Report what `cgitsync` did.** Every refusal, wrong plan or surprise of M1 to M6 becomes a request in
-  `dependency/CGS/`, for ComplexGitSync's own tickets.
+  `dependencies/ComplexGitSync/`, for ComplexGitSync's own tickets.
 - **M8. Close.** Archive this ticket, then stamp and archive the roadmap with its deep copy (TICKETLIFECYCLE §8).
 
 ## 2. The root's resolution guide

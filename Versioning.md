@@ -141,4 +141,4 @@ commit that changes the log header's signature is dropped, not merged, since
 Operating Space and reads only the top-level `[tasks]` of `pixi.toml`, so it
 cannot drive CaWaQS's bump, which sits in `[feature.agentic.tasks]`. Run
 `pixi run -e agentic bump-version` directly. Nothing in CaWaQS waits for
-ComplexGitSync; its requests are in `DevTickets/dependency/CGS/`.
+ComplexGitSync; its requests are in `DevTickets/dependencies/ComplexGitSync/`.

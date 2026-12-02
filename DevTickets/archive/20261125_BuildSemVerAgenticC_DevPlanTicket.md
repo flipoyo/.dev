@@ -431,7 +431,7 @@ is moved.** `s-confined`, which builds against its own `libprint`
     `V_LP=1.22`, as information, not as a failure.
 - **`cgitsync version bump`** cannot see a `[feature.*.tasks]` task today,
   so it cannot drive cawaqs. A request is filed for ComplexGitSync:
-  [HT-BETA-20261124_VersionFeatureTasks](../dependency/CGS/HT-BETA-20261124_VersionFeatureTasks.md)
+  [HT-BETA-20261124_VersionFeatureTasks](../dependencies/ComplexGitSync/HT-BETA-20261124_VersionFeatureTasks.md)
   (R1). Until it lands, run `pixi run bump-version` directly.
   - The same file proposes generic ComplexGitSync features: a documented
     branch-naming rule (R2), and a version kept outside `pixi.toml` (R3).

@@ -95,7 +95,7 @@ collaborators, the owner settled it: a library's `main` is shared and never pref
 cawaqs `main` and prose-pa `main` alike, with no `cawaqs_main`. So `make_Cawaqs.sh` was right. ComplexGitSync
 carries the rule (SharedMainBranch, 9.0.0) and a refusal that names `cgitsync branch create main`
 (MergeIntoOpenLine), which together answer the request
-[HT-BETA-20261202_SharedMainLine](../dependency/CGS/HT-BETA-20261202_SharedMainLine.md). MainMergeReadiness brings
+[HT-BETA-20261202_SharedMainLine](../dependencies/ComplexGitSync/HT-BETA-20261202_SharedMainLine.md). MainMergeReadiness brings
 the scripts and the `cgs` pin to it.
 
 ## 4. The tickets, and who waits for whom
@@ -148,7 +148,7 @@ committed.
    in every repository. If either moves before the merge, ORX asks for it again.
 4. **Each DEV1 ticket follows the implement orders** of `CLAUDE.md`: worker, orchestrator, owner's decisions
    asked first. A lane touching `libprint` never runs in parallel.
-5. **What the merge teaches about `cgitsync` goes to ComplexGitSync**, as a request in `dependency/CGS/`, never
+5. **What the merge teaches about `cgitsync` goes to ComplexGitSync**, as a request in `dependencies/ComplexGitSync/`, never
    as a workaround in CaWaQS.
 6. **Only ORX edits this file**, except that whoever archives a roadmap ticket recolors its node and sets its
    *Status* in §4, in the same change.
@@ -159,7 +159,7 @@ committed.
   owner then settled the naming rule: a library's `main` is shared and never prefixed, and every other line is
   `cawaqs_<B>`. ComplexGitSync's SharedMainBranch carries it as a MAJOR release (9.0.0), followed by MergeIntoOpenLine,
   both in DEV2's lane of the HTBS roadmap. MainMergeReadiness MR0 moves the `cgs` pin to that release. The copy in
-  `dependency/CGS/` waits for ORX to move it out.
+  `dependencies/ComplexGitSync/` waits for ORX to move it out.
 - **`main` holds still from G2 to G4.** The other contributors to `main` are asked not to merge into it between
   the rehearsal and the merge (§7, rule 3).
 - **Deferred until this goal is reached** (cawaqs 4.3.0 and 4.3.1): `make_Cawaqs_from_branches.sh -b <absent>`

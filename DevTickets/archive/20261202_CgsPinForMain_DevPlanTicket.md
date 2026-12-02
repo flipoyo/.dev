@@ -21,7 +21,7 @@
 ## Abstract — read this first
 
 **The one-line version.** When ComplexGitSync's `HT-BETA` ships
-[SharedMainLine](../dependency/CGS/HT-BETA-20261202_SharedMainLine.md), the `cgs` environment moves its pin to
+[SharedMainLine](../dependencies/ComplexGitSync/HT-BETA-20261202_SharedMainLine.md), the `cgs` environment moves its pin to
 that release, and the dry run of the owner's merge must then plan `main <- cawaqs_4X` for every library.
 
 **What this document is.** The steps (§1) and acceptance (§2) of moving one pin, and the decision left to the
