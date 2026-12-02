@@ -11,6 +11,10 @@
 > the separate ticket [TagPin](HT-BETA_2-10_DEV2_TagPin_DevPlanTicket.md), after the goal. Options A and E are not
 > taken. This is a DEV2 ticket on the [HTBS roadmap](../Roadmap/HTBS_Roadmap.md), and HtbsReady waits for it.
 
+> **Re-ranked twice — 2026-12-02, ORX:** `1-3` became `1-4` when [MergeIntoOpenLine](HT-BETA_2-11_DEV2_MergeIntoOpenLine_DevPlanTicket.md)
+> was put first in the DEV2 lane, then `1-3` again the same day, when that ticket went to pile 2: CaWaQS's merge
+> does not need it (CaWaQS's MainMergeReadiness opens the `cawaqs` line itself). This ticket waits for nothing.
+
 ## Abstract — read this first
 
 **The one-line version.** HTBS needs a fixed ComplexGitSync version to pin. A `tag` on an entry does not keep one

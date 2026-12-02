@@ -35,7 +35,7 @@ graph LR
     M -->|"G2: git-crypt on HT-BETA"| V
     T -->|"G5"| H["1-6 HtbsReady (ORX)"]
     R --> H
-    H -->|"G4"| P["HTBS pins HT-BETA vX"]
+    H -->|"G4"| P["HTBS pins ComplexGitSync<br/>on its release branch"]
 
     classDef done fill:#2E7D32,color:#fff,stroke:#111,stroke-width:2px;
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
@@ -48,8 +48,9 @@ graph LR
 **Colors.** Green: archived. Blue: ready, every ticket it waits for is archived, so someone can start it now.
 Grey: waiting. Whoever archives a roadmap ticket recolors its node and updates the *Status* column of §3 in the same
 change (TICKETLIFECYCLE §8). *As of 2026-12-02: CheckoutBareTip, MergeDataEncrypt, NestedInstall, DvcBackend and
-DataRoundTrip (cgitsync 8.18.1) are archived. PinToolVersion (DEV2), added on 2026-12-02 from the short ticket
-pin-tool-version, is the one ticket ready, and HtbsReady (ORX) waits for it. The two DEV2 nodes numbered `1-3` are
+DataRoundTrip (cgitsync 8.18.1) are archived. PinToolVersion (DEV2, short ticket pin-tool-version, added
+2026-12-02) is the one ticket ready, and HtbsReady (ORX) waits for it. MergeIntoOpenLine (short ticket SharedMainLine,
+from CaWaQS) went to pile 2 the same day: CaWaQS's merge does not need it. The two DEV2 nodes numbered `1-3` are
 NestedInstall's archived rank and PinToolVersion's current one. A color counts tickets, not decisions or checks.*
 
 ---
@@ -94,7 +95,9 @@ openTickets/<branch>_<priority>-<rank>_<ROLE>_<Name>_DevPlanTicket.md
 **After the goal (pile 2, not needed by HTBS):** DEV1's DataWorkspace, DataPublication, DataAcceptance, under
 [DataArchitecture](../openTickets/HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md), and DEV2's
 [TagPin](../openTickets/HT-BETA_2-10_DEV2_TagPin_DevPlanTicket.md), which makes a `tag` on a `.cgs` entry work and
-lifts PinToolVersion's refusal. **Done before this roadmap:**
+lifts PinToolVersion's refusal, and [MergeIntoOpenLine](../openTickets/HT-BETA_2-11_DEV2_MergeIntoOpenLine_DevPlanTicket.md),
+whose `merge --into` refusal names `cgitsync branch create` (from CaWaQS's short ticket SharedMainLine, answered with
+no change to the naming rule). **Done before this roadmap:**
 [DataSchema](../archive/20261125_DataSchema_DevPlanTicket.md) (8.14.1) and
 [DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md) (8.14.2), both archived on
 2026-11-30. What is left to check about their records is in HtbsReady §1.1.
