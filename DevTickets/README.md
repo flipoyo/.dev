@@ -58,6 +58,9 @@ private and writable.
 | `archive/.closedUserTicket/` | Short tickets acted on: `YYYYMMDD_<name>.md` | The agent, when the request is satisfied |
 | `archive/.deepArchive/` | The immutable copy of each archived ticket, as it was the day it was archived | The agent, in the same change that archives it |
 
+| `dependencies/<OSp-name>/` | What another Operating Space must do, as a short ticket, until the owner says `transfer ticket` (TICKETLIFECYCLE §1.2) | The agent, never in the other Operating Space |
+| `Roadmap/` | A roadmap, when several people share a goal (TICKETLIFECYCLE §8); none today | The owner command `plan` |
+
 `DevTickets/` holds nothing else. The list of open tickets is the sorted
 `openTickets/` directory.
 
