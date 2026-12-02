@@ -4,6 +4,16 @@
 
 *Branch: HT-BETA*
 
+> **Implemented — 2026-12-02 (`cgitsync-9.0.0`), by a worker and a launched orchestrator, its three decisions asked first.**
+> SD1: 9.0.0. SD2: the owner found `branch` and `default_branch` confusing and chose to keep only `default_branch`; `branch`
+> is refused on an entry by name and never written, which is stronger than the plan's "same as `default_branch`". SD3: two
+> different typed values are refused by name (`BranchClash`). Four ceilings were raised to their measured values (owner).
+> Two parts of the plan were **not** done, and are follow-ups, not blockers: **(1)** S5's report of an old `<project>` branch
+> is in `status` only (`OldMainLine`), not in the end-of-install report; **(2)** the tutorials that show a library on
+> `<project>` were not rewritten, only the user guide and the `.cgs` reference. The new tests are
+> `tests/unit/test_shared_main_branch.py` and `tests/integration/test_shared_main_branch_trees.py`. The orchestrator's record is
+> in the memory's `.self-history`.
+
 > **From the owner, ORX, 2026-12-02, after a discussion with collaborators** (request
 > [main-is-shared](../archive/.closedUserTicket/20261202_main-is-shared.md), closed with this ticket, the owner's
 > words in French there): `<project>_main` is a serious mistake, because it amounts to a library dedicated to one
@@ -128,7 +138,9 @@ none needs editing.
 
 - **S1. The shared rule.** In `git_branch.py`, the guest case computes D and gives `main` or `P_D`. The name is still
   composed only in `git_branch.py`, the single implementation of the fallback chain and the privacy rule.
-- **S2. A typed `default_branch` is D.** `_declared_pin` no longer returns a typed name as the branch. It returns D.
+- **S2. A typed `default_branch` is E, and `branch` is gone** (SD2). `CgsDocument.validate` refuses `branch` on an
+  entry by name. `cgs_format._repo_data_from_tree` no longer writes it, and `resolve_declared_ref` and
+  discovery no longer read it. A typed `default_branch` is D. `_declared_pin` no longer returns a typed name as the branch. It returns D.
   A derived name (`P`, `P_…`) is still not D.
 - **S3. D passes down the tree, never a branch.** `GitTreeBranches.target` computes a shared repository's D as its
   own E, else its parent repository's D, else B. It then applies the rule once. The parent is the repository whose
@@ -177,12 +189,15 @@ none needs editing.
 
 ## 7. Decisions for the owner
 
-- **SD1. The version.** Recommended: `9.0.0`, as the contract requires. ORX confirms, because it is the first major
-  release on `HT-BETA`.
-- **SD2. A `branch` key typed on a shared entry**, rather than `default_branch`. Recommended: the same as
-  `default_branch`, so it is D too. The other choice is to refuse `branch` on a shared entry by name.
-- **SD3. A repository with two parents whose D differ, or two `.cgs` that declare its E differently** (the root's
-  and a Parent's, or two Parents'). Recommended: the declaration that wins today (ProjectBranch4Parent §3.3: the
-  Parent's, for its own project's repositories), and among parents the one IntegrityMount keeps (the request closer
-  to the trunk). The rule then adds no new precedence. The other choice is to refuse such a tree by name until one
-  declaration is removed.
+Answered by the owner on 2026-12-02, at `implement`:
+
+- **SD1. The version: `9.0.0`.**
+- **SD2. `branch` is removed from the entries of a `.cgs`; `default_branch` is the one key.** The two keys meant the
+  same thing to a user, except that `branch` outranked `default_branch`, and the tool wrote `branch` back into a
+  `.cgs` when the landed branch differed. A `.cgs` that writes `branch` on an entry is refused by name, as the
+  removed `pinned` already is (*"uses the removed key 'branch'; use 'default_branch'"*). The tool never writes
+  `branch` again. `tag` stays. `[project].default_branch` keeps its name. The `.gts` does not change: it stores
+  the target ref, not a `branch` key.
+- **SD3. A repository declared with two different `default_branch` values by two `.cgs` is refused by name**, naming
+  the repository and both files, before anything is cloned. Two parents that mount the same repository at two
+  paths are two leaves, each with its own D.

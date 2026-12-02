@@ -42,19 +42,19 @@ graph LR
     classDef done fill:#2E7D32,color:#fff,stroke:#111,stroke-width:2px;
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
-    class C,M,N,V,R done;
-    class D ready;
-    class O,T,H,P waiting;
+    class C,M,N,V,R,D done;
+    class O ready;
+    class T,H,P waiting;
 ```
 
 **Colors.** Green: archived. Blue: ready, every ticket it waits for is archived, so someone can start it now.
 Grey: waiting. Whoever archives a roadmap ticket recolors its node and updates the *Status* column of §3 in the same
 change (TICKETLIFECYCLE §8). *As of 2026-12-02: CheckoutBareTip, MergeDataEncrypt, NestedInstall, DvcBackend and
-DataRoundTrip (cgitsync 8.18.1) are archived. Three DEV2 tickets were added on 2026-12-02. SharedMainBranch (the
-owner's request main-is-shared, a MAJOR release) is the one ticket ready. MergeIntoOpenLine (short ticket SharedMainLine,
-from CaWaQS) and PinToolVersion (short ticket pin-tool-version) follow, and HtbsReady (ORX) waits for them. CaWaQS's
-Merge4XIntoMain roadmap waits for SharedMainBranch and MergeIntoOpenLine. StrictDerivedBranch, briefly in their place, is
-dropped. The two DEV2 nodes numbered `1-3` are NestedInstall's archived rank and SharedMainBranch's current one. A color counts tickets, not decisions or checks.*
+DataRoundTrip (cgitsync 8.18.1) are archived, and so is SharedMainBranch (cgitsync 9.0.0, DEV2, added the same day from the
+owner's request main-is-shared: `main` is shared and never prefixed). MergeIntoOpenLine (short ticket SharedMainLine, from
+CaWaQS) is now the one ticket ready, then PinToolVersion (short ticket pin-tool-version), which HtbsReady (ORX) waits for.
+CaWaQS's Merge4XIntoMain roadmap waits for MergeIntoOpenLine's release. StrictDerivedBranch, briefly in SharedMainBranch's
+place, is dropped. A color counts tickets, not decisions or checks.*
 
 ---
 
@@ -92,15 +92,15 @@ openTickets/<branch>_<priority>-<rank>_<ROLE>_<Name>_DevPlanTicket.md
 | [NestedInstall](../archive/20261127_NestedInstall_DevPlanTicket.md) | DEV2 | done | MergeDataEncrypt (both edit `orchestre/installer.py`) | HtbsReady | P1, C1, D3 |
 | [DvcBackend](../archive/20261201_DvcBackend_DevPlanTicket.md) | DEV1 | done | — (**archived 2026-12-01, cgitsync 8.17.1: gate G3 reached**) | DataRoundTrip | G, C1, gate |
 | [DataRoundTrip](../archive/20261201_DataRoundTrip_DevPlanTicket.md) | DEV1 | done | DvcBackend (**archived 2026-12-01, cgitsync 8.18.1**) | HtbsReady | G, C1, E1 |
-| [HT-BETA_1-3 SharedMainBranch](../openTickets/HT-BETA_1-3_DEV2_SharedMainBranch_DevPlanTicket.md) | DEV2 | ready | — (**added 2026-12-02**, the owner's request main-is-shared; replaces StrictDerivedBranch, dropped) | MergeIntoOpenLine; CaWaQS's MainMergeReadiness (external) | every space: `main` shared by every project, so HTBS pins a release whose rule no longer changes (9.0.0) |
-| [HT-BETA_1-4 MergeIntoOpenLine](../openTickets/HT-BETA_1-4_DEV2_MergeIntoOpenLine_DevPlanTicket.md) | DEV2 | waiting | SharedMainBranch (**added 2026-12-02** from CaWaQS's short ticket SharedMainLine) | PinToolVersion; CaWaQS's merge (external) | none for HTBS. CaWaQS's merge into `main` is opened by one command |
+| [SharedMainBranch](../archive/20261202_SharedMainBranch_DevPlanTicket.md) | DEV2 | done | — (**added and archived 2026-12-02, cgitsync 9.0.0: gate G6 reached**; the owner's request main-is-shared; replaces StrictDerivedBranch, dropped) | MergeIntoOpenLine; CaWaQS's MainMergeReadiness (external) | every space: `main` shared by every project, so HTBS pins a release whose rule no longer changes (9.0.0) |
+| [HT-BETA_1-4 MergeIntoOpenLine](../openTickets/HT-BETA_1-4_DEV2_MergeIntoOpenLine_DevPlanTicket.md) | DEV2 | ready | SharedMainBranch, archived (**added 2026-12-02** from CaWaQS's short ticket SharedMainLine) | PinToolVersion; CaWaQS's merge (external) | none for HTBS. CaWaQS's merge into `main` is opened by one command |
 | [HT-BETA_1-5 PinToolVersion](../openTickets/HT-BETA_1-5_DEV2_PinToolVersion_DevPlanTicket.md) | DEV2 | waiting | MergeIntoOpenLine (lane order); NestedInstall, archived (P3 extends its user-guide passage). **Added 2026-12-02** from the short ticket pin-tool-version | HtbsReady (G5) | P1, C1: HTBS pins the tool on a protected release branch |
 | [HT-BETA_1-6 HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md) | ORX | waiting | the five above (G4) and PinToolVersion (G5) | HTBS's pin | all |
 
 **After the goal (pile 2, not needed by HTBS):** DEV1's DataWorkspace, DataPublication, DataAcceptance, under
 [DataArchitecture](../openTickets/HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md), and DEV2's
 [TagPin](../openTickets/HT-BETA_2-10_DEV2_TagPin_DevPlanTicket.md), which makes a `tag` on a `.cgs` entry work and
-lifts PinToolVersion's refusal. **Done before this roadmap:**
+lifts PinToolVersion's refusal, and [SharedMainFollowUps](../openTickets/HT-BETA_2-11_DEV2_SharedMainFollowUps_DevPlanTicket.md), the two parts of SharedMainBranch left for later (the install report of an old `<project>` branch, and the tutorials). **Done before this roadmap:**
 [DataSchema](../archive/20261125_DataSchema_DevPlanTicket.md) (8.14.1) and
 [DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md) (8.14.2), both archived on
 2026-11-30. What is left to check about their records is in HtbsReady §1.1.
@@ -121,6 +121,7 @@ DvcBackend step waits for DEV2 any more. What holds steps back now is their orde
 | **G3** (reached 2026-12-01, 8.17.1) | DvcBackend archived | DataRoundTrip may start |
 | **G4** (reached 2026-12-01, 8.18.1) | NestedInstall and DataRoundTrip archived | HtbsReady may start once G5 is reached too |
 | **G5** | PinToolVersion archived, its release branch pushed and protected | Start HtbsReady |
+| **G6** (reached 2026-12-02, 9.0.0) | SharedMainBranch archived | MergeIntoOpenLine may start. CaWaQS's MainMergeReadiness MR0 may move its `cgs` pin once MergeIntoOpenLine is released too |
 
 At each gate ORX re-ranks the piles, updates §3, and commits the change in `.dev` with one message.
 
