@@ -27,12 +27,13 @@ satisfied. Follow §6 at every commit.
 graph LR
     subgraph DEV2["DEV2 — mandatory, non-data"]
         C["1-1 CheckoutBareTip"] --> M["1-2 MergeDataEncrypt"] --> N["1-3 NestedInstall"]
+        N --> T["1-3 PinToolVersion<br/>release branch, tag refused"]
     end
     subgraph DEV1["DEV1 — data class and its coupling"]
         V["1-4 DvcBackend<br/>Part A: A1 to A4<br/>Part B: S1 to S5"] --> R["1-5 DataRoundTrip"]
     end
     M -->|"G2: git-crypt on HT-BETA"| V
-    N --> H["1-6 HtbsReady (ORX)"]
+    T -->|"G5"| H["1-6 HtbsReady (ORX)"]
     R --> H
     H -->|"G4"| P["HTBS pins HT-BETA vX"]
 
@@ -40,15 +41,16 @@ graph LR
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
     class C,M,N,V,R done;
-    class H ready;
-    class P waiting;
+    class T ready;
+    class H,P waiting;
 ```
 
 **Colors.** Green: archived. Blue: ready, every ticket it waits for is archived, so someone can start it now.
 Grey: waiting. Whoever archives a roadmap ticket recolors its node and updates the *Status* column of §3 in the same
-change (TICKETLIFECYCLE §8). *As of 2026-12-01: CheckoutBareTip, MergeDataEncrypt, NestedInstall (the whole DEV2 lane), DvcBackend and
-DataRoundTrip (cgitsync 8.18.1) are archived, so HtbsReady (ORX) is the one ticket ready. A color counts tickets,
-not decisions or checks.*
+change (TICKETLIFECYCLE §8). *As of 2026-12-02: CheckoutBareTip, MergeDataEncrypt, NestedInstall, DvcBackend and
+DataRoundTrip (cgitsync 8.18.1) are archived. PinToolVersion (DEV2), added on 2026-12-02 from the short ticket
+pin-tool-version, is the one ticket ready, and HtbsReady (ORX) waits for it. The two DEV2 nodes numbered `1-3` are
+NestedInstall's archived rank and PinToolVersion's current one. A color counts tickets, not decisions or checks.*
 
 ---
 
@@ -58,7 +60,7 @@ not decisions or checks.*
 |---|---|---|
 | **ORX** | The sync of the DevPlanTickets towards the goal: ticket reviews, ranks, this roadmap, the gates of §4, archiving, the final check (HtbsReady), and the answers to decisions that change a shared rule (§6) | the owner |
 | **DEV1** | The data class and its coupling in ComplexGitSync: everything under DataArchitecture | the collaborator |
-| **DEV2** | The other mandatory work for HTBS: branch derivation, the `data-encrypt` merge, nested installs | — |
+| **DEV2** | The other mandatory work for HTBS: branch derivation, the `data-encrypt` merge, nested installs, the pin of the tool's version | — |
 
 A role is a lane, not a person. One person can hold two, but each ticket names one.
 
@@ -86,15 +88,19 @@ openTickets/<branch>_<priority>-<rank>_<ROLE>_<Name>_DevPlanTicket.md
 | [NestedInstall](../archive/20261127_NestedInstall_DevPlanTicket.md) | DEV2 | done | MergeDataEncrypt (both edit `orchestre/installer.py`) | HtbsReady | P1, C1, D3 |
 | [DvcBackend](../archive/20261201_DvcBackend_DevPlanTicket.md) | DEV1 | done | — (**archived 2026-12-01, cgitsync 8.17.1: gate G3 reached**) | DataRoundTrip | G, C1, gate |
 | [DataRoundTrip](../archive/20261201_DataRoundTrip_DevPlanTicket.md) | DEV1 | done | DvcBackend (**archived 2026-12-01, cgitsync 8.18.1**) | HtbsReady | G, C1, E1 |
-| [HT-BETA_1-6 HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md) | ORX | ready | all five above (G4) | HTBS's pin | all |
+| [HT-BETA_1-3 PinToolVersion](../openTickets/HT-BETA_1-3_DEV2_PinToolVersion_DevPlanTicket.md) | DEV2 | ready | NestedInstall, archived (P3 extends its user-guide passage). **Added 2026-12-02** from the short ticket pin-tool-version | HtbsReady (G5) | P1, C1: HTBS pins the tool on a protected release branch |
+| [HT-BETA_1-6 HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md) | ORX | waiting | the five above (G4) and PinToolVersion (G5) | HTBS's pin | all |
 
-**After the goal (pile 2, DEV1, not needed by HTBS):** DataWorkspace, DataPublication, DataAcceptance, under
-[DataArchitecture](../openTickets/HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md). **Done before this roadmap:**
+**After the goal (pile 2, not needed by HTBS):** DEV1's DataWorkspace, DataPublication, DataAcceptance, under
+[DataArchitecture](../openTickets/HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md), and DEV2's
+[TagPin](../openTickets/HT-BETA_2-10_DEV2_TagPin_DevPlanTicket.md), which makes a `tag` on a `.cgs` entry work and
+lifts PinToolVersion's refusal. **Done before this roadmap:**
 [DataSchema](../archive/20261125_DataSchema_DevPlanTicket.md) (8.14.1) and
 [DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md) (8.14.2), both archived on
 2026-11-30. What is left to check about their records is in HtbsReady §1.1.
 
-**The two lanes were planned to run side by side.** DEV2's three tickets touched no data file and are archived. No
+**The two lanes were planned to run side by side.** DEV2's first three tickets touched no data file and are
+archived. PinToolVersion, DEV2's fourth, touches no data file either (`tree/cgs_format.py`, the user guide). No
 DvcBackend step waits for DEV2 any more. What holds steps back now is their order and the decisions of §7.1.
 
 ## 4. The gates — where ORX syncs the plan
@@ -105,7 +111,8 @@ DvcBackend step waits for DEV2 any more. What holds steps back now is their orde
 | **G1** (reached 2026-11-27) | CheckoutBareTip archived | Confirm a fresh `checkout` of every branch is stable. DEV1 pulls |
 | **G2** (reached 2026-11-27, 8.16.0) | MergeDataEncrypt archived | Tell DEV1 that no ticket holds S3 back any more (it needs SD1 and SD3). `data-encrypt` is closed (its D4) |
 | **G3** (reached 2026-12-01, 8.17.1) | DvcBackend archived | DataRoundTrip may start |
-| **G4** (reached 2026-12-01, 8.18.1) | NestedInstall and DataRoundTrip archived | Start HtbsReady |
+| **G4** (reached 2026-12-01, 8.18.1) | NestedInstall and DataRoundTrip archived | HtbsReady may start once G5 is reached too |
+| **G5** | PinToolVersion archived, its release branch pushed and protected | Start HtbsReady |
 
 At each gate ORX re-ranks the piles, updates §3, and commits the change in `.dev` with one message.
 

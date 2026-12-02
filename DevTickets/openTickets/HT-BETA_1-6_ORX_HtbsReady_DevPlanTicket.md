@@ -4,6 +4,14 @@
 
 *Branch: HT-BETA*
 
+> **Ticket update — 2026-12-02, ORX** (short ticket
+> [pin-tool-version](../archive/.closedUserTicket/20261202_pin-tool-version.md)). HTBS pins ComplexGitSync on a
+> protected release branch, typed as `default_branch` on the tool's `private = true` entry, and its State records the
+> exact commit. A `tag` on an entry is refused by name. That work is the DEV2 ticket
+> [PinToolVersion](HT-BETA_1-3_DEV2_PinToolVersion_DevPlanTicket.md), and this ticket now waits for it too (gate G5).
+> §1.2 gains the four pin checks, §1.3 names the release branch. Fixing `tag` is
+> [TagPin](HT-BETA_2-10_DEV2_TagPin_DevPlanTicket.md), after the goal.
+
 > **Ticket update — 2026-11-30, DEV1, with ORX's agreement.** DataSchema and DataBackendContract are archived, so
 > §1.1 keeps only the check of their records. §1.2 names the decision its alias depends on, and says which test on
 > another host it covers. The other checks, the rank and the role are unchanged.
@@ -15,7 +23,7 @@
 
 ## Abstract — read this first
 
-**The one-line version.** When the five DEV tickets of the HTBS roadmap are archived, ORX checks the result
+**The one-line version.** When the six DEV tickets of the HTBS roadmap are archived, ORX checks the result
 against HTBS's real trees, gives HTBS a ComplexGitSync version to pin, and closes the dependencies HTBS filed.
 
 **What this document is.** The acceptance of the whole roadmap, and the bookkeeping only ORX does: checking the
@@ -27,13 +35,13 @@ pin.
 
 **Who it is for.** ORX, and DEV1 and DEV2, who learn here what their work is finally measured against.
 
-**What you need to do with it.** Wait for gate G4 of the roadmap, then follow §1.
+**What you need to do with it.** Wait for gates G4 and G5 of the roadmap, then follow §1.
 
 ```mermaid
 graph LR
-    D2["DEV2: CheckoutBareTip,<br/>MergeDataEncrypt, NestedInstall"] --> G["HtbsReady (ORX)<br/>YOU ARE HERE"]
+    D2["DEV2: CheckoutBareTip,<br/>MergeDataEncrypt, NestedInstall,<br/>PinToolVersion"] --> G["HtbsReady (ORX)<br/>YOU ARE HERE"]
     D1["DEV1: DvcBackend,<br/>DataRoundTrip"] --> G
-    G --> P["HTBS pins<br/>ComplexGitSync HT-BETA vX"]
+    G --> P["HTBS pins ComplexGitSync<br/>on its release branch"]
 
     classDef here fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     class G here;
@@ -59,7 +67,15 @@ graph LR
      the proposed answer to DataArchitecture §7 C2; if NF answers otherwise, this check follows that answer. The
      remote is on the HTBS VPS, so this is also the check with a remote on another host (DataAcceptance D4). A
      restore on a second machine matches `sha256sum` file by file (HtbsFirstSpecs step G).
-3. **Hand the version over.** Tell HTBS the version to pin (`HT-BETA` vX), and close the five
+   - **The pin** (PinToolVersion), with HTBS's real `.cgs` declaring the tool `private = true` on its release branch:
+     - after `HT-BETA` has moved on, a new install gets the same tool commit, and the State records it;
+     - nested `initialise` ends `READY` with no fallback on the tool, and so does a second run;
+     - `checkout` to a new branch and back leaves the tool at the same commit;
+     - in a ComplexGitSync development workspace, a new branch started at the pinned version can be committed and
+       pushed.
+3. **Hand the version over.** Tell HTBS the release branch to pin (PinToolVersion PD1, for example
+   `release-8.19.0`), and that its hand clone of the tool uses the same branch: in a nested install `initialise`
+   never moves the tool. If §1.2 needed a fix, the fix gets a new release branch and HTBS pins that one. Then close the five
    `dependency/CGS/` short tickets in HTAS's `DevTickets/`. That is done in HTAS's own development space, with
    HtbsFirstSpecs' dependency table updated there.
 
