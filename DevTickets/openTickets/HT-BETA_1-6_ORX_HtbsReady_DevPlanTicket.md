@@ -5,6 +5,11 @@
 *Branch: HT-BETA*
 
 > **Ticket update — 2026-12-02, ORX** (short ticket
+> [PairGateOwnerBypass](../archive/.closedUserTicket/20261202_PairGateOwnerBypass.md)). This ticket also waits for
+> [PairGateOwnerBypass](HT-BETA_1-5_DEV2_PairGateOwnerBypass_DevPlanTicket.md) (gate G8): §1.2 runs `cgitsync push`,
+> and a `push --all` that reports a push it did not make cannot be checked against. The checks are unchanged.
+
+> **Ticket update — 2026-12-02, ORX** (short ticket
 > [pin-tool-version](../archive/.closedUserTicket/20261202_pin-tool-version.md)). HTBS pins ComplexGitSync on a
 > protected release branch, typed as `default_branch` on the tool's `private = true` entry, and its State records the
 > exact commit. A `tag` on an entry is refused by name. That work is the DEV2 ticket
@@ -35,11 +40,11 @@ pin.
 
 **Who it is for.** ORX, and DEV1 and DEV2, who learn here what their work is finally measured against.
 
-**What you need to do with it.** Wait for gates G4 and G5 of the roadmap, then follow §1.
+**What you need to do with it.** Wait for gates G4, G5 and G8 of the roadmap, then follow §1.
 
 ```mermaid
 graph LR
-    D2["DEV2: CheckoutBareTip,<br/>MergeDataEncrypt, NestedInstall,<br/>PinToolVersion"] --> G["HtbsReady (ORX)<br/>YOU ARE HERE"]
+    D2["DEV2: CheckoutBareTip,<br/>MergeDataEncrypt, NestedInstall,<br/>PinToolVersion, PairGateOwnerBypass"] --> G["HtbsReady (ORX)<br/>YOU ARE HERE"]
     D1["DEV1: DvcBackend,<br/>DataRoundTrip"] --> G
     G --> P["HTBS pins ComplexGitSync<br/>on its release branch"]
 
