@@ -7,7 +7,7 @@
 > **From the owner, ORX, 2026-12-02** (short ticket
 > [pin-tool-version](../archive/.closedUserTicket/20261202_pin-tool-version.md), its option D). ORX placed this
 > fix **after** the goal of the [HTBS roadmap](../Roadmap/HTBS_Roadmap.md): HTBS pins a release branch instead
-> ([PinToolVersion](HT-BETA_1-5_DEV2_PinToolVersion_DevPlanTicket.md)), which refuses `tag` on an entry by name
+> ([PinToolVersion](../archive/20261202_PinToolVersion_DevPlanTicket.md)), which refuses `tag` on an entry by name
 > until this ticket lifts the refusal. Pile 2, DEV2, not needed by HTBS.
 
 ## Abstract — read this first

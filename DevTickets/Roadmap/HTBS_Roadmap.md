@@ -42,9 +42,9 @@ graph LR
     classDef done fill:#2E7D32,color:#fff,stroke:#111,stroke-width:2px;
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
-    class C,M,N,V,R,D,O done;
-    class T ready;
-    class H,P waiting;
+    class C,M,N,V,R,D,O,T done;
+    class H ready;
+    class P waiting;
 ```
 
 **Colors.** Green: archived. Blue: ready, every ticket it waits for is archived, so someone can start it now.
@@ -52,9 +52,9 @@ Grey: waiting. Whoever archives a roadmap ticket recolors its node and updates t
 change (TICKETLIFECYCLE §8). *As of 2026-12-02: CheckoutBareTip, MergeDataEncrypt, NestedInstall, DvcBackend and
 DataRoundTrip (cgitsync 8.18.1) are archived, and so is SharedMainBranch (cgitsync 9.0.0, DEV2, added the same day from the
 owner's request main-is-shared: `main` is shared and never prefixed). MergeIntoOpenLine (short ticket SharedMainLine, from
-CaWaQS) is archived too (cgitsync 9.0.1). PinToolVersion (short ticket pin-tool-version) is now the one ticket ready, and
-HtbsReady (ORX) waits for it. CaWaQS's Merge4XIntoMain roadmap can move its `cgs` pin to 9.0.1. StrictDerivedBranch, briefly in
-SharedMainBranch's place, is dropped. A color counts tickets, not decisions or checks.*
+CaWaQS) is archived too (cgitsync 9.0.1), and so is PinToolVersion (short ticket pin-tool-version, cgitsync 9.0.2: release branch
+`HT-BETA-v9.0.2`, protected, and the immutable pre-release `ComplexGitSync-9.0.2`). **HtbsReady (ORX) is now the one ticket ready**, and
+HTBS can pin `HT-BETA-v9.0.2`. CaWaQS's Merge4XIntoMain roadmap can move its `cgs` pin (a dependency ticket for it was transferred to its shortTickets on 2026-12-02). StrictDerivedBranch, briefly in SharedMainBranch's place, is dropped. A color counts tickets, not decisions or checks.*
 
 ---
 
@@ -94,8 +94,8 @@ openTickets/<branch>_<priority>-<rank>_<ROLE>_<Name>_DevPlanTicket.md
 | [DataRoundTrip](../archive/20261201_DataRoundTrip_DevPlanTicket.md) | DEV1 | done | DvcBackend (**archived 2026-12-01, cgitsync 8.18.1**) | HtbsReady | G, C1, E1 |
 | [SharedMainBranch](../archive/20261202_SharedMainBranch_DevPlanTicket.md) | DEV2 | done | — (**added and archived 2026-12-02, cgitsync 9.0.0: gate G6 reached**; the owner's request main-is-shared; replaces StrictDerivedBranch, dropped) | MergeIntoOpenLine; CaWaQS's MainMergeReadiness (external) | every space: `main` shared by every project, so HTBS pins a release whose rule no longer changes (9.0.0) |
 | [MergeIntoOpenLine](../archive/20261202_MergeIntoOpenLine_DevPlanTicket.md) | DEV2 | done | SharedMainBranch, archived (**archived 2026-12-02, cgitsync 9.0.1: gate G7 reached**; **added 2026-12-02** from CaWaQS's short ticket SharedMainLine) | PinToolVersion; CaWaQS's merge (external) | none for HTBS. CaWaQS's merge into `main` is opened by one command |
-| [HT-BETA_1-5 PinToolVersion](../openTickets/HT-BETA_1-5_DEV2_PinToolVersion_DevPlanTicket.md) | DEV2 | ready | MergeIntoOpenLine, archived (lane order); NestedInstall, archived (P3 extends its user-guide passage). **Added 2026-12-02** from the short ticket pin-tool-version | HtbsReady (G5) | P1, C1: HTBS pins the tool on a protected release branch |
-| [HT-BETA_1-6 HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md) | ORX | waiting | the five above (G4) and PinToolVersion (G5) | HTBS's pin | all |
+| [PinToolVersion](../archive/20261202_PinToolVersion_DevPlanTicket.md) | DEV2 | done | MergeIntoOpenLine, archived (**archived 2026-12-02, cgitsync 9.0.2: gate G5 reached**; release branch `HT-BETA-v9.0.2`, release `ComplexGitSync-9.0.2`; lane order; NestedInstall, archived (P3 extends its user-guide passage). **Added 2026-12-02** from the short ticket pin-tool-version | HtbsReady (G5) | P1, C1: HTBS pins the tool on a protected release branch |
+| [HT-BETA_1-6 HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md) | ORX | ready | the five above (G4) and PinToolVersion (G5) | HTBS's pin | all |
 
 **After the goal (pile 2, not needed by HTBS):** DEV1's DataWorkspace, DataPublication, DataAcceptance, under
 [DataArchitecture](../openTickets/HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md), and DEV2's
@@ -120,7 +120,7 @@ DvcBackend step waits for DEV2 any more. What holds steps back now is their orde
 | **G2** (reached 2026-11-27, 8.16.0) | MergeDataEncrypt archived | Tell DEV1 that no ticket holds S3 back any more (it needs SD1 and SD3). `data-encrypt` is closed (its D4) |
 | **G3** (reached 2026-12-01, 8.17.1) | DvcBackend archived | DataRoundTrip may start |
 | **G4** (reached 2026-12-01, 8.18.1) | NestedInstall and DataRoundTrip archived | HtbsReady may start once G5 is reached too |
-| **G5** | PinToolVersion archived, its release branch pushed and protected | Start HtbsReady |
+| **G5** (reached 2026-12-02, 9.0.2) | PinToolVersion archived, its release branch pushed and protected | Start HtbsReady |
 | **G7** (reached 2026-12-02, 9.0.1) | MergeIntoOpenLine archived | Start PinToolVersion. CaWaQS's MainMergeReadiness MR0 may move its `cgs` pin to this release |
 | **G6** (reached 2026-12-02, 9.0.0) | SharedMainBranch archived | MergeIntoOpenLine may start. CaWaQS's MainMergeReadiness MR0 may move its `cgs` pin once MergeIntoOpenLine is released too |
 

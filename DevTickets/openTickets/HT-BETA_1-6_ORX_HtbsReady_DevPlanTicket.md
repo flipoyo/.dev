@@ -8,7 +8,7 @@
 > [pin-tool-version](../archive/.closedUserTicket/20261202_pin-tool-version.md)). HTBS pins ComplexGitSync on a
 > protected release branch, typed as `default_branch` on the tool's `private = true` entry, and its State records the
 > exact commit. A `tag` on an entry is refused by name. That work is the DEV2 ticket
-> [PinToolVersion](HT-BETA_1-5_DEV2_PinToolVersion_DevPlanTicket.md), and this ticket now waits for it too (gate G5).
+> [PinToolVersion](../archive/20261202_PinToolVersion_DevPlanTicket.md), and this ticket now waits for it too (gate G5).
 > §1.2 gains the four pin checks, §1.3 names the release branch. Fixing `tag` is
 > [TagPin](HT-BETA_2-10_DEV2_TagPin_DevPlanTicket.md), after the goal.
 

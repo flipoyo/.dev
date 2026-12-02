@@ -4,6 +4,17 @@
 
 *Branch: HT-BETA*
 
+> **Implemented — 2026-12-02 (`cgitsync-9.0.2`), by a worker and a launched orchestrator, its three decisions asked first.** PD1: the
+> release branch is `HT-BETA-v<version>`. PD2: ORX created and protected it by hand; the agent pushed nothing without the owner's
+> word. PD3: the refusal covers every non-root entry. P1 is `EntryTag` (`tree/entry_tag.py`), called by `CgsDocument.validate`; P3 is
+> the user guide's *Pinning the tool to a version*. **P2 is done and was tested on GitHub, read-only:** the release
+> `ComplexGitSync-9.0.2` is published, a pre-release, immutable, on the annotated tag that points at `da22647`; the branch
+> `HT-BETA-v9.0.2` exists at that commit; the ruleset `release branches` (pattern `HT-BETA-v*`, deletion, non-fast-forward and update
+> blocked, no bypass, no creation rule) applies to `HT-BETA-v9.0.2` and to a future `HT-BETA-v9.0.3`, and not to `HT-BETA`.
+> Two things were left open: *(1)* acceptance's "a second `initialise` also ends `READY`" has no test (one run is covered, on `main`);
+> *(2)* a `.cgs` the tool writes from a tree whose dependency is on a tag, such as the one `memory reboot` exports, is refused when
+> read back, which TagPin lifts. The orchestrator's record is in the memory's `.self-history`.
+
 > **From the owner, ORX, 2026-12-02** (short ticket
 > [pin-tool-version](../archive/.closedUserTicket/20261202_pin-tool-version.md), closed with this ticket): *"integrate
 > shortTicket pin-tool-version in the roadmap for DEV2. It seems to be mandatory before 1-6_ORX."* ORX chose the
