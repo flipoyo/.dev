@@ -63,6 +63,7 @@ not a specification. The public repository holds no tickets at all.
 | `archive/` | Planning tickets whose work has landed, or that were dropped (a dropped one opens with `> **Dropped — YYYY-MM-DD, owner's decision.** <why>`, which the pair-rule gate reads, and is stamped with the date it was dropped): `YYYYMMDD_<Name>_DevPlanTicket.md`. Also a few one-off repair scripts kept beside the ticket they served. | The agent, in the commit that finishes the work |
 | `archive/.closedUserTicket/` | Short tickets that have been acted on: `YYYYMMDD_<name>.md` | The agent, when the request is satisfied |
 | `archive/.deepArchive/` | The immutable copy of each archived ticket, as it was the day it was archived | The agent, in the same change that archives it |
+| `dependencies/<OSp-name>/` | Short tickets an agent leaves for another Operating Space (TICKETLIFECYCLE §1.2), in the words of the receiving side. An agent of this project never writes in another Operating Space (AgentConduct §4.4); the owner command `transfer ticket` copies them to the `shortTickets/` of their target and closes them in `archive/.closedUserTicket/` | The agent, when its work shows another Operating Space must change |
 | `Roadmap/` | One roadmap per goal several developers share (TICKETLIFECYCLE §8); this project's are listed in §2.1 | ORX, the role that syncs the plans |
 
 `DevTickets/` holds nothing else. A listing of the open tickets is the sorted
