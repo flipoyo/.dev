@@ -10,6 +10,12 @@
 > it is used. It is DEV1's second ticket on the [Merge4XIntoMain roadmap](../Roadmap/Merge4XIntoMain_Roadmap.md)
 > and waits for LibprintReconcile (gate G1).
 
+> **Re-ranked — 2026-12-02, owner:** `1-2` became `1-3`. The practice merge now also waits for
+> [MainMergeReadiness](4X_1-2_DEV1_MainMergeReadiness_DevPlanTicket.md) (gate G2), so it runs on the tree the owner
+> will merge: every library and `scripts` holding `cawaqs`, and scripts that build the `main` line on `cawaqs`. In R1
+> and R2 below, a library's target is its `cawaqs` branch, not its own `main`. At creation `cawaqs` is the tip of that
+> `main`, so what the merge does is unchanged. Its own gate is now G3, not G2.
+
 ## Abstract — read this first
 
 **The one-line version.** Before the owner merges, DEV1 does the same merge with plain `git` in a workspace that
@@ -23,9 +29,9 @@ the owner (§3).
 a conflict nobody had foreseen, or a tree that no longer builds. The trial merges of 2026-12-02 only listed the
 conflicts. Nothing has built the merged tree yet.
 
-**Who it is for.** DEV1, and ORX, who reads the report at gate G2.
+**Who it is for.** DEV1, and ORX, who reads the report at gate G3.
 
-**What you need to do with it.** Start when LibprintReconcile is archived. Answer §3, then follow §1.
+**What you need to do with it.** Start when LibprintReconcile and MainMergeReadiness are archived. Answer §3, then follow §1.
 
 ```mermaid
 graph LR
@@ -45,9 +51,11 @@ graph LR
 
 - **R1. A workspace that is not the development one.** Outside the development workspace, at the published tips:
   every repository of `.config/cawaqs.cgs` (the root, 17 libraries, `scripts`), and no private mount (RD1). Record
-  the commit of `origin/main` and of `4X` or `cawaqs_4X` in each repository.
-- **R2. Merge in `cgitsync`'s order.** Leaf first, root last, as the dry run lists them. In each repository:
-  check out `main` at `origin/main`, then `git merge --no-ff` its `4X` line. Every library but `libprint` must
+  the commit of `origin/main` (the root) or `origin/cawaqs` (a library, `scripts`) and of `4X` or `cawaqs_4X` in each
+  repository.
+- **R2. Merge in `cgitsync`'s order.** Leaf first, root last, as the dry run lists them. In the root: check out
+  `main` at `origin/main`. In each library and `scripts`: check out `cawaqs` at `origin/cawaqs`. Then
+  `git merge --no-ff` its `4X` line. Every library but `libprint` must
   report nothing to merge, `libprint` must fast-forward (LibprintReconcile §3), and `scripts` must merge cleanly.
 - **R3. Resolve the root with the guide** of Merge4XIntoMain §2, and nothing else. Every conflict the guide did
   not foresee, and every hunk where it was wrong, is written down with its file and the resolution taken.
@@ -63,9 +71,9 @@ graph LR
   its resolution, the build and warning count, and the comparison of R5.
 - The merged tree builds, `check-version` passes, and R5 matches as RD2 says.
 - Where the guide was wrong, the report gives the corrected resolution, and ORX carries it into Merge4XIntoMain §2
-  at G2 (only ORX edits that ticket's plan).
-- The roadmap is updated in the change that archives this ticket: its node `done`, G2 dated. Merge4XIntoMain
-  stays `waiting` until G3 too.
+  at G3 (only ORX edits that ticket's plan).
+- The roadmap is updated in the change that archives this ticket: its node `done`, G3 dated. Merge4XIntoMain
+  turns `ready`.
 
 ## 3. Decisions for the owner
 

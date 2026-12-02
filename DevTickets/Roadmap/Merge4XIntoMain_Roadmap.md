@@ -27,26 +27,24 @@ at every commit.
 ```mermaid
 graph LR
     subgraph DEV1["DEV1 — everything before the merge"]
-        L["1-1 LibprintReconcile"] --> R["1-2 MergeRehearsal"]
-        P["1-3 CgsPinForMain"]
+        L["1-1 LibprintReconcile"] --> Q["1-2 MainMergeReadiness<br/>cawaqs opened everywhere,<br/>scripts build on it"]
+        Q -->|"G2"| R["1-3 MergeRehearsal"]
     end
-    X["ComplexGitSync HT-BETA:<br/>SharedMainLine released"] -->|"external"| P
-    R -->|"G2"| M["1-4 Merge4XIntoMain (ORX)"]
-    P -->|"G3"| M
+    R -->|"G3"| M["1-4 Merge4XIntoMain (ORX)"]
     M -->|"G4"| Goal["main = 4X + main,<br/>released"]
 
     classDef done fill:#2E7D32,color:#fff,stroke:#111,stroke-width:2px;
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
     class L done;
-    class R ready;
-    class P,M,Goal,X waiting;
+    class Q ready;
+    class R,M,Goal waiting;
 ```
 
 **Colors.** Green: archived. Blue: ready, every ticket it waits for is archived, so it can start now. Grey:
 waiting. Whoever archives a roadmap ticket recolors its node and updates the *Status* column of §4 in the same
-change (TICKETLIFECYCLE §8). *As of 2026-12-02: LibprintReconcile is archived (G1 reached), so MergeRehearsal is the one ticket ready. CgsPinForMain
-waits for a ComplexGitSync release, which no ticket of this project can make.*
+change (TICKETLIFECYCLE §8). *As of 2026-12-02: LibprintReconcile is archived (G1 reached). MainMergeReadiness, added the same day, is the one
+ticket ready, and MergeRehearsal waits for it. CgsPinForMain is dropped: no ComplexGitSync release is awaited.*
 
 ---
 
@@ -55,7 +53,7 @@ waits for a ComplexGitSync release, which no ticket of this project can make.*
 | Role | Holds | Who |
 |---|---|---|
 | **ORX** | The sync of the plans towards the goal: this roadmap, ticket reviews and ranks, the gates of §5, archiving, the answers to every decision that changes a shared rule, and the last ticket: the merge itself, run by hand with `cgitsync` | the owner |
-| **DEV1** | Everything that can be done before the merge without moving any `main`: the `libprint` reconciliation on `cawaqs_4X`, a full rehearsal of the merge in a throwaway workspace, ComplexGitSync's request and the pin that brings its fix in | the agent, in the owner's sessions |
+| **DEV1** | Everything that can be done before the merge without moving any `main`: the `libprint` reconciliation on `cawaqs_4X`, the `cawaqs` line opened in every library with the scripts building on it, and a full rehearsal of the merge in a throwaway workspace | the agent, in the owner's sessions |
 
 A role is a lane, not a person. Each ticket names one.
 
@@ -85,23 +83,31 @@ development workspace was touched).
 | `libaq`, `libfp`, `libio`, `libnsat`, `libspa` | 0 ahead, 2 behind | Nothing to merge: `main` already holds `cawaqs_4X` |
 | the 11 other libraries | even | Nothing to merge |
 
-**One blocker is not in CaWaQS.** `pixi run cgitsync merge 4X --into main --dry-run` (cgitsync 8.18.1) refuses
-for all 18 libraries and `scripts`: it derives their target for the project branch `main` as a branch named
-`cawaqs` (`git_branch.private_local_branch`: `main` gives `<project>`), when a shared repository's `main` line is
-its own `main`. It also refuses the root, which has no local `main` yet. The request is
-[HT-BETA-20261202_SharedMainLine](../dependency/CGS/HT-BETA-20261202_SharedMainLine.md).
+**The blocker is CaWaQS's own (owner, 2026-12-02).** `pixi run cgitsync merge 4X --into main --dry-run`
+(cgitsync 8.18.1) refuses the 17 libraries and `scripts` because their `main` line, `cawaqs`, exists nowhere. It
+also refuses the root, which has no local `main` yet. The GitTree names a library's line for CaWaQS's `main`
+`cawaqs`, but the historic `make_Cawaqs.sh` builds on each library's own `main`, and
+`make_Cawaqs_from_branches.sh -p cawaqs -b main` asks for `cawaqs_main`. The request
+[HT-BETA-20261202_SharedMainLine](../dependency/CGS/HT-BETA-20261202_SharedMainLine.md) was answered by ComplexGitSync
+with no change: `cgitsync branch create main` opens the line, and the merge then runs. The owner's convention, and
+the work, are in MainMergeReadiness: a library's reference branch is named after the project, and its `main`
+follows `cawaqs`. In the table above, "against `origin/main`" stays right for the libraries, because `cawaqs`
+starts at that commit.
 
 ## 4. The tickets, and who waits for whom
 
 | Ticket | Role | Status | Waits for | Unblocks | What the goal needs from it |
 |---|---|---|---|---|---|
 | [LibprintReconcile](../archive/20261202_LibprintReconcile_DevPlanTicket.md) | DEV1 | done (**archived 2026-12-02: gate G1 reached**) | — | MergeRehearsal | `libprint`'s `cawaqs_4X` holds `main`, at 1.26, so its merge into `main` is a fast-forward |
-| [4X_1-2 MergeRehearsal](../openTickets/4X_1-2_DEV1_MergeRehearsal_DevPlanTicket.md) | DEV1 | ready | LibprintReconcile archived (G1) | Merge4XIntoMain | The resolution guide checked: the merged tree builds and its regression cases match `main`'s |
-| [4X_1-3 CgsPinForMain](../openTickets/4X_1-3_DEV1_CgsPinForMain_DevPlanTicket.md) | DEV1 | waiting | A ComplexGitSync `HT-BETA` release that carries SharedMainLine (external) | Merge4XIntoMain | The `cgs` environment pins that release, and the dry run plans `main <- cawaqs_4X` for every library |
-| [4X_1-4 Merge4XIntoMain](../openTickets/4X_1-4_ORX_Merge4XIntoMain_DevPlanTicket.md) | ORX | waiting | G2 and G3 | the goal (G4) | The merge, its release, and `4X` following `main` again |
+| [4X_1-2 MainMergeReadiness](../openTickets/4X_1-2_DEV1_MainMergeReadiness_DevPlanTicket.md) | DEV1 | ready | — (**added 2026-12-02**) | MergeRehearsal (G2) | `cawaqs` in every library and `scripts`, the scripts and `make_Cawaqs.sh` building the `main` line on it, the dry run clean |
+| [4X_1-3 MergeRehearsal](../openTickets/4X_1-3_DEV1_MergeRehearsal_DevPlanTicket.md) | DEV1 | waiting | LibprintReconcile (G1, archived) and MainMergeReadiness (G2) | Merge4XIntoMain (G3) | The resolution guide checked: the merged tree builds and its regression cases match `main`'s |
+| [4X_1-4 Merge4XIntoMain](../openTickets/4X_1-4_ORX_Merge4XIntoMain_DevPlanTicket.md) | ORX | waiting | G3 | the goal (G4) | The merge, its release, each library's `main` following `cawaqs`, and `4X` following `main` again |
 
-**The two DEV1 chains run side by side.** CgsPinForMain touches only `pixi.lock`, and LibprintReconcile and
-MergeRehearsal never touch it.
+**Dropped:** [CgsPinForMain](../archive/20261202_CgsPinForMain_DevPlanTicket.md) (2026-12-02, owner): it waited for a
+ComplexGitSync release that the merge does not need.
+
+**DEV1's tickets run one after the other.** The rehearsal runs on the tree the owner will merge, so it waits for
+MainMergeReadiness (owner, 2026-12-02).
 
 ## 5. The gates — where ORX syncs the plan
 
@@ -109,8 +115,8 @@ MergeRehearsal never touch it.
 |---|---|---|
 | **G0** (reached 2026-12-02) | This roadmap is written | The four answers of 2026-12-02 are recorded in the closed short ticket; the request goes to ComplexGitSync (§8) |
 | **G1** (reached 2026-12-02) | LibprintReconcile archived | Check `libprint` 1.26 on `cawaqs_4X` is pushed. MergeRehearsal may start |
-| **G2** | MergeRehearsal archived | Read its report. If `origin/main` or `4X` moved since, the rehearsal is redone before G4 (§7, rule 3) |
-| **G3** | CgsPinForMain archived | The dry run is clean on ORX's machine |
+| **G2** | MainMergeReadiness archived | `cawaqs` is pushed in every library and `scripts`, and the dry run is clean on ORX's machine. MergeRehearsal may start |
+| **G3** | MergeRehearsal archived | Read its report. If `origin/main`, `cawaqs` or `4X` moved since, the rehearsal is redone before G4 (§7, rule 3) |
 | **G4** | Merge4XIntoMain archived | Stamp and archive this roadmap (TICKETLIFECYCLE §8) |
 
 At each gate ORX re-ranks the pile, updates §4, and commits the change in `.dev` with one message.
@@ -121,7 +127,7 @@ At each gate ORX re-ranks the pile, updates §4, and commits the change in `.dev
 |---|---|---|
 | `src/Makefile` (root) | LibprintReconcile: `V_LP=1.26`, through `bump-build libprint` | Merge4XIntoMain: the `V_CAW` conflict and the release |
 | `pixi.toml`, `src/param_caw.h`, `CITATION.cff`, `README.md` | LibprintReconcile's patch release, by its orchestrator | Merge4XIntoMain: the conflicts and the release |
-| `pixi.lock` | CgsPinForMain | — |
+| `src/make_Cawaqs.sh`, `src/make_Cawaqs_from_branches.sh`, `scripts`' `parse_project_branch.sh` | MainMergeReadiness | — (merged as they are) |
 | `libprint` `src/` | LibprintReconcile | — (fast-forward) |
 
 Each row is in commit order: DEV1's tickets land on `4X` before the merge starts, so ORX merges what they
@@ -130,11 +136,12 @@ committed.
 ## 7. Working rules
 
 1. **No `main` moves before Merge4XIntoMain.** DEV1 never checks out, merges into or pushes a `main` in the
-   development workspace. Its rehearsal runs in a throwaway workspace and pushes nothing.
+   development workspace. Its rehearsal runs in a throwaway workspace and pushes nothing. Opening `cawaqs` and the
+   root's local `main` (MainMergeReadiness MR1) moves no `main`: it creates branches at their tips.
 2. **One commit message per change**, `cawaqs-<SemVer>`, used unchanged in every repository the change touches.
    DEV1 delivers it; the owner commits and pushes (AgentConduct §1, §2).
-3. **The rehearsal is only valid for the tips it rehearsed.** It records the commit of `origin/main` and of `4X`
-   in every repository. If either moves before the merge, ORX asks for it again.
+3. **The rehearsal is only valid for the tips it rehearsed.** It records the commit of `origin/main` (the root) or
+   `origin/cawaqs` (a library) and of `4X` in every repository. If either moves before the merge, ORX asks for it again.
 4. **Each DEV1 ticket follows the implement orders** of `CLAUDE.md`: worker, orchestrator, owner's decisions
    asked first. A lane touching `libprint` never runs in parallel.
 5. **What the merge teaches about `cgitsync` goes to ComplexGitSync**, as a request in `dependency/CGS/`, never
@@ -144,8 +151,10 @@ committed.
 
 ## 8. Open points for ORX
 
-- **The request to ComplexGitSync.** SharedMainLine waits in `dependency/CGS/` for ORX to transfer it to
-  ComplexGitSync's own tickets (`HT-BETA`). CgsPinForMain cannot start before that release.
+- **The request to ComplexGitSync is answered (2026-12-02).** SharedMainLine was transferred and closed there. No
+  naming change: the line for CaWaQS's `main` is `cawaqs`. ComplexGitSync's refusal will name
+  `cgitsync branch create` after its own goal (MergeIntoOpenLine, pile 2). The copy in `dependency/CGS/` waits for
+  ORX to move it out.
 - **`main` holds still from G2 to G4.** The other contributors to `main` are asked not to merge into it between
   the rehearsal and the merge (§7, rule 3).
 - **Deferred until this goal is reached** (cawaqs 4.3.0 and 4.3.1): `make_Cawaqs_from_branches.sh -b <absent>`

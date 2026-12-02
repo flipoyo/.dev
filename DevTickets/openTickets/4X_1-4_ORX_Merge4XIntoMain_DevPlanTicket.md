@@ -11,12 +11,18 @@
 > [Merge4XIntoMain roadmap](../Roadmap/Merge4XIntoMain_Roadmap.md). It is the owner's merge, the one way `main` is
 > reached from `4X` (DevTickets README §2).
 
+> **Ticket update — 2026-12-02, ORX.** CaWaQS's `main` line is the GitTree's: in each library and in `scripts` the
+> merge goes into the `cawaqs` branch, which MainMergeReadiness opens at the tip of their own `main`. Each library's
+> own `main` then follows `cawaqs` (the owner's convention, MainMergeReadiness §2), in the new step M5b. CgsPinForMain
+> is dropped: `cgitsync` 8.18.1 already plans this merge. The gates are renumbered: G2 is MainMergeReadiness, G3 is
+> MergeRehearsal. M1, M2, M3, M5b, OD4 and the acceptance are changed. §2 is unchanged.
+
 ## Abstract — read this first
 
-**The one-line version.** Once `libprint` is reconciled (G1), the rehearsal has built the merged tree (G2) and
-`cgitsync` plans each library's own `main` (G3), the owner runs
+**The one-line version.** Once `libprint` is reconciled (G1), `cawaqs` is opened in every library and the scripts
+build on it (G2), and the rehearsal has built the merged tree (G3), the owner runs
 `pixi run cgitsync merge 4X --into main --resolve --all-conflicts`, resolves the root with §2, releases `main`,
-and brings `4X` back level with it.
+brings each library's `main` level with its `cawaqs`, and brings `4X` back level with `main`.
 
 **What this document is.** The steps of the merge (§1), the resolution guide for the root (§2), the acceptance
 (§3), and the decisions only the owner can make (§4).
@@ -27,15 +33,16 @@ and one `libprint`, and the rest of the tree must agree with that choice.
 
 **Who it is for.** The owner, as ORX. DEV1 reads §2 for the rehearsal.
 
-**What you need to do with it.** Wait for G2 and G3, answer §4, then follow §1.
+**What you need to do with it.** Wait for G3, answer §4, then follow §1.
 
 ```mermaid
 graph LR
-    G2["G2: rehearsal<br/>built and ran"] --> M1["M1-M2: local main,<br/>dry run"]
-    G3["G3: cgs pin<br/>plans main"] --> M1
+    G2["G2: cawaqs opened<br/>everywhere"] --> M1["M1-M2: check the lines,<br/>dry run"]
+    G3["G3: rehearsal<br/>built and ran"] --> M1
     M1 --> M3["M3: cgitsync merge 4X<br/>--into main --resolve"]
     M3 --> M4["M4-M5: gates,<br/>release on main"]
-    M4 --> M6["M6: 4X follows main"]
+    M4 --> M5b["M5b: each library's main<br/>follows cawaqs"]
+    M5b --> M6["M6: 4X follows main"]
     M6 --> G4["G4: roadmap archived"]
 
     classDef here fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
@@ -49,10 +56,11 @@ graph LR
 - **M0. Start clean.** `pixi run cgitsync status` from the cawaqs root: `errors=0`, nothing dirty, nothing
   ahead or behind. If `origin/main` or `4X` moved in any repository since MergeRehearsal's report, ask for the
   rehearsal again (roadmap §7, rule 3).
-- **M1. A local `main` in each repository.** `cgitsync` refuses a target only the remote holds (8.8.2). For the
-  root, the 17 libraries and `scripts`: `git -C <repo> branch main origin/main`.
+- **M1. The `main` line exists in every repository.** MainMergeReadiness opened it: the root holds a local `main`,
+  and the 17 libraries and `scripts` hold `cawaqs`, pushed. If one is missing, `pixi run cgitsync branch create main`
+  opens it, from `4X`.
 - **M2. Dry run.** `pixi run cgitsync merge 4X --into main --no-ff --dry-run` (OD3). The plan reads
-  `main <- cawaqs_4X` for each library and `scripts`, and `main <- 4X` for the root, and no private repository.
+  `cawaqs <- cawaqs_4X` for each library and `scripts`, and `main <- 4X` for the root, and no private repository.
 - **M3. Merge.** `pixi run cgitsync merge 4X --into main --no-ff --resolve --all-conflicts`. Expected, from
   MergeRehearsal: nothing to merge in 16 libraries, `libprint` and `scripts` merged without conflict, the root
   stopping in the merge tool on the five files of §2.
@@ -60,6 +68,9 @@ graph LR
   step 1), `pixi run check-version`.
 - **M5. Release.** `pixi run -e agentic bump-version <level>` at the level of OD1, then one commit message for
   every repository the merge touched, then `pixi run cgitsync push`.
+- **M5b. Each library's `main` follows `cawaqs`.** The owner's convention (MainMergeReadiness §2, and its MD2): in
+  each library and in `scripts`, `main` is brought level with the `cawaqs` just released, fast-forward only. A
+  library whose `main` moved since MR1 first merges that `main` into `cawaqs`, then this step is redone.
 - **M6. `4X` follows `main`.** As OD2 says.
 - **M7. Report what `cgitsync` did.** Every refusal, wrong plan or surprise of M1 to M6 becomes a request in
   `dependency/CGS/`, for ComplexGitSync's own tickets.
@@ -83,7 +94,8 @@ Everything else merges by itself: `pixi.toml`, `pixi.lock`, `install.sh`, `.conf
 
 ## 3. Acceptance
 
-- Every repository's `main` contains its `4X` line, and every `main` is pushed.
+- The root's `main`, and each library's and `scripts`' `cawaqs`, contain their `4X` line, and are pushed.
+- Each library's and `scripts`' own `main` is at its `cawaqs` (M5b), and pushed.
 - M4 passes on `main`. `check-version` passes at the version of OD1.
 - `pixi run cgitsync status` shows `errors=0`, with the tree back on `4X` after M6.
 - M7's findings are filed. The roadmap is archived.
@@ -100,7 +112,7 @@ Everything else merges by itself: `pixi.toml`, `pixi.lock`, `install.sh`, `.conf
   choice is to leave `4X` where it is.
 - **OD3. A merge commit everywhere.** Recommended: `--no-ff`, so that each repository's `main` shows where `4X`
   came in. The other choice is to let `libprint` and `scripts` fast-forward.
-- **OD4. `scripts` 1.0.0 on `main`.** The merge moves `scripts`' `main` to 1.0.0, whose `-p` and `-b` options
+- **OD4. `scripts` 1.0.0 on `main`.** The merge moves `scripts`' `cawaqs` to 1.0.0, and M5b its `main`, whose `-p` and `-b` options
   break its older calls (cawaqs 4.3.0). Other programs that install from `scripts`' `main`
   (`list_all_prosepa.dat`, `install_all_prosepa.sh`) get it too. Recommended: take it, and tell the maintainers of
   those programs. The other choice is to keep `scripts` out of this merge, which `cgitsync` cannot do in one

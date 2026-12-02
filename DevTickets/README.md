@@ -87,7 +87,9 @@ and carries `*Branch: <branch>*` under its `*Created:*` line
 is on the bare `4X`. The 17 libraries and `scripts` (`src/lib*`,
 `src/scripts`) are on `cawaqs_4X` since 2026-11-24, opened at the tip of
 their `main` (cgitsync 8.11.1, RootBareBranch), in the development
-workspace and in the user install alike.
+workspace and in the user install alike. CaWaQS's `main` line is their `cawaqs` branch,
+not their own `main`, which follows `cawaqs` (owner, 2026-12-02; opened by
+MainMergeReadiness).
 
 **The private configuration repositories keep their own branches.** `.dev`,
 `.localSpec`, `.claude` and `.omniscience` sit on `cawaqs_4X`, the memory
@@ -104,7 +106,7 @@ tickets keep this project's branch prefix; the role comes after the rank.
 
 | Roadmap | Goal | ORX | DEV lanes |
 |---|---|---|---|
-| [Merge4XIntoMain_Roadmap.md](Roadmap/Merge4XIntoMain_Roadmap.md) | `4X` merged into `main` across the tree by `cgitsync merge`, with `libprint` reconciled first | the owner, who runs the merge | `DEV1` the agent: the `libprint` reconciliation, the rehearsal, ComplexGitSync's request |
+| [Merge4XIntoMain_Roadmap.md](Roadmap/Merge4XIntoMain_Roadmap.md) | `4X` merged into `main` across the tree by `cgitsync merge`, with `libprint` reconciled first | the owner, who runs the merge | `DEV1` the agent: the `libprint` reconciliation, the `cawaqs` line opened everywhere (MainMergeReadiness), the rehearsal |
 
 ## 3. What does not belong here
 

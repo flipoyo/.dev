@@ -4,6 +4,14 @@
 
 *Branch: 4X*
 
+> **Dropped — 2026-12-02, owner's decision.** No ComplexGitSync release is needed. `cgitsync` 8.18.1 already derives
+> `cawaqs` as each library's line for CaWaQS's `main`. The merge was blocked only because no library had that
+> branch: `cgitsync branch create main` opens it, and the merge then plans and runs (checked on a throwaway tree of
+> the same shape). The owner set the convention that makes it the reference: a library's branch for a project is
+> named after the project, and its `main` is kept in sync with `cawaqs`. That work is
+> [MainMergeReadiness](../openTickets/4X_1-2_DEV1_MainMergeReadiness_DevPlanTicket.md). The request SharedMainLine
+> was answered in ComplexGitSync with no change to the naming rule.
+
 > **From the owner, 2026-12-02** (short ticket
 > [merge-4XintoMain](../archive/.closedUserTicket/20261202_merge-4XintoMain.md), answer through
 > `AskUserQuestion`): the blocker is sent to ComplexGitSync as a request, and the roadmap waits for its release.
