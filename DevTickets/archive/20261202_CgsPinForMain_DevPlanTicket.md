@@ -9,7 +9,7 @@
 > branch: `cgitsync branch create main` opens it, and the merge then plans and runs (checked on a throwaway tree of
 > the same shape). The owner set the convention that makes it the reference: a library's branch for a project is
 > named after the project, and its `main` is kept in sync with `cawaqs`. That work is
-> [MainMergeReadiness](../openTickets/4X_1-2_DEV1_MainMergeReadiness_DevPlanTicket.md). The request SharedMainLine
+> [MainMergeReadiness](../archive/20261202_MainMergeReadiness_DevPlanTicket.md). The request SharedMainLine
 > was answered in ComplexGitSync with no change to the naming rule.
 
 > **From the owner, 2026-12-02** (short ticket

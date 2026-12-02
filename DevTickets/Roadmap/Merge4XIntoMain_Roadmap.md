@@ -29,25 +29,25 @@ graph LR
     X["ComplexGitSync 9.x:<br/>SharedMainBranch,<br/>MergeIntoOpenLine"] -->|"external: MR0, MR4"| Q
     subgraph DEV1["DEV1 — everything before the merge"]
         L["1-1 LibprintReconcile"] --> Q["1-2 MainMergeReadiness<br/>installers build main<br/>on each library's main"]
-        Q -->|"G2"| R["1-3 MergeRehearsal"]
+        Q -->|"G2"| N["1-3 CgsReleasePin<br/>tool fixed on HT-BETA-v9.0.2"]
+        N -->|"G2b"| R["1-4 MergeRehearsal"]
     end
-    R -->|"G3"| M["1-4 Merge4XIntoMain (ORX)"]
+    R -->|"G3"| M["1-5 Merge4XIntoMain (ORX)"]
     M -->|"G4"| Goal["main = 4X + main,<br/>released"]
 
     classDef done fill:#2E7D32,color:#fff,stroke:#111,stroke-width:2px;
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
-    class L done;
-    class Q ready;
+    class L,Q done;
+    class N ready;
     class R,M,Goal,X waiting;
 ```
 
 **Colors.** Green: archived. Blue: ready, every ticket it waits for is archived, so it can start now. Grey:
 waiting. Whoever archives a roadmap ticket recolors its node and updates the *Status* column of §4 in the same
-change (TICKETLIFECYCLE §8). *As of 2026-12-02: LibprintReconcile is archived (G1 reached). MainMergeReadiness, added the same day, is the one
-ticket ready, for its steps MR1 to MR3. Its MR0 and MR4 wait for ComplexGitSync 9.x (SharedMainBranch and
-MergeIntoOpenLine), which no ticket of this project can make. MergeRehearsal waits for it. CgsPinForMain is dropped, and its pin step is now
-MainMergeReadiness MR0.*
+change (TICKETLIFECYCLE §8). *As of 2026-12-02: LibprintReconcile and MainMergeReadiness are archived (G1 and G2 reached). CgsReleasePin, added the same day
+from ComplexGitSync's 9.0.2 release note, is the one ticket ready; MergeRehearsal waits for it (G2b). The `cgs` pin is on
+cgitsync 9.0.1 until then. CgsPinForMain is dropped.*
 
 ---
 
@@ -103,15 +103,16 @@ the scripts and the `cgs` pin to it.
 | Ticket | Role | Status | Waits for | Unblocks | What the goal needs from it |
 |---|---|---|---|---|---|
 | [LibprintReconcile](../archive/20261202_LibprintReconcile_DevPlanTicket.md) | DEV1 | done (**archived 2026-12-02: gate G1 reached**) | — | MergeRehearsal | `libprint`'s `cawaqs_4X` holds `main`, at 1.26, so its merge into `main` is a fast-forward |
-| [4X_1-2 MainMergeReadiness](../openTickets/4X_1-2_DEV1_MainMergeReadiness_DevPlanTicket.md) | DEV1 | ready | ComplexGitSync 9.x, for MR0 and MR4 only (external). **Added 2026-12-02** | MergeRehearsal (G2) | every installer building CaWaQS's `main` on each library's own `main`, the `cgs` pin on 9.x, the dry run clean |
-| [4X_1-3 MergeRehearsal](../openTickets/4X_1-3_DEV1_MergeRehearsal_DevPlanTicket.md) | DEV1 | waiting | LibprintReconcile (G1, archived) and MainMergeReadiness (G2) | Merge4XIntoMain (G3) | The resolution guide checked: the merged tree builds and its regression cases match `main`'s |
-| [4X_1-4 Merge4XIntoMain](../openTickets/4X_1-4_ORX_Merge4XIntoMain_DevPlanTicket.md) | ORX | waiting | G3 | the goal (G4) | The merge, its release, and `4X` following `main` again |
+| [MainMergeReadiness](../archive/20261202_MainMergeReadiness_DevPlanTicket.md) | DEV1 | done (**archived 2026-12-02: gate G2 reached**) | — | MergeRehearsal (G2) | every installer building CaWaQS's `main` on each library's own `main`, the `cgs` pin on 9.x, the dry run clean |
+| [4X_1-3 CgsReleasePin](../openTickets/4X_1-3_DEV1_CgsReleasePin_DevPlanTicket.md) | DEV1 | ready | — (G2 reached). **Added 2026-12-02** | MergeRehearsal (G2b) | the `cgs` environment, the development `.cgs` and the tool clone on `HT-BETA-v9.0.2`; the dry run read again and equal to 9.0.1's |
+| [4X_1-4 MergeRehearsal](../openTickets/4X_1-4_DEV1_MergeRehearsal_DevPlanTicket.md) | DEV1 | waiting | CgsReleasePin (G2b) | Merge4XIntoMain (G3) | The resolution guide checked: the merged tree builds and its regression cases match `main`'s |
+| [4X_1-5 Merge4XIntoMain](../openTickets/4X_1-5_ORX_Merge4XIntoMain_DevPlanTicket.md) | ORX | waiting | G3 | the goal (G4) | The merge, its release, and `4X` following `main` again |
 
 **Dropped:** [CgsPinForMain](../archive/20261202_CgsPinForMain_DevPlanTicket.md) (2026-12-02, owner): it waited for a
 ComplexGitSync release that the merge does not need.
 
 **DEV1's tickets run one after the other.** The rehearsal runs on the tree the owner will merge, so it waits for
-MainMergeReadiness (owner, 2026-12-02).
+MainMergeReadiness, then CgsReleasePin, so that the rehearsal runs on the tool the owner will merge with (owner, 2026-12-02).
 
 ## 5. The gates — where ORX syncs the plan
 
@@ -119,7 +120,8 @@ MainMergeReadiness (owner, 2026-12-02).
 |---|---|---|
 | **G0** (reached 2026-12-02) | This roadmap is written | The four answers of 2026-12-02 are recorded in the closed short ticket; the request goes to ComplexGitSync (§8) |
 | **G1** (reached 2026-12-02) | LibprintReconcile archived | Check `libprint` 1.26 on `cawaqs_4X` is pushed. MergeRehearsal may start |
-| **G2** | MainMergeReadiness archived | The installers agree, the `cgs` pin is on cgitsync 9.x, and the dry run is clean on ORX's machine. MergeRehearsal may start |
+| **G2** (reached 2026-12-02) | MainMergeReadiness archived | The installers agree, the `cgs` pin is on cgitsync 9.x, and the dry run is clean on ORX's machine. MergeRehearsal may start |
+| **G2b** | CgsReleasePin archived | The tool is fixed on `HT-BETA-v9.0.2` in the three places, and the dry run reads as it did on 9.0.1. MergeRehearsal may start |
 | **G3** | MergeRehearsal archived | Read its report. If `origin/main` or `4X` moved since, the rehearsal is redone before G4 (§7, rule 3) |
 | **G4** | Merge4XIntoMain archived | Stamp and archive this roadmap (TICKETLIFECYCLE §8) |
 
@@ -132,6 +134,7 @@ At each gate ORX re-ranks the pile, updates §4, and commits the change in `.dev
 | `src/Makefile` (root) | LibprintReconcile: `V_LP=1.26`, through `bump-build libprint` | Merge4XIntoMain: the `V_CAW` conflict and the release |
 | `pixi.toml`, `src/param_caw.h`, `CITATION.cff`, `README.md` | LibprintReconcile's patch release, by its orchestrator | Merge4XIntoMain: the conflicts and the release |
 | `scripts`' `parse_project_branch.sh`, `pixi.lock` (the `cgs` pin, MR0), and `src/make_Cawaqs.sh` if MD2 says so | MainMergeReadiness | — (merged as they are) |
+| `pixi.toml` and `pixi.lock` (the `cgs` branch), `.config/cawaqs-dev-4X.cgs` (the tool entry), `install.sh` (one comment) | CgsReleasePin | — (merged as they are) |
 | `libprint` `src/` | LibprintReconcile | — (fast-forward) |
 
 Each row is in commit order: DEV1's tickets land on `4X` before the merge starts, so ORX merges what they

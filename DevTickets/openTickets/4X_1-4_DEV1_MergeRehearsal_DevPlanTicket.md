@@ -11,10 +11,14 @@
 > and waits for LibprintReconcile (gate G1).
 
 > **Re-ranked — 2026-12-02, owner: `1-2` became `1-3`.** The practice merge now waits for
-> [MainMergeReadiness](4X_1-2_DEV1_MainMergeReadiness_DevPlanTicket.md) (gate G2), so it runs on the tree the owner will
+> [MainMergeReadiness](../archive/20261202_MainMergeReadiness_DevPlanTicket.md) (gate G2), so it runs on the tree the owner will
 > merge, with the installers agreeing and the `cgs` pin on cgitsync 9.x. Its own gate is now G3. A library's target
 > is its own `main`: `main` is shared and never prefixed (owner, ComplexGitSync's SharedMainBranch). Two intermediate
 > versions of this note, the same day, named a `cawaqs` and then a `cawaqs_main` branch. Both are withdrawn.
+
+> **Re-ranked again — 2026-12-02, owner: `1-3` became `1-4`.** The rehearsal also waits for
+> [CgsReleasePin](4X_1-3_DEV1_CgsReleasePin_DevPlanTicket.md) (gate G2b), so it runs on the tool the owner will merge
+> with, fixed on ComplexGitSync's release branch `HT-BETA-v9.0.2`.
 
 ## Abstract — read this first
 

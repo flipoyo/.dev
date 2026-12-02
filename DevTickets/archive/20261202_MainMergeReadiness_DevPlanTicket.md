@@ -115,3 +115,17 @@ from `origin/main` in the root and in every library.
   `make_Cawaqs.sh` as it is, since it is already right.
 - **MD3. Does the fallback to a library's `main` stay in the scripts?** Recommended: yes, reported, for a line like
   `cawaqs_<B>` that a library does not have yet. The other choice is to refuse.
+
+---
+
+## 6. Result — archived 2026-12-02, gate G2 reached
+
+*Implemented 2026-12-02 as cawaqs 4.3.4, `scripts` 1.0.1. Owner answers: MD1 no (private mounts skipped), MD2 one path, MD3 fallback stays, reported.*
+
+- **MR0.** `pixi update -e cgs complexgitsync`: 8.18.1 to 9.0.1. `cgitsync --version` prints 9.0.1.
+- **MR1.** `parse_project_branch.sh`: `-b main` gives `main`, with or without `-p`; `-p cawaqs -b 4X` gives `cawaqs_4X`.
+- **MR2.** `make_Cawaqs_from_branches.sh` follows the same rule and takes `--no-root-checkout`. `make_Cawaqs.sh all` and `PATH` run `-p cawaqs -b main`; `update` stays the former script.
+- **MR3.** The rule is in the root README, `scripts` README and `AdditionalSpecs.md`.
+- **MR4.** Local `main` created with `git branch main origin/main` in the root, `scripts` and the 17 libraries (not the private mounts, MD1). Dry run of `cgitsync merge 4X --into main` on 9.0.1: `scripts` and `libprint` fast-forward, the 16 other libraries already have `main`, the root `main <- 4X` refuses on `CITATION.cff`, `README.md`, `src/Makefile`, `src/input.y`, `src/param_caw.h` (the guide of Merge4XIntoMain section 2). No library holds `cawaqs` or `cawaqs_main`.
+- **Gates.** `pixi run build` exit 0; `-p cawaqs -b 4X` install and build exit 0, 21 lines on `cawaqs_4X`; `check-version` 4.3.4 ok; `cgitsync status` `errors=0`.
+- **Known limit, reported.** Until `scripts`' `main` holds 1.0.1 (the owner's merge), `-b main` and `make_Cawaqs.sh all` stop with the message that this scripts branch is older than 1.0.0. The merge brings `scripts` first in the plan. MergeRehearsal checks it on the merged tree.
