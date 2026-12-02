@@ -58,7 +58,7 @@ graph LR
   ticket).
 - **T4. `RunningInstall._record`** (`orchestre/running_install.py`) compares commits, not branch names, when the
   target is a tag. A tool checked out on its tag is `READY`. One checked out on another version is still reported.
-- **T5.** Remove PinToolVersion's refusal and update the user guide: a `tag` on an entry is a fixed, detached pin, and
+- **T5.** Remove PinToolVersion's refusal (`EntryTag`, `tree/entry_tag.py`). It also closes an edge PinToolVersion's orchestrator found: a `.cgs` the tool writes from a tree whose dependency is on a tag (`cgs_format` writes `tag` for a tag target, and `memory reboot` exports one into the memory) is refused when read back. Until then, such an export is not a valid input. Remove PinToolVersion's refusal and update the user guide: a `tag` on an entry is a fixed, detached pin, and
   work starts from it with `branch create` then `checkout`.
 
 ## 2. Acceptance
