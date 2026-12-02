@@ -47,3 +47,5 @@ After a hand `git checkout` or `git merge`, the only way out was a new Operating
 - `status` names pending records, so an Operating Space is not retired with records only it holds.
 
 Needed by: a development workspace that closed its `4X` line into `main` by hand (example: CaWaQS 4.4.0, Merge4XIntoMain). Nothing here waits for it: the new Operating Space works, and the record was copied.
+
+Transferred to ComplexGitSync HT-BETA (ComplexGitSync-20261202105554, DevTickets/shortTickets/), 2026-12-02, unchanged. Closed here.
