@@ -4,6 +4,8 @@
 
 *Branch: 4X*
 
+> **Status, 2026-12-02: done, archived with the commit that finishes it.** 
+>
 > **From the owner, 2026-12-02** (short ticket
 > [merge-4XintoMain](../archive/.closedUserTicket/20261202_merge-4XintoMain.md), answers through
 > `AskUserQuestion`): DEV1 merges `libprint`'s `main` into `cawaqs_4X` before the owner's merge, keeping 4X's API
@@ -106,3 +108,29 @@ deleted its `test_AQ.c`, which was the other caller.
   owner's stated exception to "never hand-edit a copy" for this repair only, in this ticket's change, so that
   `bump-version` then moves every copy together. The other choice is a separate commit before this ticket, with
   the same edit.
+
+## 5. Result, 2026-12-02
+
+Worker and orchestrator (independent, foreground); decisions LD1 and LD2 answered by the owner the same day.
+
+- **L0.** `README.md`: both 4.3.1 copies read 4.3.2 (LD2). `check-version` passes.
+- **L1.** Merge of `origin/main` into `cawaqs_4X` in `src/libprint`. Conflicts in `function_lprint.h` and `usual_functions.c` taken from 4X's side. Main's comment fixes in `format_file.c` and `manage_file.c` kept. Not committed: the owner commits.
+- **L2.** `bump-build libprint`: 1.25 to 1.26 in `libprint/src/Makefile`, `param_lprint.h` and the root `V_LP`. Public prototypes unchanged from 4X's 1.25 (`git diff b7ef8d0 -- src/function_lprint.h src/usual_functions.c` empty).
+- **L3.** `pixi run build` exit 0. The worker's build showed 27 warnings, all in `spTest.c` (sparse solver). The orchestrator's rebuild showed one `lexical.l` line, not libprint. No libprint warning in either.
+- **L3, regression cases.** From a clone of `gtest/testcases`, run from its root as CI does, binary `src/cawaqs4.3.2`: `HYDRO_COUPLED` and `HYDRO_REPSUR` both exit 0. Both logs start `# CaWaQS 4.3.2 -- Log file`. Run twice (worker and orchestrator).
+- **L4.** `src/libprint/src/test_lib.c` (LD1: created, since the Makefile names it and no branch had it): both forms of `LP_file_header` and `LP_log_file_header` print the version given. Built with gcc default and `-std=gnu99`, no warning, exit 0.
+- **L5.** `bump-version patch`: 4.3.2 to 4.3.3 (`pixi.toml`, `src/param_caw.h`, `src/Makefile`, `CITATION.cff`, `README.md`). `check-version`: ok, 17 libraries. `cgitsync status`: `errors=0`.
+- **Acceptance.** `origin/main` is not yet an ancestor of `cawaqs_4X` (the merge is uncommitted), so that check passes only after the owner's commit.
+
+**Found while finalizing; not caused by this ticket.**
+
+- The double form prints `# libtest 1.26-- Log file`, with no space. The format `"%4.2f-- Log file"` is in `usual_functions.c` of 1.24 (`819ee66`) and in `main`, unchanged by this ticket. It is not a regression.
+- The `(-9999.00 %)` timing in the regression logs comes from `libchronos/src/print_time.c`, which this ticket does not touch. No baseline run was made, so it is recorded as unproven, not as pre-existing.
+
+One commit message for `libprint`, the cawaqs root and `.dev`, used unchanged:
+
+```
+cawaqs-4.3.3 libprint 1.26: main's comment fixes (8377c2c) merged into cawaqs_4X, keeping its API for both log header forms
+README copies repaired to 4.3.2 and moved to 4.3.3 by bump-version
+test_lib.c added: checks both forms of LP_log_file_header and LP_file_header
+```

@@ -38,14 +38,15 @@ graph LR
     classDef done fill:#2E7D32,color:#fff,stroke:#111,stroke-width:2px;
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
-    class L ready;
-    class R,P,M,Goal,X waiting;
+    class L done;
+    class R ready;
+    class P,M,Goal,X waiting;
 ```
 
 **Colors.** Green: archived. Blue: ready, every ticket it waits for is archived, so it can start now. Grey:
 waiting. Whoever archives a roadmap ticket recolors its node and updates the *Status* column of §4 in the same
-change (TICKETLIFECYCLE §8). *As of 2026-12-02: LibprintReconcile is the one ticket ready. CgsPinForMain waits
-for a ComplexGitSync release, which no ticket of this project can make.*
+change (TICKETLIFECYCLE §8). *As of 2026-12-02: LibprintReconcile is archived (G1 reached), so MergeRehearsal is the one ticket ready. CgsPinForMain
+waits for a ComplexGitSync release, which no ticket of this project can make.*
 
 ---
 
@@ -94,8 +95,8 @@ its own `main`. It also refuses the root, which has no local `main` yet. The req
 
 | Ticket | Role | Status | Waits for | Unblocks | What the goal needs from it |
 |---|---|---|---|---|---|
-| [4X_1-1 LibprintReconcile](../openTickets/4X_1-1_DEV1_LibprintReconcile_DevPlanTicket.md) | DEV1 | ready | — | MergeRehearsal | `libprint`'s `cawaqs_4X` holds `main`, at 1.26, so its merge into `main` is a fast-forward |
-| [4X_1-2 MergeRehearsal](../openTickets/4X_1-2_DEV1_MergeRehearsal_DevPlanTicket.md) | DEV1 | waiting | LibprintReconcile archived (G1) | Merge4XIntoMain | The resolution guide checked: the merged tree builds and its regression cases match `main`'s |
+| [LibprintReconcile](../archive/20261202_LibprintReconcile_DevPlanTicket.md) | DEV1 | done (**archived 2026-12-02: gate G1 reached**) | — | MergeRehearsal | `libprint`'s `cawaqs_4X` holds `main`, at 1.26, so its merge into `main` is a fast-forward |
+| [4X_1-2 MergeRehearsal](../openTickets/4X_1-2_DEV1_MergeRehearsal_DevPlanTicket.md) | DEV1 | ready | LibprintReconcile archived (G1) | Merge4XIntoMain | The resolution guide checked: the merged tree builds and its regression cases match `main`'s |
 | [4X_1-3 CgsPinForMain](../openTickets/4X_1-3_DEV1_CgsPinForMain_DevPlanTicket.md) | DEV1 | waiting | A ComplexGitSync `HT-BETA` release that carries SharedMainLine (external) | Merge4XIntoMain | The `cgs` environment pins that release, and the dry run plans `main <- cawaqs_4X` for every library |
 | [4X_1-4 Merge4XIntoMain](../openTickets/4X_1-4_ORX_Merge4XIntoMain_DevPlanTicket.md) | ORX | waiting | G2 and G3 | the goal (G4) | The merge, its release, and `4X` following `main` again |
 
@@ -107,7 +108,7 @@ MergeRehearsal never touch it.
 | Gate | When | ORX does |
 |---|---|---|
 | **G0** (reached 2026-12-02) | This roadmap is written | The four answers of 2026-12-02 are recorded in the closed short ticket; the request goes to ComplexGitSync (§8) |
-| **G1** | LibprintReconcile archived | Check `libprint` 1.26 on `cawaqs_4X` is pushed. MergeRehearsal may start |
+| **G1** (reached 2026-12-02) | LibprintReconcile archived | Check `libprint` 1.26 on `cawaqs_4X` is pushed. MergeRehearsal may start |
 | **G2** | MergeRehearsal archived | Read its report. If `origin/main` or `4X` moved since, the rehearsal is redone before G4 (§7, rule 3) |
 | **G3** | CgsPinForMain archived | The dry run is clean on ORX's machine |
 | **G4** | Merge4XIntoMain archived | Stamp and archive this roadmap (TICKETLIFECYCLE §8) |
