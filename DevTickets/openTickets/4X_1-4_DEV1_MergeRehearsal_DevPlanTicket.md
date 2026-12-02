@@ -17,7 +17,7 @@
 > versions of this note, the same day, named a `cawaqs` and then a `cawaqs_main` branch. Both are withdrawn.
 
 > **Re-ranked again — 2026-12-02, owner: `1-3` became `1-4`.** The rehearsal also waits for
-> [CgsReleasePin](4X_1-3_DEV1_CgsReleasePin_DevPlanTicket.md) (gate G2b), so it runs on the tool the owner will merge
+> [CgsReleasePin](../archive/20261202_CgsReleasePin_DevPlanTicket.md) (gate G2b), so it runs on the tool the owner will merge
 > with, fixed on ComplexGitSync's release branch `HT-BETA-v9.0.2`.
 
 ## Abstract — read this first

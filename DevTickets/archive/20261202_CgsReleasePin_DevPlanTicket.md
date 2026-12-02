@@ -87,3 +87,21 @@ Answered through `AskUserQuestion`, 2026-12-02, before this ticket was written; 
   9.0.2.) The branch exists on GitHub since the same day, at the same commit as `HT-BETA`.
 - **CD2. The slot.** DEV1, before MergeRehearsal: MergeRehearsal became `4X_1-4` and Merge4XIntoMain `4X_1-5`, gate G2b.
 - **CD3. The dry run** is read again on the new pin and compared (CP3).
+
+---
+
+## 5. Result — archived 2026-12-02, gate G2b reached
+
+*Implemented 2026-12-02 as cawaqs 4.3.5 (patch). CP1 and the tool entry of CP2 were made by the owner, the rest by DEV1.*
+
+- **CP1.** `pixi.toml`: `branch = "HT-BETA-v9.0.2"`. `pixi.lock`: complexgitsync 9.0.2, commit `da22647`. `cgitsync --version` prints 9.0.2.
+- **CP2.** `.config/cawaqs-dev-4X.cgs`: the tool entry on `HT-BETA-v9.0.2` (default and fallback, `private = true`), two comments. `install.sh`: one comment. Mount `ComplexGitSync/`: checked out on `HT-BETA-v9.0.2`, clean, synced at `da22647e`. `recorded_mismatch=0`, `errors=0`.
+- **CP3. Dry run** of `cgitsync merge 4X --into main` on 9.0.2: equal to the plan of 9.0.1.
+  - `scripts`: `main <- cawaqs_4X`, fast-forward.
+  - `libprint`: `main <- cawaqs_4X`, fast-forward.
+  - The 16 other libraries: nothing to merge.
+  - Root `main <- 4X`: conflicts in `CITATION.cff`, `README.md`, `src/Makefile`, `src/input.y`, `src/param_caw.h`.
+  - No private repository listed.
+- **CP4.** `build` exit 0, `check-version` 4.3.5 ok, `agentic --check` ok. Version level patch: the tool `install.sh` uses is now fixed; no command or interface changed.
+
+**Open, reported.** `cgitsync status` prints `warning: tree is split across branches — ComplexGitSync is on HT-BETA-v9.0.2, expected HT-BETA`, and names `cgitsync checkout <branch>` to put it back. The expectation seems to come from the State recorded in the ledger, not from the `.cgs`. `checkout` would move the tool back to `HT-BETA`, so it was not run. The command that records the State again is not named by `status`. The warning does not raise `errors`. Filed for ComplexGitSync in `dependencies/ComplexGitSync/HT-BETA-20261202_ToolPinWarning.md`; the owner decides how to settle it before MergeRehearsal.
