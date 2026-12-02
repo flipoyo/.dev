@@ -27,8 +27,9 @@ satisfied. Follow §6 at every commit.
 graph LR
     subgraph DEV2["DEV2 — mandatory, non-data"]
         C["1-1 CheckoutBareTip"] --> M["1-2 MergeDataEncrypt"] --> N["1-3 NestedInstall"]
-        N --> D["1-3 StrictDerivedBranch<br/>dependencies on P_branch,<br/>main included (9.0.0)"]
-        D --> T["1-4 PinToolVersion<br/>release branch, tag refused"]
+        N --> D["1-3 SharedMainBranch<br/>main shared, else P_D<br/>(9.0.0)"]
+        D --> O["1-4 MergeIntoOpenLine<br/>refusal names branch create"]
+        O --> T["1-5 PinToolVersion<br/>release branch, tag refused"]
     end
     subgraph DEV1["DEV1 — data class and its coupling"]
         V["1-4 DvcBackend<br/>Part A: A1 to A4<br/>Part B: S1 to S5"] --> R["1-5 DataRoundTrip"]
@@ -43,17 +44,17 @@ graph LR
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
     class C,M,N,V,R done;
     class D ready;
-    class T,H,P waiting;
+    class O,T,H,P waiting;
 ```
 
 **Colors.** Green: archived. Blue: ready, every ticket it waits for is archived, so someone can start it now.
 Grey: waiting. Whoever archives a roadmap ticket recolors its node and updates the *Status* column of §3 in the same
 change (TICKETLIFECYCLE §8). *As of 2026-12-02: CheckoutBareTip, MergeDataEncrypt, NestedInstall, DvcBackend and
-DataRoundTrip (cgitsync 8.18.1) are archived. Two DEV2 tickets were added on 2026-12-02: StrictDerivedBranch (the
-owner's request strict-derived-branch, a MAJOR release) is the one ticket ready, then PinToolVersion (short ticket
-pin-tool-version), which HtbsReady (ORX) waits for. CaWaQS's Merge4XIntoMain roadmap also waits for
-StrictDerivedBranch. The two DEV2 nodes numbered `1-3` are NestedInstall's archived rank and StrictDerivedBranch's
-current one. A color counts tickets, not decisions or checks.*
+DataRoundTrip (cgitsync 8.18.1) are archived. Three DEV2 tickets were added on 2026-12-02. SharedMainBranch (the
+owner's request main-is-shared, a MAJOR release) is the one ticket ready. MergeIntoOpenLine (short ticket SharedMainLine,
+from CaWaQS) and PinToolVersion (short ticket pin-tool-version) follow, and HtbsReady (ORX) waits for them. CaWaQS's
+Merge4XIntoMain roadmap waits for SharedMainBranch and MergeIntoOpenLine. StrictDerivedBranch, briefly in their place, is
+dropped. The two DEV2 nodes numbered `1-3` are NestedInstall's archived rank and SharedMainBranch's current one. A color counts tickets, not decisions or checks.*
 
 ---
 
@@ -63,7 +64,7 @@ current one. A color counts tickets, not decisions or checks.*
 |---|---|---|
 | **ORX** | The sync of the DevPlanTickets towards the goal: ticket reviews, ranks, this roadmap, the gates of §4, archiving, the final check (HtbsReady), and the answers to decisions that change a shared rule (§6) | the owner |
 | **DEV1** | The data class and its coupling in ComplexGitSync: everything under DataArchitecture | the collaborator |
-| **DEV2** | The other mandatory work for HTBS: branch derivation (and its strict `<project>_<branch>` rule), the `data-encrypt` merge, nested installs, the pin of the tool's version | — |
+| **DEV2** | The other mandatory work for HTBS: branch derivation (and its rule: `main` shared, every other line `<project>_<D>`), the `data-encrypt` merge, nested installs, the pin of the tool's version | — |
 
 A role is a lane, not a person. One person can hold two, but each ticket names one.
 
@@ -91,23 +92,23 @@ openTickets/<branch>_<priority>-<rank>_<ROLE>_<Name>_DevPlanTicket.md
 | [NestedInstall](../archive/20261127_NestedInstall_DevPlanTicket.md) | DEV2 | done | MergeDataEncrypt (both edit `orchestre/installer.py`) | HtbsReady | P1, C1, D3 |
 | [DvcBackend](../archive/20261201_DvcBackend_DevPlanTicket.md) | DEV1 | done | — (**archived 2026-12-01, cgitsync 8.17.1: gate G3 reached**) | DataRoundTrip | G, C1, gate |
 | [DataRoundTrip](../archive/20261201_DataRoundTrip_DevPlanTicket.md) | DEV1 | done | DvcBackend (**archived 2026-12-01, cgitsync 8.18.1**) | HtbsReady | G, C1, E1 |
-| [HT-BETA_1-3 StrictDerivedBranch](../openTickets/HT-BETA_1-3_DEV2_StrictDerivedBranch_DevPlanTicket.md) | DEV2 | ready | — (**added 2026-12-02**, the owner's request strict-derived-branch) | PinToolVersion; CaWaQS's MainMergeReadiness (external) | every space: one naming rule, so HTBS pins a release whose rule no longer changes (9.0.0) |
-| [HT-BETA_1-4 PinToolVersion](../openTickets/HT-BETA_1-4_DEV2_PinToolVersion_DevPlanTicket.md) | DEV2 | waiting | StrictDerivedBranch (lane order); NestedInstall, archived (P3 extends its user-guide passage). **Added 2026-12-02** from the short ticket pin-tool-version | HtbsReady (G5) | P1, C1: HTBS pins the tool on a protected release branch |
+| [HT-BETA_1-3 SharedMainBranch](../openTickets/HT-BETA_1-3_DEV2_SharedMainBranch_DevPlanTicket.md) | DEV2 | ready | — (**added 2026-12-02**, the owner's request main-is-shared; replaces StrictDerivedBranch, dropped) | MergeIntoOpenLine; CaWaQS's MainMergeReadiness (external) | every space: `main` shared by every project, so HTBS pins a release whose rule no longer changes (9.0.0) |
+| [HT-BETA_1-4 MergeIntoOpenLine](../openTickets/HT-BETA_1-4_DEV2_MergeIntoOpenLine_DevPlanTicket.md) | DEV2 | waiting | SharedMainBranch (**added 2026-12-02** from CaWaQS's short ticket SharedMainLine) | PinToolVersion; CaWaQS's merge (external) | none for HTBS. CaWaQS's merge into `main` is opened by one command |
+| [HT-BETA_1-5 PinToolVersion](../openTickets/HT-BETA_1-5_DEV2_PinToolVersion_DevPlanTicket.md) | DEV2 | waiting | MergeIntoOpenLine (lane order); NestedInstall, archived (P3 extends its user-guide passage). **Added 2026-12-02** from the short ticket pin-tool-version | HtbsReady (G5) | P1, C1: HTBS pins the tool on a protected release branch |
 | [HT-BETA_1-6 HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md) | ORX | waiting | the five above (G4) and PinToolVersion (G5) | HTBS's pin | all |
 
 **After the goal (pile 2, not needed by HTBS):** DEV1's DataWorkspace, DataPublication, DataAcceptance, under
 [DataArchitecture](../openTickets/HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md), and DEV2's
 [TagPin](../openTickets/HT-BETA_2-10_DEV2_TagPin_DevPlanTicket.md), which makes a `tag` on a `.cgs` entry work and
-lifts PinToolVersion's refusal, and [MergeIntoOpenLine](../openTickets/HT-BETA_2-11_DEV2_MergeIntoOpenLine_DevPlanTicket.md),
-whose `merge --into` refusal names `cgitsync branch create` (from CaWaQS's short ticket SharedMainLine). It waits for
-StrictDerivedBranch, which replaced the naming answer first given to SharedMainLine. **Done before this roadmap:**
+lifts PinToolVersion's refusal. **Done before this roadmap:**
 [DataSchema](../archive/20261125_DataSchema_DevPlanTicket.md) (8.14.1) and
 [DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md) (8.14.2), both archived on
 2026-11-30. What is left to check about their records is in HtbsReady §1.1.
 
 **The two lanes were planned to run side by side.** DEV2's first three tickets touched no data file and are
-archived. StrictDerivedBranch and PinToolVersion, DEV2's fourth and fifth, touch no data file either
-(`git_repo/git_branch.py`, `tree/operations/branch.py`, `tree/cgs_format.py`, the user guide). No
+archived. SharedMainBranch, MergeIntoOpenLine and PinToolVersion, DEV2's fourth to sixth, touch no data file either
+(`git_repo/git_branch.py`, `tree/git_tree_branch.py`, `tree/operations/merge_target.py`, `tree/cgs_format.py`, the
+user guide). No
 DvcBackend step waits for DEV2 any more. What holds steps back now is their order and the decisions of §7.1.
 
 ## 4. The gates — where ORX syncs the plan

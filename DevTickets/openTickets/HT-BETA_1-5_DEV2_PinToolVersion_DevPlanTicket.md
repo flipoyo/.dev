@@ -11,13 +11,12 @@
 > the separate ticket [TagPin](HT-BETA_2-10_DEV2_TagPin_DevPlanTicket.md), after the goal. Options A and E are not
 > taken. This is a DEV2 ticket on the [HTBS roadmap](../Roadmap/HTBS_Roadmap.md), and HtbsReady waits for it.
 
-> **Re-ranked twice — 2026-12-02, ORX:** `1-3` became `1-4` when [MergeIntoOpenLine](HT-BETA_2-11_DEV2_MergeIntoOpenLine_DevPlanTicket.md)
-> was put first in the DEV2 lane, then `1-3` again the same day, when that ticket went to pile 2: CaWaQS's merge
-> does not need it (CaWaQS's MainMergeReadiness opens the `cawaqs` line itself). This ticket waits for nothing.
-
-> **Re-ranked — 2026-12-02, ORX: `1-3` became `1-4` again.** [StrictDerivedBranch](HT-BETA_1-3_DEV2_StrictDerivedBranch_DevPlanTicket.md)
-> comes first in the DEV2 lane. It is a MAJOR release, and HTBS's first pin should already carry the final naming
-> rule. P2's release branch is therefore cut from a 9.x release.
+> **Re-ranked — 2026-12-02, ORX: now `1-5`.** On its first day the DEV2 lane was reordered several times while the
+> branch-naming rule was settled. Its final order is [SharedMainBranch](HT-BETA_1-3_DEV2_SharedMainBranch_DevPlanTicket.md)
+> (1-3, a MAJOR release), then [MergeIntoOpenLine](HT-BETA_1-4_DEV2_MergeIntoOpenLine_DevPlanTicket.md) (1-4), then this
+> ticket. HTBS's first pin then carries the final naming rule, and P2's release branch is cut from a 9.x release.
+> StrictDerivedBranch, which stood at 1-3 for a while, is dropped
+> ([archived](../archive/20261202_StrictDerivedBranch_DevPlanTicket.md)).
 
 ## Abstract — read this first
 
@@ -36,7 +35,7 @@ while `status` still says `errors=0`. A silent loss is not acceptable for a bit-
 **Who it is for.** DEV2, who implements it, the orchestrator, who quotes it, and ORX, who checks the pin in
 HtbsReady.
 
-**What you need to do with it.** Wait for StrictDerivedBranch to be archived. Answer §4, then do P1, then P2 on P1's release, then P3.
+**What you need to do with it.** Wait for SharedMainBranch and MergeIntoOpenLine to be archived. Answer §4, then do P1, then P2 on P1's release, then P3.
 
 ```mermaid
 graph LR

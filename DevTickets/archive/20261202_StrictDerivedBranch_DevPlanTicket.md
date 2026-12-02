@@ -4,6 +4,13 @@
 
 *Branch: HT-BETA*
 
+> **Dropped — 2026-12-02, owner's decision.** After a discussion with collaborators, the owner judged
+> `<project>_main` a serious mistake: it amounts to a library dedicated to one project. `main` stays shared and is
+> never prefixed. `libprint`'s `main` is shared by cawaqs `main` and prose-pa `main`, with no `cawaqs_main` or
+> `prose-pa_main`. The rule that replaces this ticket is in
+> [SharedMainBranch](../openTickets/HT-BETA_1-3_DEV2_SharedMainBranch_DevPlanTicket.md) (request
+> [main-is-shared](.closedUserTicket/20261202_main-is-shared.md)).
+
 > **From the owner, ORX, 2026-12-02** (request
 > [strict-derived-branch](../archive/.closedUserTicket/20261202_strict-derived-branch.md), closed with this ticket):
 > *"the management of main as special makes no sense because some dev may call it Master, or Main or other things.
