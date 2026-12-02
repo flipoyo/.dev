@@ -10,7 +10,7 @@
 > `HT-BETA-v9.0.2` that nobody moves. It includes SharedMainBranch (9.0.0) and MergeIntoOpenLine (9.0.1), which
 > [MainMergeReadiness](../archive/20261202_MainMergeReadiness_DevPlanTicket.md) already used at 9.0.1, so its MR0
 > and MR4 are done. What is left is the owner's own choice, item 3 of that note: fix the tool on the release branch.
-> This is DEV1's ticket on the [Merge4XIntoMain roadmap](../Roadmap/Merge4XIntoMain_Roadmap.md), written with
+> This is DEV1's ticket on the [Merge4XIntoMain roadmap](20261202_Merge4XIntoMain_Roadmap.md), written with
 > `write DevPlanTicket` (owner, 2026-12-02).
 
 ## Abstract — read this first

@@ -8,7 +8,7 @@
 > [merge-4XintoMain](../archive/.closedUserTicket/20261202_merge-4XintoMain.md), answers through
 > `AskUserQuestion`): the owner runs `cgitsync merge` by hand, to test it on the most complicated Operating Space
 > there is, and resolves the root's conflicts during it with DEV1's guide. This is ORX's ticket, the last of the
-> [Merge4XIntoMain roadmap](../Roadmap/Merge4XIntoMain_Roadmap.md). It is the owner's merge, the one way `main` is
+> [Merge4XIntoMain roadmap](20261202_Merge4XIntoMain_Roadmap.md). It is the owner's merge, the one way `main` is
 > reached from `4X` (DevTickets README §2).
 
 > **Ticket update — 2026-12-02, ORX.** A library's `main` is shared and never prefixed (owner, after a discussion
@@ -115,3 +115,35 @@ Everything else merges by itself: `pixi.toml`, `pixi.lock`, `install.sh`, `.conf
   (`list_all_prosepa.dat`, `install_all_prosepa.sh`) get it too. Recommended: take it, and tell the maintainers of
   those programs. The other choice is to keep `scripts` out of this merge, which `cgitsync` cannot do in one
   command.
+
+---
+
+## Closing — 2026-12-02, ORX
+
+**What happened.** The owner did the merge by hand with plain `git`, not through `cgitsync merge --resolve`. The
+same day, the owner's answers (`AskUserQuestion`) settled the four decisions: OD1 4.4.0 (a minor, not 5.0.0),
+OD2 no fast-forward of `4X` onto `main`, because the owner closes the `4X` branch after the merge, OD3 a merge
+commit for the root and a fast-forward for `scripts`, as it happened, OD4 `scripts` 1.0.0 taken on `main`, done.
+
+- **M0 to M2.** Not run as written. A last `cgitsync merge 4X --into main --dry-run` on the whole tree before the
+  `scripts` step said everything was already merged except `scripts`.
+- **M3.** The root: `git merge 4X` on `main`, merge commit `9917ddc` (parents `5d4e7d5`, `8d62be6`). The five
+  conflicting files were all taken from the `4X` side. `src/scripts` was fast-forwarded to `bff9a7d`. `libprint` and
+  the 16 libraries already held the line on their `main`.
+- **M4.** `check-version` ran on `main`: it failed at first, because the libraries were still checked out on
+  `cawaqs_4X`, two commits behind their `main`, while the merged root `src/Makefile` carried the `V_AQ`, `V_FP`,
+  `V_IO`, `V_NSAT` and `V_SPA` of `main`. The 16 libraries were put on their `main` (no commit made), and it passed.
+  `pixi run build` and the regression cases were not run by this closing step.
+- **M5.** `pixi run -e agentic bump-version minor`: 4.3.5 to 4.4.0. No `cgitsync push` was run by the agent.
+- **M6.** Declined (OD2): `4X` is to be closed, so it does not follow `main`.
+- **M7.** One finding for ComplexGitSync, not filed as a request: the dry run refuses the five root files and cannot
+  take a side on them (the roadmap already states it), which is why the owner merged by hand. The spec asks for a
+  request only for a refusal or a surprise of M1 to M6 that ComplexGitSync can act on, and this one is known and
+  carried by its own tickets.
+- **Deviations from §2, none blocking.** Taking `4X` wholesale differs from the guide on: `src/input.y` (main's
+  re-indentation and the *Picard* spelling are lost: the line 701 warning reads *Picart* again);
+  `CITATION.cff` (main's capitalised family names are lost: `GALLOIS` stays upper case); `README.md` (main's
+  documentation link and badges are lost: the links read `CaWaQS_401_1_Documentation.pdf`, a file that does not
+  exist in `docs/`, where the PDF is `CaWaQS_4_1_1_0_Documentation.pdf`). The README link is the one a user meets.
+- **Acceptance.** Done, except: `cgitsync status` after the merge was not shown at `errors=0` by this step, and
+  the build was not run.

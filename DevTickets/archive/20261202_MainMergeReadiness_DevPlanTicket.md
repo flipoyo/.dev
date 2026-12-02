@@ -7,7 +7,7 @@
 > **From the owner, ORX, 2026-12-02:** *"cawaqs project historically compiling cawaqs with makeCaWaQS.sh is not
 > compatible anymore with makeCaWaqs_frombranch. [...] This shift creates the merging difficulty. Before merging
 > cawaqs, makeCaWaQS must behave like a GitTree."* This is DEV1's first open ticket on the
-> [Merge4XIntoMain roadmap](../Roadmap/Merge4XIntoMain_Roadmap.md). It replaces CgsPinForMain, dropped the same day.
+> [Merge4XIntoMain roadmap](20261202_Merge4XIntoMain_Roadmap.md). It replaces CgsPinForMain, dropped the same day.
 > MergeRehearsal waits for it, so that the practice merge runs on the tree the owner will merge.
 
 > **The rule, as the owner settled it later that day, after a discussion with collaborators.** A library's `main` is

@@ -4,10 +4,12 @@
 
 *Branch: 4X*
 
+> **Dropped — 2026-12-02, owner's decision.** The owner merged `4X` into `main` by hand, with plain `git`, without waiting for the rehearsal: root merge commit `9917ddc` taking the `4X` side of the five conflicting files, `scripts` fast-forwarded, and the 16 libraries and `libprint` already merged. The rehearsal has nothing left to check. Its resolution-guide question is answered in [Merge4XIntoMain](../archive/20261202_Merge4XIntoMain_DevPlanTicket.md), *Closing*.
+
 > **From the owner, 2026-12-02** (short ticket
 > [merge-4XintoMain](../archive/.closedUserTicket/20261202_merge-4XintoMain.md)): the owner resolves the root's
 > conflicts during their own `cgitsync merge`, with DEV1's resolution guide. This ticket checks that guide before
-> it is used. It is DEV1's second ticket on the [Merge4XIntoMain roadmap](../Roadmap/Merge4XIntoMain_Roadmap.md)
+> it is used. It is DEV1's second ticket on the [Merge4XIntoMain roadmap](20261202_Merge4XIntoMain_Roadmap.md)
 > and waits for LibprintReconcile (gate G1).
 
 > **Re-ranked — 2026-12-02, owner: `1-2` became `1-3`.** The practice merge now waits for

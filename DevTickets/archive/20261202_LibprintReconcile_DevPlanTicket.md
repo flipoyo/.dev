@@ -10,7 +10,7 @@
 > [merge-4XintoMain](../archive/.closedUserTicket/20261202_merge-4XintoMain.md), answers through
 > `AskUserQuestion`): DEV1 merges `libprint`'s `main` into `cawaqs_4X` before the owner's merge, keeping 4X's API
 > and `main`'s typo fixes, and releases it as 1.26. The owner's merge then fast-forwards `libprint`. This is
-> DEV1's first ticket on the [Merge4XIntoMain roadmap](../Roadmap/Merge4XIntoMain_Roadmap.md).
+> DEV1's first ticket on the [Merge4XIntoMain roadmap](20261202_Merge4XIntoMain_Roadmap.md).
 
 ## Abstract — read this first
 

@@ -106,7 +106,7 @@ tickets keep this project's branch prefix; the role comes after the rank.
 
 | Roadmap | Goal | ORX | DEV lanes |
 |---|---|---|---|
-| [Merge4XIntoMain_Roadmap.md](Roadmap/Merge4XIntoMain_Roadmap.md) | `4X` merged into `main` across the tree by `cgitsync merge`, with `libprint` reconciled first | the owner, who runs the merge | `DEV1` the agent: the `libprint` reconciliation, the installers agreeing on each library's `main` (MainMergeReadiness), the rehearsal |
+| [20261202_Merge4XIntoMain_Roadmap.md](archive/20261202_Merge4XIntoMain_Roadmap.md) (archived 2026-12-02, goal reached) | `4X` merged into `main` across the tree by `cgitsync merge`, with `libprint` reconciled first | the owner, who runs the merge | `DEV1` the agent: the `libprint` reconciliation, the installers agreeing on each library's `main` (MainMergeReadiness), the rehearsal |
 
 ## 3. What does not belong here
 

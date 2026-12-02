@@ -15,7 +15,7 @@
 > **From the owner, 2026-12-02** (short ticket
 > [merge-4XintoMain](../archive/.closedUserTicket/20261202_merge-4XintoMain.md), answer through
 > `AskUserQuestion`): the blocker is sent to ComplexGitSync as a request, and the roadmap waits for its release.
-> This is DEV1's third ticket on the [Merge4XIntoMain roadmap](../Roadmap/Merge4XIntoMain_Roadmap.md). It waits
+> This is DEV1's third ticket on the [Merge4XIntoMain roadmap](20261202_Merge4XIntoMain_Roadmap.md). It waits
 > for nothing in CaWaQS, only for that release.
 
 ## Abstract — read this first
