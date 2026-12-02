@@ -12,9 +12,13 @@
 
 > **Re-ranked — 2026-12-02, owner:** `1-2` became `1-3`. The practice merge now also waits for
 > [MainMergeReadiness](4X_1-2_DEV1_MainMergeReadiness_DevPlanTicket.md) (gate G2), so it runs on the tree the owner
-> will merge: every library and `scripts` holding `cawaqs`, and scripts that build the `main` line on `cawaqs`. In R1
-> and R2 below, a library's target is its `cawaqs` branch, not its own `main`. At creation `cawaqs` is the tip of that
+> will merge: every library and `scripts` holding `cawaqs_main`, and scripts that build the `main` line on `cawaqs_main`. In R1
+> and R2 below, a library's target is its `cawaqs_main` branch, not its own `main`. At creation `cawaqs_main` is the tip of that
 > `main`, so what the merge does is unchanged. Its own gate is now G3, not G2.
+
+> **Update — 2026-12-02, owner, later the same day:** a library's line for CaWaQS's `main` is `cawaqs_main`
+> (`<project>_<branch>` with no exception for `main`, ComplexGitSync's StrictDerivedBranch, 9.0.0). This ticket's
+> mentions of that line now read `cawaqs_main`.
 
 ## Abstract — read this first
 
@@ -51,10 +55,10 @@ graph LR
 
 - **R1. A workspace that is not the development one.** Outside the development workspace, at the published tips:
   every repository of `.config/cawaqs.cgs` (the root, 17 libraries, `scripts`), and no private mount (RD1). Record
-  the commit of `origin/main` (the root) or `origin/cawaqs` (a library, `scripts`) and of `4X` or `cawaqs_4X` in each
+  the commit of `origin/main` (the root) or `origin/cawaqs_main` (a library, `scripts`) and of `4X` or `cawaqs_4X` in each
   repository.
 - **R2. Merge in `cgitsync`'s order.** Leaf first, root last, as the dry run lists them. In the root: check out
-  `main` at `origin/main`. In each library and `scripts`: check out `cawaqs` at `origin/cawaqs`. Then
+  `main` at `origin/main`. In each library and `scripts`: check out `cawaqs_main` at `origin/cawaqs_main`. Then
   `git merge --no-ff` its `4X` line. Every library but `libprint` must
   report nothing to merge, `libprint` must fast-forward (LibprintReconcile §3), and `scripts` must merge cleanly.
 - **R3. Resolve the root with the guide** of Merge4XIntoMain §2, and nothing else. Every conflict the guide did
