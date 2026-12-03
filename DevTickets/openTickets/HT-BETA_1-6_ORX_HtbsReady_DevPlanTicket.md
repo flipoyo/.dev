@@ -6,7 +6,7 @@
 
 > **Ticket update — 2026-12-02, ORX** (short ticket
 > [PairGateOwnerBypass](../archive/.closedUserTicket/20261202_PairGateOwnerBypass.md)). This ticket also waits for
-> [PairGateOwnerBypass](HT-BETA_1-5_DEV2_PairGateOwnerBypass_DevPlanTicket.md) (gate G8): §1.2 runs `cgitsync push`,
+> [PairGateOwnerBypass](../archive/20261203_PairGateOwnerBypass_DevPlanTicket.md) (gate G8): §1.2 runs `cgitsync push`,
 > and a `push --all` that reports a push it did not make cannot be checked against. The checks are unchanged.
 
 > **Ticket update — 2026-12-02, ORX** (short ticket

@@ -4,8 +4,18 @@
 
 *Branch: HT-BETA*
 
+> **Implemented — 2026-12-03 (`cgitsync-9.1.0`), by a worker per lane (GATE, MERGE, PUSH, DRIFT, ADOPT, RECORDS, then WIRE) and a launched
+> orchestrator; D1 to D10 were answered before the first edit.** The release is **MINOR, by the owner's exception** to the
+> rule that a snapshot an older tool refuses is MAJOR: 9.0.2 had only just started. HTBS pins `HT-BETA-v9.0.2` and must not
+> mix the two versions on one Operating Space. The owner refused every ceiling raise the lanes asked for, so each lane
+> tightened its modules back to their baselines (new modules `gate_finding`, `merge_left_behind`, `snapshot_schema`,
+> `branch_drift`, `push_outcome`, `branch_adopt`, `pending_self_history`); the owner approved only two rows after WIRE,
+> `orchestre/client.py` and `orchestre/tree_commands.py`. **Left for a follow-up** (short ticket
+> memory-branch-drift): the guard also checks `.memory` and `.self-history`, and `memory branch` does not rewrite the
+> snapshot, so a push right after it can see the memory as drifted. Gate G8 is reached.
+
 > **Ticket update — 2026-12-02, ORX** (short ticket
-> [TreeBranchDrift](../archive/.closedUserTicket/20261202_TreeBranchDrift.md), from the same CaWaQS hand merge). Its
+> [TreeBranchDrift](.closedUserTicket/20261202_TreeBranchDrift.md), from the same CaWaQS hand merge). Its
 > four proposals join this plan as P5 to P8, with the owner's answers D7 to D10. The cause P4 was to look for is
 > found in the code: `push` pushes the branch the snapshot records, not the one checked out
 > (`tree/operations/push.py`, `_branch_to_push`), so after a hand checkout to `main` each repository pushed its unchanged
@@ -13,9 +23,9 @@
 > the `.gts` (D7), so the release is likely MAJOR.
 
 > **From the owner, ORX, 2026-12-02** (short ticket
-> [PairGateOwnerBypass](../archive/.closedUserTicket/20261202_PairGateOwnerBypass.md), seen in CaWaQS with cgitsync
+> [PairGateOwnerBypass](.closedUserTicket/20261202_PairGateOwnerBypass.md), seen in CaWaQS with cgitsync
 > 9.0.2 while closing its `4X` line into `main`). All four proposals are in this plan, held by DEV2, placed before
-> [HtbsReady](HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md), which now waits for it (gate G8 of the
+> [HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md), which now waits for it (gate G8 of the
 > [HTBS roadmap](../Roadmap/HTBS_Roadmap.md)).
 
 ## Abstract — read this first

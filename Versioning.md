@@ -64,6 +64,11 @@ script*).
 | **MINOR** | Capability is added, compatibly | A new command, a new flag, a new `--json` field, a new provider — everything the contract calls "additive only" |
 | **PATCH** | Behaviour is fixed, nothing added | A bug fix with no interface change |
 
+**An owner exception, stated here so the table stays honest (owner, 2026-12-03).** 9.1.0 is a MINOR release although a `.gts`
+it writes can hold the new sync state `BRANCH_DRIFT` (schema `1.2`), which 9.0.2 refuses by name: by the MAJOR row above that
+is a major change. The owner set the rule aside once, because 9.0.2 had only just started; `CHANGELOG.md` says so. The rule
+itself is unchanged and the next such change is MAJOR.
+
 Two things this narrows a great deal: `src/ComplexGitSync/` is **not a
 public interface** (the contract says so outright — an internal refactor
 never forces a major bump and owes no deprecation), and `verify` is
