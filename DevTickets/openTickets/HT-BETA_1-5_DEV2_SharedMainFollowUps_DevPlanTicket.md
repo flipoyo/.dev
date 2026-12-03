@@ -4,6 +4,13 @@
 
 *Branch: HT-BETA*
 
+> **Re-ranked — 2026-12-03, ORX: now `1-5`, before [HtbsReady](HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md), which waits for
+> it (gate G11), and after [TagPin](HT-BETA_1-4_DEV2_TagPin_DevPlanTicket.md)** (both edit `orchestre/installer.py`). The owner
+> moved both DEV2 tickets ahead after the first run of HtbsReady §1.2 (short ticket
+> [htbsready-checkout-fallback](../archive/.closedUserTicket/20261203_htbsready-checkout-fallback.md)). F2's tutorials also
+> show what TagPin brings: a read-only dependency pinned by a `tag`, and the `.gts` that records it by tag and commit. Pile
+> 2's note below is history.
+
 > **From the owner, ORX, 2026-12-02**, before the commit of cgitsync 9.0.0: *"rappeler les deux écarts en 2-11"*. The
 > orchestrator of [SharedMainBranch](../archive/20261202_SharedMainBranch_DevPlanTicket.md) judged both non-blocking.
 > This ticket is pile 2, DEV2, after the goal of the [HTBS roadmap](../Roadmap/HTBS_Roadmap.md). HTBS does not need it.
@@ -35,6 +42,10 @@ graph LR
 
 ## 1. Steps
 
+- **F3. The tutorials show a pinned dependency.** Once TagPin is archived: one passage, in the tutorial that installs a
+  project with a read-only dependency, typing `tag` on its entry, and what `status` and the `.gts` then show (tag and
+  commit, no branch).
+
 - **F1. The install report names the old line.** `OldMainLine.lines` (`tree/old_main_line.py`) is printed by `status` only
   (`orchestre/reporting.py`). `initialise`, `bootstrap` and `pull` end with a report block (the `missing_branches` one,
   `orchestre/installer.py`); add the same sentences there, once per repository, with the same `git` command. Nothing is
@@ -52,7 +63,19 @@ graph LR
   `grep` for both in `docs/Text/`, `examples/` and `tests/fixtures/` finds none (a `branch` in a Git command is not one).
 - `pixi run lint`, `pixi run test`, and `cgitsync status` with `errors=0`.
 
-## 3. Decisions for the owner
+## 3. Lanes
+
+| Lane | Steps | Owns (alone) |
+|---|---|---|
+| **REPORT** | F1 | `orchestre/installer.py` (the closing report), `tree/old_main_line.py`, the integration test |
+| **TEXT** | F2, F3 | `tutorials/`, `examples/`, `tests/fixtures/`; the lead writes `docs/Text/` after the merge |
+
+No interface is shared. One wave, both lanes in parallel, after TagPin is merged (REPORT and TagPin's PUBLISHED both edit
+`installer.py`).
+
+## 4. Decisions for the owner
+
+- **FD1 is overtaken:** 9.0.1 is gone. The orchestrator decides the level from the diff (a report line and text: PATCH).
 
 - **FD1. The version.** Recommended: `9.0.1`, a patch (a report line and documentation, no change to any branch).
 - **FD2. Does `pull` print F1's lines too?** Recommended: yes, since a pull can bring the old branch in. The other choice

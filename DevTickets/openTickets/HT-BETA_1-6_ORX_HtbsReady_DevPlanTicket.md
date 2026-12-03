@@ -4,6 +4,22 @@
 
 *Branch: HT-BETA*
 
+> **Ticket update — 2026-12-03, ORX: the fix is by tags, not branches.** The owner: *"the problem cannot be solved with
+> branch. We must use tags instead and gts that do not refer to branch."* [TagPin](HT-BETA_1-4_DEV2_TagPin_DevPlanTicket.md)
+> (gate G10) and [SharedMainFollowUps](HT-BETA_1-5_DEV2_SharedMainFollowUps_DevPlanTicket.md) (gate G11) move to pile 1,
+> DEV2, before this ticket, which waits for both. TagPin gains T6 (a `.gts` that records a tagged dependency by tag and
+> commit, never by a branch) and carries §1.4's fix and acceptance. The short ticket is closed. No separate fix ticket is
+> written. §1.2's pin checks run on HTBS's `.cgs` with the CaWaQS libraries pinned by tag.
+
+> **Ticket update — 2026-12-03, ORX, after the first run of §1.2** (short ticket
+> [htbsready-checkout-fallback](../archive/.closedUserTicket/20261203_htbsready-checkout-fallback.md)). §1.2 was run from a clean directory on HTBS's
+> real `htbs-dev-beta.cgs` with the tool at 9.2.0: `bootstrap` ends `READY`, `errors=0`, and `checkout` to a new branch and back
+> **fails** (§1.4). The ticket stays open until that is fixed and §1.2 is run again. The owner's reading, which this ticket keeps
+> as the rule to implement: `cawaqs_4X` **is** the `4X` branch of the CaWaQS libraries, and a repository whose entry is
+> `cawaqs` on `4X` reads as `cawaqs` + `4X` for every repository under it, whoever nests it. The first fault suspected is
+> the nesting: with `cawaqs` nested in HTBS, the libraries' branch must be `cawaqs_4X`, not `HydrologicalTwinBetaSeries_4X`
+> and not the bare `4X` the run found; and a nested project should perhaps not discover its own `cawaqs.cgs` at all (TD1).
+
 > **Ticket update — 2026-12-03, ORX** (short ticket
 > [human-override](../archive/.closedUserTicket/20261203_human-override.md)). This ticket also waits for
 > [HumanOverride](../archive/20261203_HumanOverride_DevPlanTicket.md) (gate G9): HTBS pins a release whose commit flag is
@@ -20,7 +36,7 @@
 > exact commit. A `tag` on an entry is refused by name. That work is the DEV2 ticket
 > [PinToolVersion](../archive/20261202_PinToolVersion_DevPlanTicket.md), and this ticket now waits for it too (gate G5).
 > §1.2 gains the four pin checks, §1.3 names the release branch. Fixing `tag` is
-> [TagPin](HT-BETA_2-10_DEV2_TagPin_DevPlanTicket.md), after the goal.
+> [TagPin](HT-BETA_1-4_DEV2_TagPin_DevPlanTicket.md), now before this ticket (2026-12-03).
 
 > **Ticket update — 2026-11-30, DEV1, with ORX's agreement.** DataSchema and DataBackendContract are archived, so
 > §1.1 keeps only the check of their records. §1.2 names the decision its alias depends on, and says which test on
@@ -45,11 +61,11 @@ pin.
 
 **Who it is for.** ORX, and DEV1 and DEV2, who learn here what their work is finally measured against.
 
-**What you need to do with it.** Wait for gates G4, G5, G8 and G9 of the roadmap, then follow §1.
+**What you need to do with it.** Wait for gates G4, G5, G8, G9, G10 and G11 of the roadmap, then follow §1.
 
 ```mermaid
 graph LR
-    D2["DEV2: CheckoutBareTip,<br/>MergeDataEncrypt, NestedInstall,<br/>PinToolVersion, PairGateOwnerBypass,<br/>HumanOverride"] --> G["HtbsReady (ORX)<br/>YOU ARE HERE"]
+    D2["DEV2: CheckoutBareTip,<br/>MergeDataEncrypt, NestedInstall,<br/>PinToolVersion, PairGateOwnerBypass,<br/>HumanOverride, TagPin,<br/>SharedMainFollowUps"] --> G["HtbsReady (ORX)<br/>YOU ARE HERE"]
     D1["DEV1: DvcBackend,<br/>DataRoundTrip"] --> G
     G --> P["HTBS pins ComplexGitSync<br/>on its release branch"]
 
@@ -89,13 +105,58 @@ graph LR
    `dependency/CGS/` short tickets in HTAS's `DevTickets/`. That is done in HTAS's own development space, with
    HtbsFirstSpecs' dependency table updated there.
 
+4. **The blocking finding of the first run (§1.4) is fixed, and §1.2 is run again from a clean directory.**
+
+### 1.4 The blocking finding — the libraries of a nested `cawaqs` and `checkout`
+
+Run on 2026-12-03, owner's account, nothing pushed, HTBS's `.config/htbs-dev-beta.cgs`, tool `HT-BETA` 39b8a12 (9.2.0):
+
+| Check | Result |
+|---|---|
+| `bootstrap .config/htbs-dev-beta.cgs HydrologicalTwinBetaSeries` | `READY`, `errors=0`, 30 repositories, the tool cloned on `HT-BETA` at 9.2.0 |
+| Libraries of `cawaqs` (nested, `private = true`, `default_branch = "4X"`) | cloned on `main`, `status` says `expected '4X'`, and the remote has no `4X` there: it has `cawaqs_4X` (same commit as `main`) |
+| `branch create <new> --private`, then `checkout <new>` and `checkout HT-BETA` | **both fail**: `git checkout 4X: pathspec '4X' did not match`; `status` goes `ready=false`, `unmeasured=5` |
+
+What the owner knows about the data: the CaWaQS `4X` branch was merged into `main` and still exists on the root (8d62be6);
+the libraries never had a `4X`, they follow `cawaqs_4X`. So the data is right, and the tool derives the wrong branch for them.
+
+**Rule to implement (owner, 2026-12-03).** For a repository whose entry is `cawaqs` on branch `4X`, the branch of every
+repository declared under it by its own `cawaqs.cgs` is `cawaqs_4X`, as in a standalone `cawaqs` install. Nesting `cawaqs` in
+another project does not rename that line. The same holds for the data's own naming (SharedMainBranch: `main` is shared and
+never prefixed, any other line is `<project>_<D>`).
+
+**Where the code is.** Not yet traced. The candidates are `git_repo/git_branch.py` (derivation of the shared branch) and
+`orchestre/installer.py` and `tree/discovery.py` (nested `.cgs` discovery, which gives the nested project the parent's name or
+branch). The orchestrator of the fix traces it before the first edit. A reproduction on `cawaqs-dev-4X.cgs` (standalone,
+presumably `cawaqs_4X`) against HTBS's file (nested) is the first test.
+
+**It is fixed by [TagPin](HT-BETA_1-4_DEV2_TagPin_DevPlanTicket.md)** (owner, 2026-12-03): the libraries are pinned by
+tag and the `.gts` records them by tag and commit, so no branch is derived for them. TagPin's acceptance is this run, passing.
+
 ## 2. Acceptance
 
+- The §1.4 finding is fixed: `checkout` to a new branch and back ends `READY` on HTBS's real `.cgs`, the libraries of `cawaqs` on
+  `cawaqs_4X`.
 - Every check of §1.2 passes and is written down, with the commands and their output, in the history ticket.
 - The roadmap's table shows every ticket archived. `pixi run check-tickets` names all of them `ok`.
 - `cgitsync status` shows `errors=0` on the release commit.
 
 ## 3. Decisions for the owner
+
+**Answered by the owner, 2026-12-03:** TD1 (a): keep the discovery through `nested_config`. TD2: an autonomous DEV2 ticket
+before this one, released as **MINOR by a third owner exception**. **Held by the owner:** which project names the libraries'
+branch (the tree's, as SharedMainBranch says, or the one whose `.cgs` declares them, `cawaqs_4X`). The owner wants a fuller
+analysis of the derivation rules first. **Later the same day the owner answered by another road:** tags, and a `.gts` that
+does not refer to branches, in TagPin (T6). The derivation rule for a nested project on a branch stays as it is, and open. **The reference for that rule (owner, 2026-12-03): CaWaQS's own tree**, its libraries on `cawaqs_4X` and its agentic
+mounts (`cawaqs-dev-4X.cgs`). Whatever rule is written later must give, for a tree that nests `cawaqs` on `4X`, the branches
+CaWaQS's own install gives.
+
+- **TD1. A nested project and its own `.cgs`.** The owner's suggestion: if `cawaqs` is nested in HTBS, it should perhaps not
+  discover its own `cawaqs.cgs`. Two ways: (a) keep the discovery and give the libraries `<nested project>_<D>`, the same
+  branch as a standalone `cawaqs` (recommended: HTBS needs the libraries, and the entry `nested_config = ".config/cawaqs.cgs"`
+  asks for it); (b) refuse a nested project's own `.cgs`, and HTBS declares the libraries itself. (b) is a MAJOR change.
+- **TD2. Where the fix lands.** A DEV2 ticket on `HT-BETA` before this one (recommended), and a release `9.2.x` or `9.3.0`, with
+  the release branch the owner creates by hand for HTBS to pin.
 
 - **O1. Does reaching HtbsReady also merge `HT-BETA` into `CGS-ALPHA`?** Recommended: no. That is a release
   decision of its own, after DataAcceptance's gate.
