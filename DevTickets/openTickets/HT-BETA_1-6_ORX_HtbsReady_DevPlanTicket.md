@@ -4,6 +4,11 @@
 
 *Branch: HT-BETA*
 
+> **Ticket update — 2026-12-03, ORX** (short ticket
+> [human-override](../archive/.closedUserTicket/20261203_human-override.md)). This ticket also waits for
+> [HumanOverride](HT-BETA_1-5_DEV2_HumanOverride_DevPlanTicket.md) (gate G9): HTBS pins a release whose commit flag is
+> `--human`, not the `--owner-override` of 9.1.0. The checks are unchanged.
+
 > **Ticket update — 2026-12-02, ORX** (short ticket
 > [PairGateOwnerBypass](../archive/.closedUserTicket/20261202_PairGateOwnerBypass.md)). This ticket also waits for
 > [PairGateOwnerBypass](../archive/20261203_PairGateOwnerBypass_DevPlanTicket.md) (gate G8): §1.2 runs `cgitsync push`,
@@ -40,11 +45,11 @@ pin.
 
 **Who it is for.** ORX, and DEV1 and DEV2, who learn here what their work is finally measured against.
 
-**What you need to do with it.** Wait for gates G4, G5 and G8 of the roadmap, then follow §1.
+**What you need to do with it.** Wait for gates G4, G5, G8 and G9 of the roadmap, then follow §1.
 
 ```mermaid
 graph LR
-    D2["DEV2: CheckoutBareTip,<br/>MergeDataEncrypt, NestedInstall,<br/>PinToolVersion, PairGateOwnerBypass"] --> G["HtbsReady (ORX)<br/>YOU ARE HERE"]
+    D2["DEV2: CheckoutBareTip,<br/>MergeDataEncrypt, NestedInstall,<br/>PinToolVersion, PairGateOwnerBypass,<br/>HumanOverride"] --> G["HtbsReady (ORX)<br/>YOU ARE HERE"]
     D1["DEV1: DvcBackend,<br/>DataRoundTrip"] --> G
     G --> P["HTBS pins ComplexGitSync<br/>on its release branch"]
 
