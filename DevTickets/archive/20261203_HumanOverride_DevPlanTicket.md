@@ -4,9 +4,13 @@
 
 *Branch: HT-BETA*
 
-> **From the owner, ORX, 2026-12-03** (short ticket [human-override](../archive/.closedUserTicket/20261203_human-override.md),
+> **Implemented — 2026-12-03 (`cgitsync-9.2.0`), by one worker (lane HUMAN) and a launched orchestrator; every decision was
+> answered before the first edit.** The release is **MINOR, by a second owner exception** to the rule that a removed
+> documented flag is MAJOR (`CHANGELOG.md` and `Versioning.md` say so). HTBS pins a release of 9.2.0 or later. Gate G9 is reached.
+
+> **From the owner, ORX, 2026-12-03** (short ticket [human-override](.closedUserTicket/20261203_human-override.md),
 > closed with this plan). Four answers: the old flag is **removed**; the ticket is **pile 1, before
-> [HtbsReady](HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md)**, which now waits for it (gate G9 of the
+> [HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md)**, which now waits for it (gate G9 of the
 > [HTBS roadmap](../Roadmap/HTBS_Roadmap.md)); `--human` alone is the default reason, recorded as typed; the override is
 > presented in the tutorials from the start.
 
@@ -18,7 +22,7 @@ uses it, and it takes its reason or not: `--human` alone means `--human "human o
 **What this document is.** Three steps (H1 the flag, H2 the wording where the old name is written, H3 the tutorials),
 their acceptance, one lane, and the decisions the owner answers before the first edit.
 
-**Why it exists.** [PairGateOwnerBypass](../archive/20261203_PairGateOwnerBypass_DevPlanTicket.md) shipped
+**Why it exists.** [PairGateOwnerBypass](20261203_PairGateOwnerBypass_DevPlanTicket.md) shipped
 `commit --owner-override "<reason>"` in 9.1.0. The owner wants the flag to name the person, not a role, and to type
 nothing more than `--human` when the reason is obvious. A new user must meet it in the first tutorials, because the
 pair gate stops their first commit as soon as a ticket is archived.

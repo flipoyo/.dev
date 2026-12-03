@@ -69,6 +69,11 @@ it writes can hold the new sync state `BRANCH_DRIFT` (schema `1.2`), which 9.0.2
 is a major change. The owner set the rule aside once, because 9.0.2 had only just started; `CHANGELOG.md` says so. The rule
 itself is unchanged and the next such change is MAJOR.
 
+**A second owner exception (owner, 2026-12-03).** 9.2.0 is a MINOR release although it removes a documented flag:
+`commit --owner-override` of 9.1.0 is replaced by `commit --human [REASON]`, with no alias. By the MAJOR row above that is a
+major change. The owner set the rule aside again, because the flag had been out since 9.1.0 and only the owner was told to
+type it; `CHANGELOG.md` says so. The rule is unchanged and the next such removal is MAJOR.
+
 Two things this narrows a great deal: `src/ComplexGitSync/` is **not a
 public interface** (the contract says so outright — an internal refactor
 never forces a major bump and owes no deprecation), and `verify` is

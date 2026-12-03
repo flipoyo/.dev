@@ -6,7 +6,7 @@
 
 > **Ticket update — 2026-12-03, ORX** (short ticket
 > [human-override](../archive/.closedUserTicket/20261203_human-override.md)). This ticket also waits for
-> [HumanOverride](HT-BETA_1-5_DEV2_HumanOverride_DevPlanTicket.md) (gate G9): HTBS pins a release whose commit flag is
+> [HumanOverride](../archive/20261203_HumanOverride_DevPlanTicket.md) (gate G9): HTBS pins a release whose commit flag is
 > `--human`, not the `--owner-override` of 9.1.0. The checks are unchanged.
 
 > **Ticket update — 2026-12-02, ORX** (short ticket
