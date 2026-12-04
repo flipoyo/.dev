@@ -84,6 +84,8 @@ export CGSHOME=/home/user/.cgs/ComplexGitSync-20260831131233
 cd "$CGSHOME"       # this *is* the freshly cloned ComplexGitSync checkout —
 pixi install        # bootstrap clones a plain checkout, so it needs its own
                     # pixi environment before you can run cgitsync from here
+python3 .agent/.distant/dev-sync/scripts/tree_integrity.py --install-hook
+                    # once per clone: hooks are not cloned (AgentConduct §4.5)
 ```
 
 `$CGSHOME` now holds `ComplexGitSync` (mounted at its own root — the tree's
@@ -153,7 +155,12 @@ Do all of these as part of the change, not as a follow-up. The shape is
 8. **Deliver the commit message.** Finishing a ticket includes writing
    **one** commit message and using it unchanged in every repository the
    change touched — the project's own and each mounted configuration
-   repository that changed. Deliver it
+   repository that changed. **First run
+   `python3 .agent/.distant/dev-sync/scripts/tree_integrity.py` from the
+   root of every repository the change touched**, for every change, not
+   only a lane run (owner, 2026-12-04): while it refuses, no message is
+   delivered ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md)
+   §4.5). Deliver it
    as text in the finishing report; whether to commit is the owner's call
    unless the owner asks for it. `cgitsync commit` checks the message itself
    in a tree that has adopted DevSpec (`tree/commit_message.py`) and refuses one
@@ -198,6 +205,16 @@ record fails `pixi run check-tickets`, and `cgitsync commit` refuses to
 add it (`tree/ticket_gate.py`). A ticket the owner dropped unbuilt opens with
 `> **Dropped — YYYY-MM-DD, owner's decision.**` and needs no record
 (DroppedTicketGate).
+
+**The working copies of lanes** are this project's fill-in of
+[AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.5. The Agent
+tool's `isolation: "worktree"` writes each lane's copy to
+`.claude/worktrees/agent-<id>`, inside the root repository; `.gitignore`
+ignores that folder. The lead removes each copy and its branch once the lane
+is merged, and the orchestrator runs `tree_integrity.py` among its checks.
+It runs as a `pre-commit` hook (see *Bootstrapping*), and before every
+commit message (step 8). Its CI audit and pixi task wait on the short ticket
+`tree-integrity-ci`.
 
 ## Whose data this is, and attribution — this project's fill-ins
 
