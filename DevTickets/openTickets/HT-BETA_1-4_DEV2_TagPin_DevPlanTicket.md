@@ -4,6 +4,11 @@
 
 *Branch: HT-BETA*
 
+> **Waits for CommitIntegrity — 2026-12-04, owner.** [CommitIntegrity](HT-BETA_1-3_DEV2_CommitIntegrity_DevPlanTicket.md)
+> lands first: both edit `tree/operations/push.py` (its GUARD lane, this ticket's STATE lane), and this ticket's five lanes
+> run in worktrees, which its guard keeps out of the commit. Its lanes follow AgentConduct §4.5: the lead removes each
+> merged lane's worktree.
+
 > **Re-ranked and widened — 2026-12-03, ORX: now `1-4`, before [HtbsReady](HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md),
 > which waits for it (gate G10).** The first run of HtbsReady §1.2 on HTBS's real `.cgs` found `checkout` failing on the
 > CaWaQS libraries (short ticket [htbsready-checkout-fallback](../archive/.closedUserTicket/20261203_htbsready-checkout-fallback.md),

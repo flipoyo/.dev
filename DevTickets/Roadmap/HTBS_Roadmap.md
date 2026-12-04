@@ -32,7 +32,8 @@ graph LR
         O --> T["1-5 PinToolVersion<br/>release branch, tag refused"]
         T --> B["1-5 PairGateOwnerBypass<br/>owner commit, gate says why,<br/>merge --into private, push count,<br/>branch drift refused, branch adopt"]
         B --> U["1-5 HumanOverride<br/>commit --human [REASON]"]
-        U --> TP["1-4 TagPin<br/>tags, a .gts with no branch<br/>for a tagged dependency"]
+        U --> CI["1-3 CommitIntegrity<br/>commit refuses a stray<br/>nested repository"]
+        CI --> TP["1-4 TagPin<br/>tags, a .gts with no branch<br/>for a tagged dependency"]
         TP --> SF["1-5 SharedMainFollowUps<br/>install report, tutorials"]
     end
     subgraph DEV1["DEV1 — data class and its coupling"]
@@ -52,8 +53,8 @@ graph LR
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
     class C,M,N,V,R,D,O,T,B done;
     class U done;
-    class TP ready;
-    class H,SF,P waiting;
+    class CI ready;
+    class TP,H,SF,P waiting;
 ```
 
 **Colors.** Green: archived. Blue: ready, every ticket it waits for is archived, so someone can start it now.
@@ -62,7 +63,7 @@ change (TICKETLIFECYCLE §8). *As of 2026-12-03: CheckoutBareTip, MergeDataEncry
 DataRoundTrip (cgitsync 8.18.1) are archived, and so is SharedMainBranch (cgitsync 9.0.0, DEV2, added the same day from the
 owner's request main-is-shared: `main` is shared and never prefixed). MergeIntoOpenLine (short ticket SharedMainLine, from
 CaWaQS) is archived too (cgitsync 9.0.1), and so is PinToolVersion (short ticket pin-tool-version, cgitsync 9.0.2: release branch
-`HT-BETA-v9.0.2`, protected, and the immutable pre-release `ComplexGitSync-9.0.2`). HTBS can pin `HT-BETA-v9.0.2`. PairGateOwnerBypass (DEV2, added 2026-12-02 from CaWaQS's hand merge, with the short tickets PairGateOwnerBypass and TreeBranchDrift) is archived too (cgitsync 9.1.0, MINOR by the owner's exception: gate G8 reached). HumanOverride (DEV2, added 2026-12-03 from the owner's short ticket human-override: `--owner-override` becomes `commit --human [REASON]`) is placed before HtbsReady by the owner, so HumanOverride is archived too (cgitsync 9.2.0, MINOR by a second owner exception: gate G9 reached). HtbsReady's first run of its checks on HTBS's real `.cgs` (2026-12-03) found `checkout` failing on the CaWaQS libraries; the owner answered with tags, not branches, and moved **TagPin** and **SharedMainFollowUps** (DEV2) from pile 2 to pile 1, before HtbsReady (gates G10 and G11). **TagPin is now the one ticket ready.** CaWaQS's Merge4XIntoMain roadmap can move its `cgs` pin (a dependency ticket for it was transferred to its shortTickets on 2026-12-02). StrictDerivedBranch, briefly in SharedMainBranch's place, is dropped. A color counts tickets, not decisions or checks.*
+`HT-BETA-v9.0.2`, protected, and the immutable pre-release `ComplexGitSync-9.0.2`). HTBS can pin `HT-BETA-v9.0.2`. PairGateOwnerBypass (DEV2, added 2026-12-02 from CaWaQS's hand merge, with the short tickets PairGateOwnerBypass and TreeBranchDrift) is archived too (cgitsync 9.1.0, MINOR by the owner's exception: gate G8 reached). HumanOverride (DEV2, added 2026-12-03 from the owner's short ticket human-override: `--owner-override` becomes `commit --human [REASON]`) is placed before HtbsReady by the owner, so HumanOverride is archived too (cgitsync 9.2.0, MINOR by a second owner exception: gate G9 reached). HtbsReady's first run of its checks on HTBS's real `.cgs` (2026-12-03) found `checkout` failing on the CaWaQS libraries; the owner answered with tags, not branches, and moved **TagPin** and **SharedMainFollowUps** (DEV2) from pile 2 to pile 1, before HtbsReady (gates G10 and G11). On 2026-12-04 the owner placed **CommitIntegrity** (DEV2, from the short ticket tree-integrity-ci, after the lanes of 9.1.0 and 9.2.0 left seven gitlinks on `HT-BETA`) before TagPin, with no gate for HtbsReady: **CommitIntegrity is now the one ticket ready**, and TagPin waits for it (both edit `tree/operations/push.py`). CaWaQS's Merge4XIntoMain roadmap can move its `cgs` pin (a dependency ticket for it was transferred to its shortTickets on 2026-12-02). StrictDerivedBranch, briefly in SharedMainBranch's place, is dropped. A color counts tickets, not decisions or checks.*
 
 ---
 
@@ -105,7 +106,8 @@ openTickets/<branch>_<priority>-<rank>_<ROLE>_<Name>_DevPlanTicket.md
 | [PinToolVersion](../archive/20261202_PinToolVersion_DevPlanTicket.md) | DEV2 | done | MergeIntoOpenLine, archived (**archived 2026-12-02, cgitsync 9.0.2: gate G5 reached**; release branch `HT-BETA-v9.0.2`, release `ComplexGitSync-9.0.2`; lane order; NestedInstall, archived (P3 extends its user-guide passage). **Added 2026-12-02** from the short ticket pin-tool-version | HtbsReady (G5) | P1, C1: HTBS pins the tool on a protected release branch |
 | [PairGateOwnerBypass](../archive/20261203_PairGateOwnerBypass_DevPlanTicket.md) | DEV2 | done | (**archived 2026-12-03, cgitsync 9.1.0, MINOR by the owner's exception: gate G8 reached**) PinToolVersion, archived. **Added 2026-12-02** from the short tickets PairGateOwnerBypass and TreeBranchDrift (CaWaQS's hand merge into `main`); changes the `.gts` schema to 1.2 | HtbsReady (G8, reached) | every space: `push --all` reports only what it pushed, a tree whose branches drifted is refused and taken back by `branch adopt`, the owner can commit past the pair gate |
 | [HumanOverride](../archive/20261203_HumanOverride_DevPlanTicket.md) | DEV2 | done | (**archived 2026-12-03, cgitsync 9.2.0: gate G9 reached**) PairGateOwnerBypass, archived. **Added 2026-12-03** from the owner's short ticket human-override, placed before HtbsReady by the owner | HtbsReady (G9) | every space: a person commits past the pair gate with `--human`, met in the first tutorials |
-| [HT-BETA_1-4 TagPin](../openTickets/HT-BETA_1-4_DEV2_TagPin_DevPlanTicket.md) | DEV2 | ready | HumanOverride, archived. **Moved from pile 2 on 2026-12-03** (owner: tags, not branches), with T6, a `.gts` that records a tagged dependency by tag and commit | SharedMainFollowUps; HtbsReady (G10) | every space: HTBS pins its read-only dependencies (CaWaQS) by tag, and `checkout` never derives a branch for them |
+| [HT-BETA_1-3 CommitIntegrity](../openTickets/HT-BETA_1-3_DEV2_CommitIntegrity_DevPlanTicket.md) | DEV2 | ready | HumanOverride, archived. **Added 2026-12-04** from the short ticket tree-integrity-ci, placed before TagPin by the owner, no gate for HtbsReady | TagPin | every space: no worker working copy, and no stray repository, ever enters a commit, `--human` included |
+| [HT-BETA_1-4 TagPin](../openTickets/HT-BETA_1-4_DEV2_TagPin_DevPlanTicket.md) | DEV2 | waiting | CommitIntegrity (both edit `tree/operations/push.py`; owner, 2026-12-04). HumanOverride, archived. **Moved from pile 2 on 2026-12-03** (owner: tags, not branches), with T6, a `.gts` that records a tagged dependency by tag and commit | SharedMainFollowUps; HtbsReady (G10) | every space: HTBS pins its read-only dependencies (CaWaQS) by tag, and `checkout` never derives a branch for them |
 | [HT-BETA_1-5 SharedMainFollowUps](../openTickets/HT-BETA_1-5_DEV2_SharedMainFollowUps_DevPlanTicket.md) | DEV2 | waiting | TagPin (both edit `orchestre/installer.py`). **Moved from pile 2 on 2026-12-03** | HtbsReady (G11) | the install report and the tutorials, a pinned dependency included |
 | [HT-BETA_1-6 HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md) | ORX | waiting | the five above (G4), PinToolVersion (G5), PairGateOwnerBypass (G8), HumanOverride (G9), TagPin (G10) and SharedMainFollowUps (G11). Its first run (§1.4) found the `checkout` failure TagPin fixes | HTBS's pin | all |
 
@@ -135,7 +137,7 @@ DvcBackend step waits for DEV2 any more. What holds steps back now is their orde
 | **G7** (reached 2026-12-02, 9.0.1) | MergeIntoOpenLine archived | Start PinToolVersion. CaWaQS's MainMergeReadiness MR0 may move its `cgs` pin to this release |
 | **G10** | TagPin archived (MINOR by a third owner exception) | SharedMainFollowUps may start. HtbsReady §1.2 is run again with the CaWaQS libraries pinned by tag |
 | **G11** | SharedMainFollowUps archived | Start HtbsReady |
-| **G9** (reached 2026-12-03, 9.2.0) | HumanOverride archived (9.2.0, MINOR by the owner's exception) | Start TagPin (it was HtbsReady until the owner moved TagPin and SharedMainFollowUps ahead). HTBS pins a release of 9.2.0 or later |
+| **G9** (reached 2026-12-03, 9.2.0) | HumanOverride archived (9.2.0, MINOR by the owner's exception) | Start CommitIntegrity, then TagPin (owner, 2026-12-04; it was HtbsReady until the owner moved TagPin and SharedMainFollowUps ahead). HTBS pins a release of 9.2.0 or later |
 | **G8** (reached 2026-12-03, 9.1.0) | PairGateOwnerBypass archived | Start HumanOverride (it was HtbsReady until the owner placed HumanOverride first). HTBS pins a release of 9.1.0 or later, never mixed with `HT-BETA-v9.0.2` on one Operating Space (the `.gts` schema is 1.2) |
 | **G6** (reached 2026-12-02, 9.0.0) | SharedMainBranch archived | MergeIntoOpenLine may start. CaWaQS's MainMergeReadiness MR0 may move its `cgs` pin once MergeIntoOpenLine is released too |
 

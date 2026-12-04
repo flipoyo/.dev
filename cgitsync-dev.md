@@ -213,8 +213,9 @@ tool's `isolation: "worktree"` writes each lane's copy to
 ignores that folder. The lead removes each copy and its branch once the lane
 is merged, and the orchestrator runs `tree_integrity.py` among its checks.
 It runs as a `pre-commit` hook (see *Bootstrapping*), and before every
-commit message (step 8). Its CI audit and pixi task wait on the short ticket
-`tree-integrity-ci`.
+commit message (step 8). The owner chose a refusal in `cgitsync commit`
+itself over a CI audit (CommitIntegrity, 2026-12-04); what CI is for is the
+short ticket `ci-scope`.
 
 ## Whose data this is, and attribution — this project's fill-ins
 
