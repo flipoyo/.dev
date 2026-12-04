@@ -39,7 +39,7 @@ private, and a private one loses its pin on the next `checkout` or `git fetch` w
 **Who it is for.** DEV2, the orchestrator, and ORX, who answers TD1 because it may change the branch-naming
 contract.
 
-**What you need to do with it.** Answer §4. T2 first, because it is the guard that keeps unpublished work from
+**What you need to do with it.** Every decision of §5 is answered (2026-12-04). T2 first, because it is the guard that keeps unpublished work from
 being deleted. T1, T3 and T4 in any order after it, then T5.
 
 ```mermaid
@@ -83,15 +83,22 @@ graph LR
   `branch create`, `merge`, `push` and the drift guard of 9.1.0 leave it at its commit and never derive a branch for it (they
   skip it as they skip a detached release load). This is what makes HTBS's tree hold its CaWaQS libraries: each is pinned by a
   tag, and nothing asks for `4X` or `cawaqs_4X` in them. Whether the `.gts` schema moves (`1.3`) is the orchestrator's to
-  decide, from the shape; a `1.2` snapshot keeps loading.
+  decide, from the shape; a `1.2` snapshot keeps loading. **T6 covers tagged entries only** (TD4): a repository on a
+  branch, private/distant included, keeps today's rule.
+
+  **A nested project's tag is inherited** (TD5): HTBS types `tag = "cawaqs-4.4.0"` once, on the `cawaqs` entry, and every
+  repository `cawaqs.cgs` declares is pinned to the same tag, recorded and skipped as above. A library that does not hold
+  that tag is refused by name before anything is cloned, naming the repository and the tag. An entry of the nested `.cgs`
+  that types its own `tag` keeps it.
 
 ## 2. Acceptance
 
 One integration test per failing row of the short ticket's trials, now passing: `bootstrap` with a non-private
 tagged entry; `checkout` to a new branch and back; the pin kept after a `git fetch`; a second `initialise`; nested
 `initialise` with the tool on its tag. A commit held only by a local, unpushed tag is still refused before a
-clone deletes it. HTBS's real `htbs-dev-beta.cgs`, with the CaWaQS libraries
-pinned by tag (TD3), bootstraps `READY`, and `branch create <new> --private`, `checkout <new>` and `checkout HT-BETA` all
+clone deletes it. A tag typed on a nested project's entry pins every repository its `.cgs` declares
+(TD5), and a declared repository that lacks the tag is refused by name before anything is cloned. HTBS's real `htbs-dev-beta.cgs`, with the CaWaQS libraries
+pinned by the tag `cawaqs-4.4.0` (TD3), bootstraps `READY`, and `branch create <new> --private`, `checkout <new>` and `checkout HT-BETA` all
 end `READY` with every library at its tagged commit (the run of HtbsReady §1.4, now passing). The written `.gts` names no
 branch for those libraries. Lint, test, `status` with `errors=0`.
 
@@ -108,33 +115,28 @@ branch for those libraries. Lint, test, `status` with `errors=0`.
 | **PUBLISHED** | T2, then T1 (they ship together) | `git_repo/git_runner.py` (`local_only_commit_count`), `orchestre/installer.py` (`_reaim_parents`), their tests |
 | **CHECKOUT** | T3 | `git_repo/git_branch.py` (`resolve_propagated_ref`), `tree/git_tree_branch.py`, their tests |
 | **RUNNING** | T4 | `orchestre/running_install.py`, its tests |
-| **STATE** | T6 | `tree/gts_document.py`, `tree/registry.py`, `tree/snapshot_schema.py`, the operations that skip a tagged entry (`tree/operations/branch.py`, `merge.py`, `push.py`, `tree/branch_drift.py`), their tests |
+| **STATE** | T6, the inherited tag | `tree/discovery.py` (the nested `.cgs` resolution), `tree/gts_document.py`, `tree/registry.py`, `tree/snapshot_schema.py`, the operations that skip a tagged entry (`tree/operations/branch.py`, `merge.py`, `push.py`, `tree/branch_drift.py`), their tests |
 | **LIFT** | T5, last | `tree/entry_tag.py`, the tests of the refusal |
 
 **Shared interfaces**, frozen by the orchestrator in AdditionalSpecs before any lane starts: what "an entry whose target is a
-tag" is (one predicate, in `git_branch.py`, which CHECKOUT owns and STATE and PUBLISHED call), and the `.gts` fields of a tagged
+tag" is, an inherited tag included (TD5), (one predicate, in `git_branch.py`, which CHECKOUT owns and STATE and PUBLISHED call), and the `.gts` fields of a tagged
 entry (STATE's, which CHECKOUT and RUNNING read). **Waves:** W0 the orchestrator freezes both; W1 PUBLISHED, CHECKOUT,
 RUNNING and STATE in parallel; W2 LIFT on the merged W1; then the lead writes the user guide and the specs. The one file two
 lanes would both want is `git_branch.py`, which is why the predicate is frozen first and owned by CHECKOUT.
 
 ## 5. Decisions for the owner
 
-Answered by the owner, 2026-12-03:
+Answered by the owner, 2026-12-03 (TD1, TD2) and 2026-12-04 (TD3 to TD5):
 
 | # | Question | Answer |
 |---|---|---|
 | TD1 | The release level | **MINOR by a third owner exception** (given for the fix of HtbsReady §1.4, which this ticket now is), written in `CHANGELOG.md` and `Versioning.md` like 9.1.0 and 9.2.0 |
 | TD2 | Which branch | **`HT-BETA`**, pile 1, before HtbsReady |
+| TD3 | Which tags pin the CaWaQS libraries | **`cawaqs-4.4.0`** (owner, 2026-12-04): HTBS's `.cgs` types `tag = "cawaqs-4.4.0"` once, on the `cawaqs` entry (TD5). Named by the owner as CaWaQS's existing release tag, so no dependency ticket asks CaWaQS to create it |
+| TD4 | What T6 covers | **Tagged entries only, for now** (owner, 2026-12-04): a repository on a branch keeps today's rule. Later, a pin by MerkleRoot, the hash of a `.gts` State, a clear snapshot (not this ticket) |
+| TD5 | How the libraries get the tag | **Once, inherited** (owner, 2026-12-04): typed on the `cawaqs` entry, applied to every repository `cawaqs.cgs` declares; a library without it is refused by name. Later, a MerkleRoot pin for the project and repository by repository (not this ticket) |
 
-Open, before the first edit:
-
-- **TD3. Which tags pin the CaWaQS libraries, and who creates them.** HTBS's `.cgs` then types `tag` on each read-only entry
-  it pins (`cawaqs` and its libraries through `cawaqs.cgs`, or HTBS's own declaration). Recommended: the tag CaWaQS already
-  releases with (`cawaqs-<version>` from `release freeze`), which tags every writable repository of a CaWaQS tree; the owner
-  confirms it exists for the 4X release HTBS needs. Creating it is CaWaQS's work, a dependency short ticket, never a write
-  from here.
-- **TD4. Does T6 cover only tagged entries, or every private/distant repository?** Recommended: tagged entries only. A
-  private/distant one on a branch keeps today's rule until the owner settles the derivation rule (HtbsReady §3). Its reference is CaWaQS's own tree (`cawaqs_4X` and its agentic mounts, owner 2026-12-03); the tags of TD3 are taken from that line.
+Nothing is open.
 
 ## 6. Former decisions (2026-12-02)
 
