@@ -4,7 +4,7 @@
 
 *Branch: HT-BETA*
 
-> **Waits for CommitIntegrity — 2026-12-04, owner.** [CommitIntegrity](HT-BETA_1-3_DEV2_CommitIntegrity_DevPlanTicket.md)
+> **CommitIntegrity is archived (2026-12-04, cgitsync 9.3.0): this ticket is ready.** It waited for it — 2026-12-04, owner. [CommitIntegrity](../archive/20261204_CommitIntegrity_DevPlanTicket.md)
 > lands first: both edit `tree/operations/push.py` (its GUARD lane, this ticket's STATE lane), and this ticket's five lanes
 > run in worktrees, which its guard keeps out of the commit. Its lanes follow AgentConduct §4.5: the lead removes each
 > merged lane's worktree.

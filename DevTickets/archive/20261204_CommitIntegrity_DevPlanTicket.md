@@ -4,9 +4,17 @@
 
 *Branch: HT-BETA*
 
-> **From the owner, 2026-12-04** (short ticket [tree-integrity-ci](../archive/.closedUserTicket/20261204_tree-integrity-ci.md),
+> **Implemented — 2026-12-04 (`cgitsync-9.3.0`), by two workers (lanes GUARD and STATUS) under one launched orchestrator; every
+> decision was answered before the first edit.** The release is **MINOR** (CD4). `add`, `commit` and `release freeze` refuse
+> a repository nested in another that no `.gitmodules` declares; `status` warns; `push` does not check (CD1). Two additions
+> to the plan, both the owner's during the run: the guard also runs in `add` (nothing is staged when `release freeze`
+> refuses), and `status_lines` lives in the guard module so `reporting.py` stays under its ceiling; the ceilings of `commit.py`
+> (151) and `push.py` (297) were raised by the owner. The six `merge --strategy-option` tests that fail on `HT-BETA` before this
+> change still fail (CiOnDemand S5).
+
+> **From the owner, 2026-12-04** (short ticket [tree-integrity-ci](.closedUserTicket/20261204_tree-integrity-ci.md),
 > written by `update agent` after AgentConduct §4.5). The owner chose a refusal in the product over a CI audit: CI runs only on
-> `main` and has failed since 2026-10-30, and its future is [CiOnDemand](HT-BETA_2-10_CiOnDemand_DevPlanTicket.md). Placed on the
+> `main` and has failed since 2026-10-30, and its future is [CiOnDemand](../openTickets/HT-BETA_2-10_CiOnDemand_DevPlanTicket.md). Placed on the
 > [HTBS roadmap](../Roadmap/HTBS_Roadmap.md) as DEV2, **before TagPin**, which waits for it (both edit
 > `tree/operations/push.py`) and whose five lanes run in worktrees. HtbsReady does not wait for it (no gate).
 
@@ -111,7 +119,7 @@ quotes the whole; then the lead writes C5. No file is edited by both lanes.
 
 ## 5. What this ticket does not do
 
-- CI: [CiOnDemand](HT-BETA_2-10_CiOnDemand_DevPlanTicket.md), from the short ticket `ci-scope`.
+- CI: [CiOnDemand](../openTickets/HT-BETA_2-10_CiOnDemand_DevPlanTicket.md), from the short ticket `ci-scope`.
 - The shared hook and its orders: done in DevSpec (AgentConduct §4.5) and this project's local level on 2026-12-04.
 
 ## 6. Decisions for the owner

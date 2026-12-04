@@ -6,7 +6,7 @@
 
 > **From the owner, 2026-12-04** (short ticket [ci-scope](../archive/.closedUserTicket/20261204_ci-scope.md), written in
 > `write DevPlanTicket` CommitIntegrity). Pile 2, no role: not on the HTBS roadmap. It waits for
-> [CommitIntegrity](HT-BETA_1-3_DEV2_CommitIntegrity_DevPlanTicket.md) and [TagPin](HT-BETA_1-4_DEV2_TagPin_DevPlanTicket.md),
+> [CommitIntegrity](../archive/20261204_CommitIntegrity_DevPlanTicket.md) and [TagPin](HT-BETA_1-4_DEV2_TagPin_DevPlanTicket.md),
 > which edit `tree/operations/push.py` before it.
 
 ## Abstract — read this first
