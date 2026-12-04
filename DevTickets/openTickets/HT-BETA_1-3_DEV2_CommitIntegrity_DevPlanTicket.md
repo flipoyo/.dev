@@ -6,7 +6,7 @@
 
 > **From the owner, 2026-12-04** (short ticket [tree-integrity-ci](../archive/.closedUserTicket/20261204_tree-integrity-ci.md),
 > written by `update agent` after AgentConduct §4.5). The owner chose a refusal in the product over a CI audit: CI runs only on
-> `main` and has failed since 2026-10-30, and its future is the short ticket `ci-scope`. Placed on the
+> `main` and has failed since 2026-10-30, and its future is [CiOnDemand](HT-BETA_2-10_CiOnDemand_DevPlanTicket.md). Placed on the
 > [HTBS roadmap](../Roadmap/HTBS_Roadmap.md) as DEV2, **before TagPin**, which waits for it (both edit
 > `tree/operations/push.py`) and whose five lanes run in worktrees. HtbsReady does not wait for it (no gate).
 
@@ -111,7 +111,7 @@ quotes the whole; then the lead writes C5. No file is edited by both lanes.
 
 ## 5. What this ticket does not do
 
-- CI: the short ticket `ci-scope` asks the owner what CI is for, now that the agentic flow runs most of it.
+- CI: [CiOnDemand](HT-BETA_2-10_CiOnDemand_DevPlanTicket.md), from the short ticket `ci-scope`.
 - The shared hook and its orders: done in DevSpec (AgentConduct §4.5) and this project's local level on 2026-12-04.
 
 ## 6. Decisions for the owner

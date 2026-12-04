@@ -214,8 +214,8 @@ ignores that folder. The lead removes each copy and its branch once the lane
 is merged, and the orchestrator runs `tree_integrity.py` among its checks.
 It runs as a `pre-commit` hook (see *Bootstrapping*), and before every
 commit message (step 8). The owner chose a refusal in `cgitsync commit`
-itself over a CI audit (CommitIntegrity, 2026-12-04); what CI is for is the
-short ticket `ci-scope`.
+itself over a CI audit (CommitIntegrity, 2026-12-04); what CI is for is
+CiOnDemand.
 
 ## Whose data this is, and attribution — this project's fill-ins
 
