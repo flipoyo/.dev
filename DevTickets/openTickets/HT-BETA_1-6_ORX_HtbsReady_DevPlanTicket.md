@@ -140,6 +140,48 @@ presumably `cawaqs_4X`) against HTBS's file (nested) is the first test.
 **It is fixed by [TagPin](../archive/20261204_TagPin_DevPlanTicket.md)** (owner, 2026-12-03): the libraries are pinned by
 tag and the `.gts` records them by tag and commit, so no branch is derived for them. TagPin's acceptance is this run, passing.
 
+### 1.5 The second run — 2026-12-05, tool 9.5.1 (`9a0cee8`), HTBS's `htbs-dev-beta.cgs` at `03d5517`
+
+Run from clean scratch directories on the owner's account; nothing pushed, HTBS's own tree only read. HTBS's file does not type
+`tag` on the `cawaqs` entry yet (it types `default_branch = "4X"`), so the run used a **copy** with the one line
+`{ repository = "gitlab:cawaqs/cawaqs", relative_path = "cawaqs", tag = "cawaqs-4.4.0", private = true, nested_config = ".config/cawaqs.cgs" }`.
+
+| Check | Command | Result |
+|---|---|---|
+| Valid | `cgitsync validate pinned.cgs` | `DECLARED`, ok |
+| Fresh install | `cgitsync bootstrap pinned.cgs htbs-check --cgs-path <scratch>` | **`READY`**, 30 repositories, `errors=0`; the tool cloned on `HT-BETA` at `9a0cee8` (9.5.1); `cawaqs` and its 18 libraries detached at `cawaqs-4.4.0`; the tag **carries no release root, so its commits are unverified** (MerkleRelease MR4 warning), and the fallback notice of the five private repositories |
+| §1.4, the finding of the first run | `branch create htbs-check-x --private`, `checkout htbs-check-x`, `checkout HT-BETA`, each from inside the workspace | **all three succeed**, `ready=true`, `errors=0`, the 19 pinned repositories `ALIGNED` at `cawaqs-4.4.0` throughout. **Fixed** |
+| The State | the `.gts` written | schema `1.4`; 19 entries with `pinned_tag` and `commit_sha`, no `default_branch`, `fallback_branch` or `fallback_applied`; no `pinned_root` (the tag has none) |
+| A pin survives a fetch | `cgitsync fetch` | 30 fetched, the pins unmoved, `errors=0` |
+| A second install from that State | `cgitsync bootstrap state.gts htbs-check2 --cgs-path <scratch2>` | prints `READY`; the 19 pinned repositories at the same commits; **but `status` then says `PARTIAL`**, see F-C |
+
+Findings of this run, none of them hidden:
+
+- **F-A. HTAS holds a stray gitlink.** `status` warns (9.3.0's guard): `ComplexGitSync` is recorded as a gitlink in
+  HydrologicalTwinAlphaSeries (`HT-BETA`, since `4eb5d42`) and its `.gitmodules` does not declare it. It is a warning (`errors=0`).
+  A short ticket for HTAS waits in `dependencies/HTAS/htas-stray-gitlink.md`; `transfer ticket` copies it.
+- **F-B. `cawaqs-4.4.0` has no release root.** It installs with MR4's warning. Remaking it with `cgitsync release freeze` in
+  CaWaQS gives it one, and HTBS's State then records `pinned_root`. That is CaWaQS's decision.
+- **F-C. A tree installed from a State is `PARTIAL` while the same install from the `.cgs` is not announced as split.** Both leave the five
+  private repositories (`omniscience`, `.memory`, `.dev`, `.localSpec`, `.claude`) on their fallback branches, because `HT-BETA`
+  does not exist for them yet. The install from the `.cgs` says so and gives the command; the install from the State ends `READY` and
+  `status` then reads `PARTIAL` (`tree is split across branches`). `cgitsync branch create HT-BETA && cgitsync checkout HT-BETA &&
+  cgitsync push` settles both. The cause seen: the State records the five on their derived branches, which `checkout HT-BETA` made only in the first workspace and nobody pushed, so the second install clones the fallback and `status` marks `BRANCH-DRIFT`; the install from the State prints no fallback notice, unlike the install from the `.cgs`. Not diagnosed further, and not shown to be a regression of 9.4.0 to 9.5.1; a candidate short ticket.
+- **F-D. `unmeasured` counts pinned entries.** A detached pin has no upstream by design, so 19 of 30 repositories read `unmeasured` (24 in the first workspace, where the five private repositories also have no remote branch yet).
+  Not wrong, but a reader may take it for a problem. A candidate polish.
+- **F-E. HTBS's `.cgs` must type the tag** on the `cawaqs` entry (and drop `default_branch = "4X"`, `fallback_branch = "4X"`):
+  HTBS's own change, outside this tree.
+
+**Not run, and why.**
+
+- The TwinLaunch steps F and G (`push`, `initialise`, `release freeze`, `release load` with the DVC remote by its alias) write to
+  remotes and to a data remote: they are the owner's to run.
+- The restore on the second machine, **HT-BETA-1**, reached by `$HTB1` (the owner's alias, kept out of this session): the commands are
+  `cgitsync bootstrap <State>`, the DVC restore, then `sha256sum` file by file against the first machine's list.
+- The tool's pin on a release branch (§1.2): `HT-BETA-v9.5.1` does not exist yet (the owner creates it by hand), and HTBS's file still
+  types `default_branch = "HT-BETA"` for the tool.
+- The nested `initialise` of the tool in a development workspace, and the closing of the dependency tickets in HTAS's own space.
+
 ## 2. Acceptance
 
 - The §1.4 finding is fixed: `checkout` to a new branch and back ends `READY` on HTBS's real `.cgs`, the libraries of `cawaqs` on
