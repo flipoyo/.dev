@@ -4,6 +4,10 @@
 
 *Branch: HT-BETA*
 
+> **Waits — 2026-12-05, ORX: after [MerkleRelease](HT-BETA_1-4_DEV2_MerkleRelease_DevPlanTicket.md)** (owner: MerkleRelease
+> first, rank 1-4, gate G12). Its PIN lane edits `orchestre/installer.py` before REPORT does. F3's tutorial shows the pin as
+> MerkleRelease leaves it: a `tag`, checked against the release root its tag carries.
+
 > **Re-ranked — 2026-12-03, ORX: now `1-5`, before [HtbsReady](HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md), which waits for
 > it (gate G11), and after [TagPin](../archive/20261204_TagPin_DevPlanTicket.md)** (both edit `orchestre/installer.py`). The owner
 > moved both DEV2 tickets ahead after the first run of HtbsReady §1.2 (short ticket

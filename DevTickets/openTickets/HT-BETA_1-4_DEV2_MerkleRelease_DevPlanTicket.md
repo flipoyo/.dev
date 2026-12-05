@@ -10,7 +10,8 @@
 > cryptocraphic backbone of cgitsync. Add it has a coor spec and correct the current Ticket from this main spec."* Asked
 > before writing: *"the tag doesn't change `<project-name>-M.m.p`. It links `<project-name>-SemVer` with MerkleRoot, at the
 > project and each component (gitRepo) scale"*; a repository's MerkleRoot is **its Git commit**; the backbone is a **local
-> spec file of its own**; the plan is **`HT-BETA` 1-5, DEV2**, before [HtbsReady](HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md).
+> spec file of its own**; the plan is **`HT-BETA` 1-4, DEV2** (owner, 2026-12-05: first, before
+> [SharedMainFollowUps](HT-BETA_1-5_DEV2_SharedMainFollowUps_DevPlanTicket.md) and [HtbsReady](HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md)).
 > It corrects and closes the short ticket [merkleroot-pin](../archive/.closedUserTicket/20261205_merkleroot-pin.md) (§3).
 
 ## Abstract — read this first
@@ -209,8 +210,9 @@ It asked for a pin by *"the MerkleRoot of a `.gts` State, not by a tag"*. Correc
 No two lanes edit one file: `release load` is in `release_commands.py` (FREEZE), the pin check in `installer.py` and
 `discovery_commands.py` (PIN).
 
-**Order in the pile.** After [SharedMainFollowUps](HT-BETA_1-5_DEV2_SharedMainFollowUps_DevPlanTicket.md), whose REPORT
-lane edits `orchestre/installer.py`. Before [CiOnDemand](HT-BETA_2-10_CiOnDemand_DevPlanTicket.md), whose PUSH lane edits
+**Order in the pile** (owner, 2026-12-05). First, rank 1-4, as soon as TagPin is archived (it is). Before
+[SharedMainFollowUps](HT-BETA_1-5_DEV2_SharedMainFollowUps_DevPlanTicket.md), whose REPORT lane edits
+`orchestre/installer.py` after PIN, and before [CiOnDemand](HT-BETA_2-10_CiOnDemand_DevPlanTicket.md), whose PUSH lane edits
 `tree/operations/push.py`.
 
 ## 6. Decisions for the owner
