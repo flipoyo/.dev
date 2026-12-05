@@ -26,7 +26,7 @@
 > before writing: *"the tag doesn't change `<project-name>-M.m.p`. It links `<project-name>-SemVer` with MerkleRoot, at the
 > project and each component (gitRepo) scale"*; a repository's MerkleRoot is **its Git commit**; the backbone is a **local
 > spec file of its own**; the plan is **`HT-BETA` 1-4, DEV2** (owner, 2026-12-05: first, before
-> [SharedMainFollowUps](../openTickets/HT-BETA_1-5_DEV2_SharedMainFollowUps_DevPlanTicket.md) and [HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md)).
+> [SharedMainFollowUps](20261205_SharedMainFollowUps_DevPlanTicket.md) and [HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md)).
 > It corrects and closes the short ticket [merkleroot-pin](.closedUserTicket/20261205_merkleroot-pin.md) (§3).
 
 ## Abstract — read this first
@@ -257,7 +257,7 @@ No two lanes edit one file: `release load` is in `release_commands.py` (FREEZE),
 `discovery_commands.py` (PIN).
 
 **Order in the pile** (owner, 2026-12-05). First, rank 1-4, as soon as TagPin is archived (it is). Before
-[SharedMainFollowUps](../openTickets/HT-BETA_1-5_DEV2_SharedMainFollowUps_DevPlanTicket.md), whose REPORT lane edits
+[SharedMainFollowUps](20261205_SharedMainFollowUps_DevPlanTicket.md), whose REPORT lane edits
 `orchestre/installer.py` after PIN, and before [CiOnDemand](../openTickets/HT-BETA_2-10_CiOnDemand_DevPlanTicket.md), whose PUSH lane edits
 `tree/operations/push.py`.
 

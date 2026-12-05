@@ -13,7 +13,7 @@
 
 > **Ticket update — 2026-12-03, ORX: the fix is by tags, not branches.** The owner: *"the problem cannot be solved with
 > branch. We must use tags instead and gts that do not refer to branch."* [TagPin](../archive/20261204_TagPin_DevPlanTicket.md)
-> (gate G10) and [SharedMainFollowUps](HT-BETA_1-5_DEV2_SharedMainFollowUps_DevPlanTicket.md) (gate G11) move to pile 1,
+> (gate G10) and [SharedMainFollowUps](../archive/20261205_SharedMainFollowUps_DevPlanTicket.md) (gate G11) move to pile 1,
 > DEV2, before this ticket, which waits for both. TagPin gains T6 (a `.gts` that records a tagged dependency by tag and
 > commit, never by a branch) and carries §1.4's fix and acceptance. The short ticket is closed. No separate fix ticket is
 > written. §1.2's pin checks run on HTBS's `.cgs` with the CaWaQS libraries pinned by tag.
