@@ -5,7 +5,7 @@
 *Branch: HT-BETA*
 
 > **Ticket update — 2026-12-05, ORX: a pin is checked against its release root.** The owner placed
-> [MerkleRelease](HT-BETA_1-4_DEV2_MerkleRelease_DevPlanTicket.md) (DEV2, gate G12) before this ticket, which waits for it:
+> [MerkleRelease](../archive/20261205_MerkleRelease_DevPlanTicket.md) (DEV2, gate G12) before this ticket, which waits for it:
 > a release tag `<project>-M.m.p` carries the project's MerkleRoot, seeded by its name over each repository's commit, and a
 > pinned dependency is refused when its commits do not hash to it. §1.2's pin checks add one: HTBS's `cawaqs` pin installs
 > verified, or, if `cawaqs-4.4.0` carries no root, with the warning MerkleRelease MR4 decides. Whether that tag has a

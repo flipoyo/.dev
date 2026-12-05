@@ -20,4 +20,4 @@ dependency in the `.gts` by tag and commit, with no branch: a State-hash pin wou
 (the dependency's own memory, or a `.gts` file in the tree), whether the tag pin stays once this exists, and the release
 level, since it changes what a `.cgs` may say.
 
-Closed 2026-12-05: corrected by and folded into [MerkleRelease](../../openTickets/HT-BETA_1-4_DEV2_MerkleRelease_DevPlanTicket.md) §3.2: a pin keeps its tag name and is checked against the release root its tag carries, not a State hash (owner, 2026-12-05).
+Closed 2026-12-05: corrected by and folded into [MerkleRelease](../20261205_MerkleRelease_DevPlanTicket.md) §3.2: a pin keeps its tag name and is checked against the release root its tag carries, not a State hash (owner, 2026-12-05).

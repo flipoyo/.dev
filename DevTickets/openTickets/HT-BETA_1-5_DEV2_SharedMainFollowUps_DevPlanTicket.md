@@ -4,8 +4,8 @@
 
 *Branch: HT-BETA*
 
-> **Waits — 2026-12-05, ORX: after [MerkleRelease](HT-BETA_1-4_DEV2_MerkleRelease_DevPlanTicket.md)** (owner: MerkleRelease
-> first, rank 1-4, gate G12). Its PIN lane edits `orchestre/installer.py` before REPORT does. F3's tutorial shows the pin as
+> **Unblocked — 2026-12-05, ORX: [MerkleRelease](../archive/20261205_MerkleRelease_DevPlanTicket.md) is archived (9.5.0, gate G12)** (owner: it went
+> first, rank 1-4). Its PIN lane edited `orchestre/installer.py` before REPORT does. F3's tutorial shows the pin as
 > MerkleRelease leaves it: a `tag`, checked against the release root its tag carries.
 
 > **Re-ranked — 2026-12-03, ORX: now `1-5`, before [HtbsReady](HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md), which waits for

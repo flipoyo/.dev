@@ -4,15 +4,30 @@
 
 *Branch: HT-BETA*
 
-> **From the owner, 2026-12-05** (short ticket [merkle-release-tag](../archive/.closedUserTicket/20261205_merkle-release-tag.md)),
+> **Implemented — 2026-12-05 (`cgitsync-9.5.0`), by three workers (lanes ROOT, FREEZE and PIN) under one launched
+> orchestrator; every decision was answered before the first edit.** MR1 prefix, MR2 lightweight component tags, MR3 a nested
+> project is one component of its parent, MR4 a tag with no root installs with an unverified warning, MR5 the `.gts` records
+> `pinned_root` in schema 1.4, MR6 and MR7 never typed and only in a release tag, MR8 MINOR by a **fourth** owner exception.
+> The core spec is `MerkleCore.md` of the local specification. Changed from the plan during the run, by the orchestrator at M0:
+> `ReleaseLink.problems` takes `os_id` and a `claimed` set; a component's path comes from `absolute_path`; a nested project
+> is recognised by its verified `pinned_root`; `tree/release_link.py` and `orchestre/pin_verifier.py` are the two new modules.
+> Defects found by the orchestrator and fixed before each merge: FREEZE's after-check gave a false alarm for a repository the
+> release does not list (B1); PIN's live rows ignored a nested pin root (D1) and used `private` rather than
+> `effective_private` (D2); the merged whole lacked the freeze-against-`OperatingSpace` test for a nested pin root (G1). The
+> clone of a tag brings its annotated tag object, so `fetch_tags` was not needed. Not done, left to the owner: whether
+> `cawaqs-4.4.0` carries a release root on CaWaQS's remote (HtbsReady §1.2); a `release load` in place of a pinned dependency
+> is not re-verified by `PinVerifier`.
+
+
+> **From the owner, 2026-12-05** (short ticket [merkle-release-tag](.closedUserTicket/20261205_merkle-release-tag.md)),
 > as an update of 9.4.0 (TagPin): *"the tag for a release freeze is compose of a MerkleRoot of the project seeded by it own
 > name as a Merkle seed and calculated from the MerkleRoot of each gitRepo. This is the main spec of a gts and the
 > cryptocraphic backbone of cgitsync. Add it has a coor spec and correct the current Ticket from this main spec."* Asked
 > before writing: *"the tag doesn't change `<project-name>-M.m.p`. It links `<project-name>-SemVer` with MerkleRoot, at the
 > project and each component (gitRepo) scale"*; a repository's MerkleRoot is **its Git commit**; the backbone is a **local
 > spec file of its own**; the plan is **`HT-BETA` 1-4, DEV2** (owner, 2026-12-05: first, before
-> [SharedMainFollowUps](HT-BETA_1-5_DEV2_SharedMainFollowUps_DevPlanTicket.md) and [HtbsReady](HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md)).
-> It corrects and closes the short ticket [merkleroot-pin](../archive/.closedUserTicket/20261205_merkleroot-pin.md) (§3).
+> [SharedMainFollowUps](../openTickets/HT-BETA_1-5_DEV2_SharedMainFollowUps_DevPlanTicket.md) and [HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md)).
+> It corrects and closes the short ticket [merkleroot-pin](.closedUserTicket/20261205_merkleroot-pin.md) (§3).
 
 ## Abstract — read this first
 
@@ -180,23 +195,54 @@ It asked for a pin by *"the MerkleRoot of a `.gts` State, not by a tag"*. Correc
 
 | Lane | Wave | Steps | Owns (alone) |
 |---|---|---|---|
-| **ROOT** | 1 | M1 | `merkle/merkle_root.py`, `merkle/__init__.py`, `operating_space/operating_space.py`, a new `tree/release_link.py` (`ReleaseLink`), `tests/unit/test_merkle_release.py`, `tests/unit/test_release_link.py`, the release cases of `tests/unit/test_operating_space.py` |
-| **FREEZE** | 2 | M2 | `orchestre/release_commands.py`, `cli/release_command.py`, `tree/operations/push.py` (only if MR2 is answered *annotated*), their tests |
-| **PIN** | 2 | M3 | `orchestre/installer.py`, `orchestre/running_install.py`, `orchestre/discovery_commands.py`, `tree/registry.py`, `tree/snapshot_schema.py` (only if MR5 adds a key), their tests |
+| **ROOT** | 1 | M1 | `merkle/merkle_root.py`, `merkle/__init__.py`, `operating_space/operating_space.py`, `git_repo/git_repo.py` (the one field `WorkingRepo.pinned_root`, amended at M0), a new `tree/release_link.py` (`ReleaseLink`), `tests/unit/test_merkle_release.py`, `tests/unit/test_release_link.py`, the release cases of `tests/unit/test_operating_space.py` |
+| **FREEZE** | 2 | M2 | `orchestre/release_commands.py`, `cli/release_command.py`, their tests (`tree/operations/push.py` is **not** edited: MR2 is *lightweight*) |
+| **PIN** | 2 | M3 | `orchestre/installer.py`, `orchestre/running_install.py`, `orchestre/discovery_commands.py`, `tree/registry.py`, `tree/snapshot_schema.py` (MR5 adds the key `pinned_root`, schema 1.4), their tests |
+
+`scripts/ceiling_baseline.json` is the lead's, after each merge (no lane edits it). Approved raises (owner, 2026-12-05):
+`installer.py` 753 to about 775, `release_commands.py` 364 to about 400, `operating_space.py` 281 to about 305,
+`discovery_commands.py` and `registry.py` a few lines each; `tree/release_link.py` joins `ring0_modules`.
 
 **Interfaces two lanes share**, frozen by the orchestrator in `MerkleCore.md` at M0, before any worker starts:
 
-- `MerkleRoot.RELEASE_SCHEMA`, `MerkleRoot.component_hash(relative_path, commit) -> str`,
-  `MerkleRoot.release_root(seed_hex, components: Sequence[tuple[str, str]]) -> str`.
-- `OperatingSpace.release_root(scope) -> str`: the root over the repositories a release of this tree lists, seeded by
-  `os_id`.
-- `ReleaseLink` (`tree/release_link.py`, ring 0):
-  - `table(release_root) -> dict`: the keys `release freeze` adds;
-  - `problems(project_name, table, components) -> list[str]`: empty when the components hash to the table's root,
-    else one line per component that differs, or one line for a table with no root.
+**Frozen at M0, exactly, in [MerkleCore.md](../../../.localSpec/MerkleCore.md) §4** (signatures, tuple shapes, key names, and the
+error and warning texts the lanes and their tests share). In short, as amended at M0:
+
+- `MerkleRoot.RELEASE_SCHEMA`, `MerkleRoot.nested_value(root) -> str`, `MerkleRoot.component_hash(relative_path, value) -> str`,
+  `MerkleRoot.release_root(seed_hex, components: Sequence[tuple[str, str]]) -> str`; a component is `(path, commit)` or
+  `(path, "release:" + nested root)` (MR3).
+- `WorkingRepo.pinned_root: str | None` (ROOT, `git_repo/git_repo.py`).
+- `OperatingSpace.release_root(scope=RepoScope.PROJECT) -> str`.
+- `ReleaseLink` (`tree/release_link.py`, ring 0): `table`, `has_root`, `short`, `components(rows, root)`, and
+  `problems(os_id, table, components, claimed=None)`.
 
   It reads no Git and no file. FREEZE and PIN read tag bodies through the existing `ReleaseCommands.parse_release` and
   `GitRunner.tag_records`.
+
+**Amendments made at M0 (orchestrator, 2026-12-05), after reading the code:**
+
+1. **`problems` takes the seed, `os_id`, not the project name.** `OperatingSpace.id_of` is Ring 2; a Ring 0 module cannot
+   import it. Callers compute `OperatingSpace.id_of(name)`.
+2. **`problems` takes a fourth argument, `claimed`.** A release table holds only the root, so a line *per differing
+   component* needs the commits the release itself lists (its body's State rows). Without `claimed` it can say only that the
+   commits do not hash to the root.
+3. **A component's path is not the `relative_path` key of a `[[repo_state]]`.** That key is the path from the repository's
+   *parent* (not unique for a nested `.cgs`). The path is read from `absolute_path` (`$CGSTREE/...`) and made relative to
+   the project's root. `ReleaseLink.components(rows, root)` is the one place that does it, and the one that collapses a
+   nested project (MR3), so FREEZE, load and PIN cannot differ.
+4. **A nested project is recognised by `pinned_root`**, the key MR5 adds on a pin root: the tree holds no name for a nested
+   project (a repository entry's `project_name` is its provider-side name), and a nested `.cgs` that is not pinned has no
+   tag and so no root. A pinned project's seed is the `project` key of its tag body, accepted only with the tag-prefix rule.
+5. **`WorkingRepo.pinned_root` is ROOT's**, in `git_repo/git_repo.py`, because `OperatingSpace.release_root` (wave 1)
+   reads it before PIN (wave 2) exists. PIN owns reading and writing it in `registry.py`. `OperatingSpace` adds the key to the
+   rows itself, so ROOT is testable alone.
+6. **FREEZE computes the root from the document it writes** in `_annotation`, not through `OperatingSpace`, so the body is
+   consistent by construction whether or not PIN has merged; the lead's merged-whole test checks that it equals
+   `OperatingSpace.release_root()`.
+7. **A pinned tag's body must be readable after the clone.** `clone --branch <tag> --single-branch` should bring the
+   annotated tag, but PIN's integration test must prove it, and falls back to `GitRunner.fetch_tags` (no new method).
+8. **The `.gts` schema is written `1.4` by every snapshot**, as `1.3` was, and not only when a pin is present.
+9. **`scripts/ceiling_baseline.json` is the lead's**: three lanes touching one JSON file would not be disjoint.
 
 **Waves and gates.**
 
@@ -211,11 +257,16 @@ No two lanes edit one file: `release load` is in `release_commands.py` (FREEZE),
 `discovery_commands.py` (PIN).
 
 **Order in the pile** (owner, 2026-12-05). First, rank 1-4, as soon as TagPin is archived (it is). Before
-[SharedMainFollowUps](HT-BETA_1-5_DEV2_SharedMainFollowUps_DevPlanTicket.md), whose REPORT lane edits
-`orchestre/installer.py` after PIN, and before [CiOnDemand](HT-BETA_2-10_CiOnDemand_DevPlanTicket.md), whose PUSH lane edits
+[SharedMainFollowUps](../openTickets/HT-BETA_1-5_DEV2_SharedMainFollowUps_DevPlanTicket.md), whose REPORT lane edits
+`orchestre/installer.py` after PIN, and before [CiOnDemand](../openTickets/HT-BETA_2-10_CiOnDemand_DevPlanTicket.md), whose PUSH lane edits
 `tree/operations/push.py`.
 
 ## 6. Decisions for the owner
+
+**Answered 2026-12-05 (owner), and frozen in [MerkleCore.md](../../../.localSpec/MerkleCore.md):** MR1 (a) prefix; MR2 (a)
+lightweight; MR3 (b) nested, one component, its leaf `release:<its H_RELEASE>` under its own domain tag; MR4 (a) a named
+`unverified` warning, refusal for the next MAJOR; MR5 (a) `pinned_root`, schema 1.4; MR6 (b); MR7 (b); MR8 MINOR, 9.5.0. The
+table below keeps the question and the options as they were asked.
 
 | # | Decision | Options | Recommendation |
 |---|---|---|---|

@@ -80,6 +80,13 @@ ComplexGitSync"): by the MAJOR row above that is a major change. A `1.0`, `1.1` 
 the rule aside a third time, because HTBS cannot wait for a major release for its pin; `CHANGELOG.md` says so. The rule is
 unchanged and the next such change is MAJOR.
 
+**A fourth owner exception (owner, 2026-12-05, MerkleRelease MR8).** The release that links a tag to its release root is a
+MINOR release although every `.gts` it writes is schema `1.4`, which 9.4.0 and earlier refuse by name ("written by a newer
+ComplexGitSync"): by the MAJOR row above that is a major change. A `1.0` to `1.3` snapshot still loads, and no State hash
+moves. The owner set the rule aside a fourth time, because the root is what makes a pin by tag trustworthy and the key it
+adds is ignored silently by a build that does not know it; `CHANGELOG.md` says so. The rule is unchanged and the next such
+change is MAJOR.
+
 Two things this narrows a great deal: `src/ComplexGitSync/` is **not a
 public interface** (the contract says so outright — an internal refactor
 never forces a major bump and owes no deprecation), and `verify` is

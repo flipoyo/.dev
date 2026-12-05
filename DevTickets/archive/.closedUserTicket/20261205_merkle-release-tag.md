@@ -12,4 +12,4 @@ cgitsync ?"*
 project's own name, over the MerkleRoot of each Git repository. It is the main spec of a `.gts` and the cryptographic
 backbone of `cgitsync`, written as a core spec. The current ticket on pins, `merkleroot-pin`, is corrected from it.
 
-Closed 2026-12-05: planned as [MerkleRelease](../../openTickets/HT-BETA_1-4_DEV2_MerkleRelease_DevPlanTicket.md): the tag keeps `<project>-M.m.p` and links it to a release root seeded by the project name over each repository commit; the core spec becomes `.localSpec/MerkleCore.md` (owner).
+Closed 2026-12-05: planned as [MerkleRelease](../20261205_MerkleRelease_DevPlanTicket.md): the tag keeps `<project>-M.m.p` and links it to a release root seeded by the project name over each repository commit; the core spec becomes `.localSpec/MerkleCore.md` (owner).

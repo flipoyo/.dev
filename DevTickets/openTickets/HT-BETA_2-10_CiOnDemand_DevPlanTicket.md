@@ -8,7 +8,7 @@
 > `write DevPlanTicket` CommitIntegrity). Pile 2, no role: not on the HTBS roadmap. It waits for
 > [CommitIntegrity](../archive/20261204_CommitIntegrity_DevPlanTicket.md) and [TagPin](../archive/20261204_TagPin_DevPlanTicket.md),
 > which edit `tree/operations/push.py` before it. Since 2026-12-05 it also waits for
-> [MerkleRelease](HT-BETA_1-4_DEV2_MerkleRelease_DevPlanTicket.md), whose FREEZE lane edits `push.py` if its MR2 is answered
+> [MerkleRelease](../archive/20261205_MerkleRelease_DevPlanTicket.md), whose FREEZE lane edits `push.py` if its MR2 is answered
 > *annotated* (owner's order of the pile).
 
 ## Abstract — read this first
