@@ -4,14 +4,25 @@
 
 *Branch: HT-BETA*
 
+> **Implemented — 2026-12-04 (`cgitsync-9.4.0`), by five workers (lanes CHECKOUT, STATE, PUBLISHED, RUNNING and LIFT) under one
+> launched orchestrator; every decision was answered before the first edit.** The release is **MINOR, by a third owner
+> exception** (TD1): every `.gts` is now schema `1.3`, which 9.3.0 and earlier refuse by name. Four things changed from the plan
+> during the run, all the owner's or the orchestrator's: the predicate is `bool(entry.pinned_tag)`, a new field set only by a
+> declared pin, because a `release load` writes a tag target on every entry (found by the CHECKOUT lane); a tag on the
+> **root** entry is not a pin (owner); the inherited tag is recursive and wins over a typed `default_branch` (owner); and
+> `tree/operations/preflight.py` and `tree/cgs_format.py` joined the STATE lane. `release load` now leaves a pinned entry where it
+> is, with a warning. Not covered by a test, left to the owner for HtbsReady: HTBS's real `htbs-dev-beta.cgs` with the tag
+> `cawaqs-4.4.0` (never checked to exist on CaWaQS's remote), a pin kept after a `git fetch`, and a second `initialise`. Gate G10 is
+> reached. The six `merge --strategy-option` tests that fail on `HT-BETA` before this change still fail (CiOnDemand S5).
+
 > **CommitIntegrity is archived (2026-12-04, cgitsync 9.3.0): this ticket is ready.** It waited for it — 2026-12-04, owner. [CommitIntegrity](../archive/20261204_CommitIntegrity_DevPlanTicket.md)
 > lands first: both edit `tree/operations/push.py` (its GUARD lane, this ticket's STATE lane), and this ticket's five lanes
 > run in worktrees, which its guard keeps out of the commit. Its lanes follow AgentConduct §4.5: the lead removes each
 > merged lane's worktree.
 
-> **Re-ranked and widened — 2026-12-03, ORX: now `1-4`, before [HtbsReady](HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md),
+> **Re-ranked and widened — 2026-12-03, ORX: now `1-4`, before [HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md),
 > which waits for it (gate G10).** The first run of HtbsReady §1.2 on HTBS's real `.cgs` found `checkout` failing on the
-> CaWaQS libraries (short ticket [htbsready-checkout-fallback](../archive/.closedUserTicket/20261203_htbsready-checkout-fallback.md),
+> CaWaQS libraries (short ticket [htbsready-checkout-fallback](.closedUserTicket/20261203_htbsready-checkout-fallback.md),
 > HtbsReady §1.4): nested in HTBS, they were given the bare `4X`, which they never had; their line is `cawaqs_4X`. The owner's
 > answer: *"the problem cannot be solved with branch. We must use tags instead and gts that do not refer to branch."* So HTBS
 > pins its read-only dependencies by **tag**, and this ticket gains **T6**: a `.gts` that records such a dependency by its tag
@@ -19,7 +30,7 @@
 > the general derivation rule for nested projects (HtbsReady §3); this ticket does not change it.
 
 > **From the owner, ORX, 2026-12-02** (short ticket
-> [pin-tool-version](../archive/.closedUserTicket/20261202_pin-tool-version.md), its option D). ORX placed this
+> [pin-tool-version](.closedUserTicket/20261202_pin-tool-version.md), its option D). ORX placed this
 > fix **after** the goal of the [HTBS roadmap](../Roadmap/HTBS_Roadmap.md): HTBS pins a release branch instead
 > ([PinToolVersion](../archive/20261202_PinToolVersion_DevPlanTicket.md)), which refuses `tag` on an entry by name
 > until this ticket lifts the refusal. Pile 2, DEV2, not needed by HTBS.

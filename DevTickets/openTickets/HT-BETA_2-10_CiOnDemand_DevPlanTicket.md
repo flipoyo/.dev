@@ -6,8 +6,10 @@
 
 > **From the owner, 2026-12-04** (short ticket [ci-scope](../archive/.closedUserTicket/20261204_ci-scope.md), written in
 > `write DevPlanTicket` CommitIntegrity). Pile 2, no role: not on the HTBS roadmap. It waits for
-> [CommitIntegrity](../archive/20261204_CommitIntegrity_DevPlanTicket.md) and [TagPin](HT-BETA_1-4_DEV2_TagPin_DevPlanTicket.md),
-> which edit `tree/operations/push.py` before it.
+> [CommitIntegrity](../archive/20261204_CommitIntegrity_DevPlanTicket.md) and [TagPin](../archive/20261204_TagPin_DevPlanTicket.md),
+> which edit `tree/operations/push.py` before it. Since 2026-12-05 it also waits for
+> [MerkleRelease](HT-BETA_1-5_DEV2_MerkleRelease_DevPlanTicket.md), whose FREEZE lane edits `push.py` if its MR2 is answered
+> *annotated* (owner's order of the pile).
 
 ## Abstract — read this first
 

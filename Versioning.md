@@ -74,6 +74,12 @@ itself is unchanged and the next such change is MAJOR.
 major change. The owner set the rule aside again, because the flag had been out since 9.1.0 and only the owner was told to
 type it; `CHANGELOG.md` says so. The rule is unchanged and the next such removal is MAJOR.
 
+**A third owner exception (owner, 2026-12-03, for the fix of HtbsReady section 1.4).** The release of TagPin is a MINOR
+release although every `.gts` it writes is schema `1.3`, which 9.3.0 and earlier refuse by name ("written by a newer
+ComplexGitSync"): by the MAJOR row above that is a major change. A `1.0`, `1.1` and `1.2` snapshot still loads. The owner set
+the rule aside a third time, because HTBS cannot wait for a major release for its pin; `CHANGELOG.md` says so. The rule is
+unchanged and the next such change is MAJOR.
+
 Two things this narrows a great deal: `src/ComplexGitSync/` is **not a
 public interface** (the contract says so outright — an internal refactor
 never forces a major bump and owes no deprecation), and `verify` is

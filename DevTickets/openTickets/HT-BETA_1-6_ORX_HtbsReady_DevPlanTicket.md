@@ -4,8 +4,15 @@
 
 *Branch: HT-BETA*
 
+> **Ticket update — 2026-12-05, ORX: a pin is checked against its release root.** The owner placed
+> [MerkleRelease](HT-BETA_1-5_DEV2_MerkleRelease_DevPlanTicket.md) (DEV2, gate G12) before this ticket, which waits for it:
+> a release tag `<project>-M.m.p` carries the project's MerkleRoot, seeded by its name over each repository's commit, and a
+> pinned dependency is refused when its commits do not hash to it. §1.2's pin checks add one: HTBS's `cawaqs` pin installs
+> verified, or, if `cawaqs-4.4.0` carries no root, with the warning MerkleRelease MR4 decides. Whether that tag has a
+> root is checked on CaWaQS's remote at MerkleRelease M3.
+
 > **Ticket update — 2026-12-03, ORX: the fix is by tags, not branches.** The owner: *"the problem cannot be solved with
-> branch. We must use tags instead and gts that do not refer to branch."* [TagPin](HT-BETA_1-4_DEV2_TagPin_DevPlanTicket.md)
+> branch. We must use tags instead and gts that do not refer to branch."* [TagPin](../archive/20261204_TagPin_DevPlanTicket.md)
 > (gate G10) and [SharedMainFollowUps](HT-BETA_1-5_DEV2_SharedMainFollowUps_DevPlanTicket.md) (gate G11) move to pile 1,
 > DEV2, before this ticket, which waits for both. TagPin gains T6 (a `.gts` that records a tagged dependency by tag and
 > commit, never by a branch) and carries §1.4's fix and acceptance. The short ticket is closed. No separate fix ticket is
@@ -36,7 +43,7 @@
 > exact commit. A `tag` on an entry is refused by name. That work is the DEV2 ticket
 > [PinToolVersion](../archive/20261202_PinToolVersion_DevPlanTicket.md), and this ticket now waits for it too (gate G5).
 > §1.2 gains the four pin checks, §1.3 names the release branch. Fixing `tag` is
-> [TagPin](HT-BETA_1-4_DEV2_TagPin_DevPlanTicket.md), now before this ticket (2026-12-03).
+> [TagPin](../archive/20261204_TagPin_DevPlanTicket.md), now before this ticket (2026-12-03).
 
 > **Ticket update — 2026-11-30, DEV1, with ORX's agreement.** DataSchema and DataBackendContract are archived, so
 > §1.1 keeps only the check of their records. §1.2 names the decision its alias depends on, and says which test on
@@ -61,11 +68,11 @@ pin.
 
 **Who it is for.** ORX, and DEV1 and DEV2, who learn here what their work is finally measured against.
 
-**What you need to do with it.** Wait for gates G4, G5, G8, G9, G10 and G11 of the roadmap, then follow §1.
+**What you need to do with it.** Wait for gates G4, G5, G8, G9, G10, G11 and G12 of the roadmap, then follow §1.
 
 ```mermaid
 graph LR
-    D2["DEV2: CheckoutBareTip,<br/>MergeDataEncrypt, NestedInstall,<br/>PinToolVersion, PairGateOwnerBypass,<br/>HumanOverride, TagPin,<br/>SharedMainFollowUps"] --> G["HtbsReady (ORX)<br/>YOU ARE HERE"]
+    D2["DEV2: CheckoutBareTip,<br/>MergeDataEncrypt, NestedInstall,<br/>PinToolVersion, PairGateOwnerBypass,<br/>HumanOverride, TagPin,<br/>SharedMainFollowUps,<br/>MerkleRelease"] --> G["HtbsReady (ORX)<br/>YOU ARE HERE"]
     D1["DEV1: DvcBackend,<br/>DataRoundTrip"] --> G
     G --> P["HTBS pins ComplexGitSync<br/>on its release branch"]
 
@@ -130,7 +137,7 @@ never prefixed, any other line is `<project>_<D>`).
 branch). The orchestrator of the fix traces it before the first edit. A reproduction on `cawaqs-dev-4X.cgs` (standalone,
 presumably `cawaqs_4X`) against HTBS's file (nested) is the first test.
 
-**It is fixed by [TagPin](HT-BETA_1-4_DEV2_TagPin_DevPlanTicket.md)** (owner, 2026-12-03): the libraries are pinned by
+**It is fixed by [TagPin](../archive/20261204_TagPin_DevPlanTicket.md)** (owner, 2026-12-03): the libraries are pinned by
 tag and the `.gts` records them by tag and commit, so no branch is derived for them. TagPin's acceptance is this run, passing.
 
 ## 2. Acceptance

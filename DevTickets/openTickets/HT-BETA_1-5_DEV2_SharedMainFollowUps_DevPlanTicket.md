@@ -5,7 +5,7 @@
 *Branch: HT-BETA*
 
 > **Re-ranked — 2026-12-03, ORX: now `1-5`, before [HtbsReady](HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md), which waits for
-> it (gate G11), and after [TagPin](HT-BETA_1-4_DEV2_TagPin_DevPlanTicket.md)** (both edit `orchestre/installer.py`). The owner
+> it (gate G11), and after [TagPin](../archive/20261204_TagPin_DevPlanTicket.md)** (both edit `orchestre/installer.py`). The owner
 > moved both DEV2 tickets ahead after the first run of HtbsReady §1.2 (short ticket
 > [htbsready-checkout-fallback](../archive/.closedUserTicket/20261203_htbsready-checkout-fallback.md)). F2's tutorials also
 > show what TagPin brings: a read-only dependency pinned by a `tag`, and the `.gts` that records it by tag and commit. Pile
