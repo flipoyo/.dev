@@ -311,7 +311,7 @@ quoted by the orchestrator on the merged whole.
 - **D3 — ORX versus OPX.** atCGS's profiles are OPX/DEV/USR/PUB; the request says ORX,
   DEVX, USRX (GX4G). Which spelling does adminSys use, and does a level come from the
   atCGS register (needs an atCGS reading interface) or from the GATE TOML?
-- **D4 — Root execution**: `/opt/adminSys` root-owned, installed by `as.cgs` as root
+- **D4 — Root execution**: `/opt/adminSys` root-owned, installed by `asys.cgs` as root
   (proposed), or `apply` as a separate root-owned pixi environment.
 - **D5 — Where GATE declarations live**: a private repository of GATEs (proposed, it
   names servers and addresses), or `secrets/` of adminSys under git-crypt.

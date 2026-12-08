@@ -52,6 +52,7 @@ pixi run cgitsync status             # the tree (cgs environment, ComplexGitSync
 cgitsync version diagnose            # how the tree is versioned; reads only
 cgitsync version bump <level>        # orchestrator: runs pixi run bump-version
 pixi run bump-version <level>        # writes pixi.toml, lib/common.sh, the README title
+python3 .agent/.distant/dev-sync/scripts/tree_integrity.py --repo <repo>   # integrity guard, AgentConduct §4.5
 ```
 
 `pixi run cgitsync` resolves to the `cgs` environment by itself; the default
@@ -60,8 +61,12 @@ environment keeps no Python. Commands that change a machine (`base`,
 workstation to test a change: see *Testing*.
 
 **There is no CI**: the agent runs the gate on its own machine before every
-commit. The gate is `pixi run lint`, `pixi run sys detect` and
-`pixi run check-public`.
+commit. The gate is `pixi run lint`, `pixi run sys detect`,
+`pixi run check-public`, and the integrity guard
+([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.5), run with
+the system `python3` (the default environment keeps no Python) from the
+root of every repository the change touched. A refusal is a blocking
+defect: no commit message is delivered while it stands.
 
 ### Bootstrapping a working checkout
 
@@ -74,7 +79,14 @@ commands in order (bootstrap, `branch create HT-BETA`, `checkout HT-BETA`,
 pixi run cgitsync bootstrap .config/as-dev-beta.cgs adminSys
 cd ~/.cgs/adminSys-<timestamp>      # the CGSHOME bootstrap prints
 pixi install
+for r in . .agent/.local/.claude .agent/.local/.localSpec .agent/.local/.dev; do
+  python3 .agent/.distant/dev-sync/scripts/tree_integrity.py --repo "$r" --install-hook
+done
 ```
+
+The last loop installs the integrity guard as a `pre-commit` hook in the
+project and in each private/local spec mount, once per clone: hooks are not
+cloned. It never overwrites an existing hook; it prints the line to add.
 
 The private/local mounts (`.agent/.local/*`, `.omniscience`) are on
 `adminSys_HT-BETA`, derived by `cgitsync` from the tree; the distant ones
@@ -93,7 +105,8 @@ Do all of these as part of the change, not as a follow-up. The shape is
 2. **No build counter**: adminSys has nothing built. This step is empty
    until the Python package exists (ticket `AsPackage`).
 3. **`cgitsync status`, run from this tree's own root, must show
-   `errors=0`.**
+   `errors=0`**, and the integrity guard must print `clean` in every
+   repository the change touched (*Commands*).
 4. **`cgitsync version bump {patch,minor,major}`, from the tree's root,
    for every change to `bin/`, `common/`, `lib/`, `os/`, `.config/`, a task,
    or a user document**, `patch` at least; `--dry-run` first. The level is
@@ -136,7 +149,13 @@ ranking or closing a ticket is orchestration already. A ticket that names
 lanes (AgentConduct §4.3) has one worker per lane, each in its own git
 worktree, and still **one** orchestrator: it quotes each lane, then the
 merged wave at each gate, writes one `cgitsync self-history add` record per
-lane, and makes step 4's call once per gate, never per lane. Only the orchestrator writes `CHANGELOG.md`'s version heading, the
+lane, and makes step 4's call once per gate, never per lane. The harness
+puts each worker's worktree in `.claude/worktrees/`, which `.gitignore`
+already ignores (its `.claude/` line). The lead removes each lane's worktree
+and branch once the lane is merged (`git worktree remove <path>`, then
+`git branch -D <branch>`), before the orchestrator quotes the merged whole;
+the orchestrator runs the integrity guard as one of its checks
+(AgentConduct §4.5). Only the orchestrator writes `CHANGELOG.md`'s version heading, the
 version fields and `pixi.lock`. **The orders are in
 [CLAUDE.md](../.claude/CLAUDE.md)**, *When the owner says `implement
 <ticket>`*.
