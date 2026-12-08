@@ -4,22 +4,27 @@
 
 *Branch: HT-BETA*
 
+> **Dropped — 2026-12-08, owner's decision.** Superseded by
+> [FinalHTBSReady](../openTickets/HT-BETA_1-7_ORX_FinalHTBSReady_DevPlanTicket.md), which holds only what remains. Nothing here was
+> left unbuilt for lack of work: the read-only runs of §1.2 are written down in §1.5 (2026-12-05) and §1.6 (2026-12-08), and
+> §1.4's finding is fixed by TagPin. What the owner has to run, and the bookkeeping, moved to 1-7.
+
 > **Ticket update — 2026-12-05, ORX: a pin is checked against its release root.** The owner placed
-> [MerkleRelease](../archive/20261205_MerkleRelease_DevPlanTicket.md) (DEV2, gate G12) before this ticket, which waits for it:
+> [MerkleRelease](20261205_MerkleRelease_DevPlanTicket.md) (DEV2, gate G12) before this ticket, which waits for it:
 > a release tag `<project>-M.m.p` carries the project's MerkleRoot, seeded by its name over each repository's commit, and a
 > pinned dependency is refused when its commits do not hash to it. §1.2's pin checks add one: HTBS's `cawaqs` pin installs
 > verified, or, if `cawaqs-4.4.0` carries no root, with the warning MerkleRelease MR4 decides. Whether that tag has a
 > root is checked on CaWaQS's remote at MerkleRelease M3.
 
 > **Ticket update — 2026-12-03, ORX: the fix is by tags, not branches.** The owner: *"the problem cannot be solved with
-> branch. We must use tags instead and gts that do not refer to branch."* [TagPin](../archive/20261204_TagPin_DevPlanTicket.md)
-> (gate G10) and [SharedMainFollowUps](../archive/20261205_SharedMainFollowUps_DevPlanTicket.md) (gate G11) move to pile 1,
+> branch. We must use tags instead and gts that do not refer to branch."* [TagPin](20261204_TagPin_DevPlanTicket.md)
+> (gate G10) and [SharedMainFollowUps](20261205_SharedMainFollowUps_DevPlanTicket.md) (gate G11) move to pile 1,
 > DEV2, before this ticket, which waits for both. TagPin gains T6 (a `.gts` that records a tagged dependency by tag and
 > commit, never by a branch) and carries §1.4's fix and acceptance. The short ticket is closed. No separate fix ticket is
 > written. §1.2's pin checks run on HTBS's `.cgs` with the CaWaQS libraries pinned by tag.
 
 > **Ticket update — 2026-12-03, ORX, after the first run of §1.2** (short ticket
-> [htbsready-checkout-fallback](../archive/.closedUserTicket/20261203_htbsready-checkout-fallback.md)). §1.2 was run from a clean directory on HTBS's
+> [htbsready-checkout-fallback](.closedUserTicket/20261203_htbsready-checkout-fallback.md)). §1.2 was run from a clean directory on HTBS's
 > real `htbs-dev-beta.cgs` with the tool at 9.2.0: `bootstrap` ends `READY`, `errors=0`, and `checkout` to a new branch and back
 > **fails** (§1.4). The ticket stays open until that is fixed and §1.2 is run again. The owner's reading, which this ticket keeps
 > as the rule to implement: `cawaqs_4X` **is** the `4X` branch of the CaWaQS libraries, and a repository whose entry is
@@ -28,28 +33,28 @@
 > and not the bare `4X` the run found; and a nested project should perhaps not discover its own `cawaqs.cgs` at all (TD1).
 
 > **Ticket update — 2026-12-03, ORX** (short ticket
-> [human-override](../archive/.closedUserTicket/20261203_human-override.md)). This ticket also waits for
-> [HumanOverride](../archive/20261203_HumanOverride_DevPlanTicket.md) (gate G9): HTBS pins a release whose commit flag is
+> [human-override](.closedUserTicket/20261203_human-override.md)). This ticket also waits for
+> [HumanOverride](20261203_HumanOverride_DevPlanTicket.md) (gate G9): HTBS pins a release whose commit flag is
 > `--human`, not the `--owner-override` of 9.1.0. The checks are unchanged.
 
 > **Ticket update — 2026-12-02, ORX** (short ticket
-> [PairGateOwnerBypass](../archive/.closedUserTicket/20261202_PairGateOwnerBypass.md)). This ticket also waits for
-> [PairGateOwnerBypass](../archive/20261203_PairGateOwnerBypass_DevPlanTicket.md) (gate G8): §1.2 runs `cgitsync push`,
+> [PairGateOwnerBypass](.closedUserTicket/20261202_PairGateOwnerBypass.md)). This ticket also waits for
+> [PairGateOwnerBypass](20261203_PairGateOwnerBypass_DevPlanTicket.md) (gate G8): §1.2 runs `cgitsync push`,
 > and a `push --all` that reports a push it did not make cannot be checked against. The checks are unchanged.
 
 > **Ticket update — 2026-12-02, ORX** (short ticket
-> [pin-tool-version](../archive/.closedUserTicket/20261202_pin-tool-version.md)). HTBS pins ComplexGitSync on a
+> [pin-tool-version](.closedUserTicket/20261202_pin-tool-version.md)). HTBS pins ComplexGitSync on a
 > protected release branch, typed as `default_branch` on the tool's `private = true` entry, and its State records the
 > exact commit. A `tag` on an entry is refused by name. That work is the DEV2 ticket
-> [PinToolVersion](../archive/20261202_PinToolVersion_DevPlanTicket.md), and this ticket now waits for it too (gate G5).
+> [PinToolVersion](20261202_PinToolVersion_DevPlanTicket.md), and this ticket now waits for it too (gate G5).
 > §1.2 gains the four pin checks, §1.3 names the release branch. Fixing `tag` is
-> [TagPin](../archive/20261204_TagPin_DevPlanTicket.md), now before this ticket (2026-12-03).
+> [TagPin](20261204_TagPin_DevPlanTicket.md), now before this ticket (2026-12-03).
 
 > **Ticket update — 2026-11-30, DEV1, with ORX's agreement.** DataSchema and DataBackendContract are archived, so
 > §1.1 keeps only the check of their records. §1.2 names the decision its alias depends on, and says which test on
 > another host it covers. The other checks, the rank and the role are unchanged.
 
-> **From the owner, 2026-11-27** (short ticket [htbs-roadmap](../archive/.closedUserTicket/20261127_htbs-roadmap.md)):
+> **From the owner, 2026-11-27** (short ticket [htbs-roadmap](.closedUserTicket/20261127_htbs-roadmap.md)):
 > the data class and DVC serving are developed by a collaborator, DEV1; DEV2 holds the other mandatory work; ORX
 > holds the sync of the DevPlanTickets towards the goal. This is ORX's ticket. It is the last step of the
 > [HTBS roadmap](../Roadmap/HTBS_Roadmap.md), and it waits for every DEV1 and DEV2 ticket on it.
@@ -85,8 +90,8 @@ graph LR
 ## 1. Steps
 
 1. **Bookkeeping, at any time before the end.**
-   - [DataSchema](../archive/20261125_DataSchema_DevPlanTicket.md) and
-     [DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md) were archived on 2026-11-30.
+   - [DataSchema](20261125_DataSchema_DevPlanTicket.md) and
+     [DataBackendContract](20261125_DataBackendContract_DevPlanTicket.md) were archived on 2026-11-30.
      On that day their orchestrator's records were still pending on DEV1's machine. Once DEV1 has published them
      (roadmap §6, rule 5), check that `pixi run check-tickets` names both `ok` on ORX's machine.
    - After each DEV ticket is archived, re-rank the pile and update the roadmap's table (status column).
@@ -137,7 +142,7 @@ never prefixed, any other line is `<project>_<D>`).
 branch). The orchestrator of the fix traces it before the first edit. A reproduction on `cawaqs-dev-4X.cgs` (standalone,
 presumably `cawaqs_4X`) against HTBS's file (nested) is the first test.
 
-**It is fixed by [TagPin](../archive/20261204_TagPin_DevPlanTicket.md)** (owner, 2026-12-03): the libraries are pinned by
+**It is fixed by [TagPin](20261204_TagPin_DevPlanTicket.md)** (owner, 2026-12-03): the libraries are pinned by
 tag and the `.gts` records them by tag and commit, so no branch is derived for them. TagPin's acceptance is this run, passing.
 
 ### 1.5 The second run — 2026-12-05, tool 9.5.1 (`9a0cee8`), HTBS's `htbs-dev-beta.cgs` at `03d5517`
@@ -181,6 +186,21 @@ Findings of this run, none of them hidden:
 - The tool's pin on a release branch (§1.2): `HT-BETA-v9.5.1` does not exist yet (the owner creates it by hand), and HTBS's file still
   types `default_branch = "HT-BETA"` for the tool.
 - The nested `initialise` of the tool in a development workspace, and the closing of the dependency tickets in HTAS's own space.
+
+### 1.6 The third run — 2026-12-08, tool 9.5.1 (`9a0cee8`), a copy of HTBS's `htbs-dev-beta.cgs` at `8abf29f`
+
+Read-only, from a clean scratch directory, the owner's answers O1 = no merge into `CGS-ALPHA`, O2 = the second machine is `HT-BETA-1` by `$HTB1`, scope = read-only checks. The copy types `tag = "cawaqs-4.4.0"` on the `cawaqs` entry and drops its `fallback_branch`.
+
+| Check | Result |
+|---|---|
+| `bootstrap pinned.cgs htbs-check` | `READY`, `errors=0`, 30 repositories; `cawaqs` and its 18 libraries detached at `cawaqs-4.4.0` (`ALIGNED`, no fallback); the tool on `HT-BETA` at `9a0cee8`; MR4's warning that the tag carries no release root; the fallback notice of the four private/local repositories with `cgitsync branch create HT-BETA && cgitsync checkout HT-BETA && cgitsync push` |
+| `branch create htbs-check-x --private`, `checkout htbs-check-x`, `checkout HT-BETA` | all three `READY`, `errors=0`; the libraries still at `cawaqs-4.4.0`. §1.4 stays fixed |
+| `status` | `errors=0`, `unmeasured=23` (F-D); the stray gitlink of HTAS is still warned (F-A) |
+| Bookkeeping, `pixi run check-tickets` | `DataOnRoot`, `DataRoundTrip` and `DvcBackend` are `MISSING`: DEV1's records are not published yet (§1.1) |
+
+**What the owner saw on 2026-12-08 in `HydrologicalTwinBetaSeries-20261208135600`, and its cause.** Two things, neither a defect of 9.5.1: (1) HTBS's real `htbs-dev-beta.cgs` still types no `tag` on `cawaqs` (F-E), so the libraries fall to `main` by the fallback chain; (2) the tool that tree ran was **8.14.2**, the build its own pixi environment installed, so `status` applied the pre-9.0.0 rule (bare `HT-BETA` for every repository) and `checkout HT-BETA` failed on the repositories that have no such branch. The fix is HTBS's: type the tag, and build its `dev` environment from a 9.5.1 or later release.
+
+**Still not run (the owner's):** TwinLaunch F and G (`push`, `initialise`, `release freeze`, `release load`, the DVC alias), the restore and `sha256sum` on `HT-BETA-1`, the pin on a release branch (`HT-BETA-v9.5.1` is not created), the nested `initialise` of the tool in a development workspace, and the closing of the five dependency tickets in HTAS's own space. The ticket therefore stays open.
 
 ## 2. Acceptance
 
