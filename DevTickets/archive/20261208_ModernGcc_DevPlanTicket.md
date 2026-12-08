@@ -1,5 +1,11 @@
 # ModernGcc — CaWaQS and its libraries compile with any gcc from 13 up, with no -std flag, and the gcc 13 pin is lifted
 
+> **Status, 2026-12-08: done, archived with the commit that finishes it.** Real gcc 15.3 and 13.4
+> builds showed the only source debt was libgc's `spTest.c`; one makefile edit in libgc (released
+> 0.15) removed it from the default target. libmesh, libaq, libttc, libhyd and the root `src/`
+> needed no change. `pixi.toml` takes gcc and gfortran `>=15`, the CI image is plain `gcc`
+> (not yet run by a GitLab pipeline), and the SemVer copies are back at 4.4.1.
+
 *Created: 2026-12-08*
 
 *Branch: HT-BETA*
@@ -192,9 +198,9 @@ Any further library found by L0 gets its own lane, in its build-order place.
 >   pixi environment; a system with gcc 13 and plain `./install.sh` is not
 >   affected, and builds because the code compiles with gcc 13 too.
 > - **D3:** plain `gcc` image.
-> - **D4:** a second pixi environment `gcc13` (`gcc = "13.*"`), used by the gate.
->   `pixi.toml` therefore keeps one `13.*`, in that environment only: the §6
->   line "no `13.*`" reads "none in the default environment".
+> - **D4:** superseded, owner 2026-12-08: the `gcc13` environment was removed from
+>   `pixi.toml`; gcc 13 was proven once, in a scratch pixi environment (gcc 13.4, exit 0, both
+>   regression cases exit 0). `pixi.toml` has no `13.*`.
 > - **D5:** wait for the next cawaqs merge of HT-BETA into main.
 
 - **D1. libgc's `spTest.c`.** It is the stand-alone test driver of the
