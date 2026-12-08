@@ -108,6 +108,15 @@ graph LR
   error since gcc 14, whatever `-std` is set. That is also why the README's
   wording ("gcc 15 and later fail") is too narrow: gcc 14 fails as well.
   The measure is a lower bound; L0 replaces it with a real build.
+
+  > **Note, 2026-12-08 (L0, real build).** The table above is superseded.
+  > Real builds of the full tree with gcc 15.3 and gcc 13.4 (scratch copy,
+  > pixi environments) end with exit 0 and 0 errors: `-fsyntax-only` without
+  > each library's `-D` and `-I` flags raised errors that the real build does
+  > not. The only source debt was libgc's `spTest.c`, removed from the default
+  > target by D1 (one makefile edit). No `.c` or `.h` line changed in
+  > libmesh, libaq, libttc, libhyd or the cawaqs `src/`, so lanes L2 to L5
+  > and the code part of L6 had nothing to do.
 - **The process:**
   - Each library is a repository of its own, on `cawaqs_HT-BETA` in this tree.
   - `pixi run bump-build <lib>` moves its build number (CLAUDE.md, step 2).
@@ -133,8 +142,8 @@ graph LR
      types the code actually uses;
    - give `main` its `int`.
 
-   No behaviour changes, no reformatting, no renaming, and no signature
-   change of an existing definition. Each library changed gets
+   No behaviour changes, no reformatting, no renaming, and no signature  change of an existing definition but a comment for each modified line of code "# Timestamp gcc15"
+  . Each library changed gets
    `pixi run bump-build <lib>`.
 3. **Fix cawaqs** (`src/*.c`, `src/*.h`) in the same way.
 4. **Lift the pin.** In `pixi.toml`, set `gcc` and `gfortran` to the version
@@ -175,6 +184,19 @@ Any further library found by L0 gets its own lane, in its build-order place.
 
 ## 5. Decisions for the owner
 
+> **Owner's answers, 2026-12-08.**
+> - **D1:** drop `spTest.c` from the target, no port. L1 is one edit in
+>   `sparse_11_7_2011/makefile`: the default target `sparse` no longer needs
+>   `$(TESTO)`, so `sparse.a` is the only product. The file stays.
+> - **D2:** `gcc = ">=15"` (and `gfortran`) in `pixi.toml`. It binds only the
+>   pixi environment; a system with gcc 13 and plain `./install.sh` is not
+>   affected, and builds because the code compiles with gcc 13 too.
+> - **D3:** plain `gcc` image.
+> - **D4:** a second pixi environment `gcc13` (`gcc = "13.*"`), used by the gate.
+>   `pixi.toml` therefore keeps one `13.*`, in that environment only: the §6
+>   line "no `13.*`" reads "none in the default environment".
+> - **D5:** wait for the next cawaqs merge of HT-BETA into main.
+
 - **D1. libgc's `spTest.c`.** It is the stand-alone test driver of the
   vendored Sparse 1.3 package; nothing links it into `sparse.a`. Options:
   - port it like the rest of the code;
@@ -202,8 +224,9 @@ Any further library found by L0 gets its own lane, in its build-order place.
 ## 6. Acceptance
 
 - `pixi run build` with gcc 15 (D2) produces the cawaqs binary.
-- The build shows no new warning against the gcc 13 build: the 2 bison
-  conflicts in `input.y` stay the only ones.
+- The build shows no new warning against the gcc 13 build. Bison reports
+  5 shift/reduce and 7 reduce/reduce conflicts in `input.y` under both
+  compilers (measured 2026-12-08; the earlier count of 2 was wrong).
 - gcc 13 still builds the same tree (D4).
 - The two CI regression cases (`HYDRO_COUPLED`, `HYDRO_REPSUR`) exit 0
   with both compilers, and give identical results from the two builds
@@ -213,5 +236,6 @@ Any further library found by L0 gets its own lane, in its build-order place.
   signature of an existing function changed: check with `git diff` on
   the `functions_*.h` files.
 - The GitLab pipeline passes with the D3 image.
-- `pixi.toml` has no `13.*`. The README and `AdditionalSpecs.md` state the
+- `pixi.toml` has no `13.*` in its default environment (D4: it keeps one,
+  in the `gcc13` environment). The README and `AdditionalSpecs.md` state the
   supported compilers, and `audit.md` closes the pin finding.
