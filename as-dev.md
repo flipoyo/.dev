@@ -51,7 +51,7 @@ pixi run lint-py                     # ruff check src tests (rules E, F, I, UP, 
 pixi run fmt-check                   # ruff format --check src tests
 pixi run asys --help                 # the asys command line (py environment)
 pixi run sys detect                  # smoke test: which os/ layer applies to this machine
-pixi run check-public                # nothing private would be published
+pixi run check-public                # nothing private would be published (scans the files git TRACKS)
 pixi run cgitsync status             # the tree (cgs environment, ComplexGitSync on HT-BETA)
 cgitsync version diagnose            # how the tree is versioned; reads only
 cgitsync version bump <level>        # orchestrator: runs pixi run bump-version
@@ -109,7 +109,11 @@ Do all of these as part of the change, not as a follow-up. The shape is
 2. **No build counter**: adminSys has nothing built. For a change to
    `src/adminsys/` or `tests/`, `pixi run test`, `pixi run lint-py` and
    `pixi run fmt-check` pass (the `py` environment; the default one keeps no Python).
-3. **`cgitsync status`, run from this tree's own root, must show
+3. **`pixi run check-public` is run again once the lanes' files are tracked**: it scans
+   `git ls-files`, so files still untracked at the gate are not scanned. Before a commit
+   message is delivered it is run against the committed tree or a clean checkout, or on a
+   copy of the working tree without `.git` (which scans every file); the report says which.
+   **`cgitsync status`, run from this tree's own root, must show
    `errors=0`**, and the integrity guard must print `clean` in every
    repository the change touched (*Commands*).
 4. **`cgitsync version bump {patch,minor,major}`, from the tree's root,
@@ -152,7 +156,8 @@ agent that quotes it against this checklist, runs step 4 (`cgitsync version
 bump`), and writes the record with `cgitsync self-history add`. Drafting,
 ranking or closing a ticket is orchestration already. A ticket that names
 lanes (AgentConduct §4.3) has one worker per lane, each in its own git
-worktree, and still **one** orchestrator: it quotes each lane, then the
+worktree (cut from the committed HEAD: the lead checks it, the harness may use a stale
+`origin/HEAD`), and still **one** orchestrator: it quotes each lane, then the
 merged wave at each gate, writes one `cgitsync self-history add` record per
 lane, and makes step 4's call once per gate, never per lane. The harness
 puts each worker's worktree in `.claude/worktrees/`, which `.gitignore`
@@ -189,7 +194,13 @@ rules.
   `pixi run test` on fakes (`tests/fakes.py`); `tests/guards/` holds the static rules (no
   OS name outside `os/rhel.py` and `os/debian.py`, no access to a key or a token) and
   `tests/containers/` the harness for disposable AlmaLinux and Debian containers, which
-  skips itself when no podman or docker exists. A test never edits `sys.modules`.
+  skips itself when no podman or docker exists. A test never edits `sys.modules`, and never
+  holds a whole private-key armor line (`check-public` blocks it): a fixture builds it from
+  two strings. The guards allow exactly two things: the module path
+  `adminsys.resources.service` in the OS-name guard, and the one string `.ukey` in
+  `roles/twin_host.py` (the empty key directory) in the secret guard, plus the refusal
+  markers in `resources/omniscience.py` and `resources/authorized_key.py`. The `py`
+  environment pins no ruff version; `[tool.ruff.lint] select` in `pyproject.toml` does.
 - A command that changes a machine is tested on a disposable machine or
   container of the family it targets, never on the workstation; the report
   says on which family it ran, and that it did not run on the other.

@@ -1,5 +1,12 @@
 # AsPackage — adminSys as a class-based Python package with the `asys` command line, for the GATEs of the DigitalTwin infrastructure
 
+> **Superseded — 2026-12-08, owner's decision.** Delivered as 0.2.0 (gate A: the core, the OS
+> families, the resources, `plan` and `apply`) and 0.3.0 (gate B: the roles `base`, `build`,
+> `ssh-harden`, `gate`, `twin-host`), **tested on fakes only**. Lines 1 and 2 of section 6
+> are **not met**: no container ever ran, parity with `bin/sys base` is not proven, and the
+> root-owned `/opt/adminSys` path never ran as root. Continued by `AsPackageFinal`, which
+> carries the short ticket `as_roles_parity`.
+
 *Created: 2026-12-01*
 
 *Branch: HT-BETA*
