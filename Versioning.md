@@ -57,8 +57,8 @@ names: the `bin/sys` commands and their options, the `pixi run` tasks, the
 
 | Position | Increments when | For example |
 |---|---|---|
-| **MAJOR** | The interface breaks (from `1.0.0`) | A `bin/sys` command is removed or renamed |
-| **MINOR** | Capability is added, compatibly | A new `bin/sys` command, a new OS family, a new install spec |
+| **MAJOR** | The interface breaks (from `1.0.0`) | A `bin/sys` or `asys` command is removed or renamed |
+| **MINOR** | Capability is added, compatibly | A new `bin/sys` or `asys` command, a new OS family, a new install spec |
 | **PATCH** | Behaviour or documentation is fixed, nothing added | A fix in a script, a new doc or tutorial |
 
 ## Where the version lives
@@ -66,6 +66,7 @@ names: the `bin/sys` commands and their options, the `pixi run` tasks, the
 | File | Field | Role |
 |---|---|---|
 | `pixi.toml` | `[workspace].version` | The one `cgitsync` reads: commit prefix, release tag, `cgitsync version` |
+| `pyproject.toml` | `[project].version` | The version of the `adminsys` Python package, shown by `asys --version`; always equal to `pixi.toml`'s |
 | `lib/common.sh` | `ADMINSYS_VERSION` | The copy `bin/sys` shows, on a server without pixi |
 | `README.md` | the title, `# adminSys v<version>` | The front page |
 
@@ -82,8 +83,8 @@ holds no literal version.
 | **Worker** | Never bumps the version under `implement`; for a fix the owner asks for directly, `patch` | — |
 | **CI** | There is none: the local gate replaces it | Never writes a version |
 
-There is no build counter: adminSys is shell scripts, with nothing built.
-It comes with the Python package, if the owner adopts it (ticket `AsPackage`).
+There is no build counter: nothing is built; `adminsys` is installed from the tree,
+in editable mode, and its version is the one in `pyproject.toml`.
 
 ## The CHANGELOG
 

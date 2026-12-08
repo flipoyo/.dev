@@ -2,7 +2,8 @@
 # bump_version.sh — adminSys's release script (pixi run bump-version <level> [--dry-run]).
 #
 # Reads the version from pixi.toml ([workspace].version) and writes the new one to every
-# target, all or none: pixi.toml, lib/common.sh (ADMINSYS_VERSION) and the README title.
+# target, all or none: pixi.toml, pyproject.toml (the adminsys package), lib/common.sh
+# (ADMINSYS_VERSION) and the README title.
 # Ends on "old -> new", the line `cgitsync version bump` reads. Private (this .dev mount),
 # so a public-only checkout cannot cut a release. See ../Versioning.md.
 set -euo pipefail
@@ -25,6 +26,7 @@ cd "$root"
 # The targets: file, then an extended regex whose group 2 is the version.
 TARGETS=(
   'pixi.toml|^(version = ")([0-9]+\.[0-9]+\.[0-9]+)(")'
+  'pyproject.toml|^(version = ")([0-9]+\.[0-9]+\.[0-9]+)(")'
   'lib/common.sh|^(ADMINSYS_VERSION=")([0-9]+\.[0-9]+\.[0-9]+)(")'
   'README.md|^(# adminSys v)([0-9]+\.[0-9]+\.[0-9]+)()$'
 )

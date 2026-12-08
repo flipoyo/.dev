@@ -46,12 +46,16 @@ graph TD
 ```bash
 pixi install                         # the admin shell: git, git-crypt, gnupg, openssh, shellcheck
 pixi run lint                        # bash -n on every script, then shellcheck
+pixi run test                        # pytest of the adminsys package (py environment)
+pixi run lint-py                     # ruff check src tests (rules E, F, I, UP, B)
+pixi run fmt-check                   # ruff format --check src tests
+pixi run asys --help                 # the asys command line (py environment)
 pixi run sys detect                  # smoke test: which os/ layer applies to this machine
 pixi run check-public                # nothing private would be published
 pixi run cgitsync status             # the tree (cgs environment, ComplexGitSync on HT-BETA)
 cgitsync version diagnose            # how the tree is versioned; reads only
 cgitsync version bump <level>        # orchestrator: runs pixi run bump-version
-pixi run bump-version <level>        # writes pixi.toml, lib/common.sh, the README title
+pixi run bump-version <level>        # writes pixi.toml, pyproject.toml, lib/common.sh, the README title
 python3 .agent/.distant/dev-sync/scripts/tree_integrity.py --repo <repo>   # integrity guard, AgentConduct §4.5
 ```
 
@@ -102,8 +106,9 @@ Do all of these as part of the change, not as a follow-up. The shape is
 1. **`pixi run lint` must pass with no new finding**, and `pixi run sys
    detect` must print a `family` line. The shellcheck findings that predate
    the change are listed in the report, not hidden (`audit.md` #1).
-2. **No build counter**: adminSys has nothing built. This step is empty
-   until the Python package exists (ticket `AsPackage`).
+2. **No build counter**: adminSys has nothing built. For a change to
+   `src/adminsys/` or `tests/`, `pixi run test`, `pixi run lint-py` and
+   `pixi run fmt-check` pass (the `py` environment; the default one keeps no Python).
 3. **`cgitsync status`, run from this tree's own root, must show
    `errors=0`**, and the integrity guard must print `clean` in every
    repository the change touched (*Commands*).
@@ -136,7 +141,7 @@ Do all of these as part of the change, not as a follow-up. The shape is
 | `.config/as.cgs`, the server install | `TUTOS/Config-server-Infra-DigitalTwin.md`, README *A server of the HydrologicalTwin infrastructure* |
 | `.config/as-dev-beta.cgs` | this file's *Bootstrapping*, `AgenticManifest.md` |
 | `pixi.toml` tasks or environments | README §3, this file's *Commands* |
-| A version bump (step 4) | the three `bump-version` targets, written by the script, and `CHANGELOG.md` (step 5) |
+| A version bump (step 4) | the four `bump-version` targets (`pixi.toml`, `pyproject.toml`, `lib/common.sh`, the README title), written by the script, and `CHANGELOG.md` (step 5) |
 
 ## The pair rule — this project's fill-in
 
@@ -179,8 +184,12 @@ rules.
 
 [DevSpecs.md](../../.distant/dev-sync/DevSpecs.md) *Testing* is the rule.
 
-- There is no test suite yet: `pixi run lint` (syntax and shellcheck) and
-  `pixi run sys detect` are the gate.
+- The bash scripts have no test suite: `pixi run lint` (syntax and shellcheck) and
+  `pixi run sys detect` are their gate. The Python package has one, `tests/`, run by
+  `pixi run test` on fakes (`tests/fakes.py`); `tests/guards/` holds the static rules (no
+  OS name outside `os/rhel.py` and `os/debian.py`, no access to a key or a token) and
+  `tests/containers/` the harness for disposable AlmaLinux and Debian containers, which
+  skips itself when no podman or docker exists. A test never edits `sys.modules`.
 - A command that changes a machine is tested on a disposable machine or
   container of the family it targets, never on the workstation; the report
   says on which family it ran, and that it did not run on the other.
