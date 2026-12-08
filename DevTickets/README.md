@@ -78,6 +78,7 @@ lands on it directly.
 | Workstream | Branch | Ticket filename prefix |
 |---|---|---|
 | Everything, until the owner opens another workstream | `4X` | `4X_` |
+| The HT-BETA line (cawaqs 4.4.x), since 2026-12-08 (owner); private configuration repositories on `cawaqs_HT-BETA`, opened from `cawaqs_4X` | `HT-BETA` | `HT-BETA_` |
 
 An open ticket is named `<branch>_<priority>-<rank>_<Name>_DevPlanTicket.md`
 and carries `*Branch: <branch>*` under its `*Created:*` line
