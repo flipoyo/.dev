@@ -2,6 +2,11 @@
 
 *Created: 2026-11-27*
 
+> **Closed — 2026-12-09, owner's decision.** The goal is reached: HTBS can pin ComplexGitSync, as the tag `ComplexGitSync-9.6.0`
+> (`28a271e`, release root) through its pixi, no release branch. [FinalHTBSReady](20261209_FinalHTBSReady_DevPlanTicket.md) is
+> archived with what it left to the owner (`shortTickets/htbs-owner-runs-left.md`). Pile 2 (DEV1's DataArchitecture and its three
+> tickets) stays open and is on no roadmap now.
+
 ## Abstract — read this first
 
 **What this document is.** The coordination plan between the people working towards one goal: a ComplexGitSync
@@ -48,7 +53,7 @@ graph LR
     SF -->|"G11"| H
     MR -->|"G12"| H
     R --> H
-    H -->|"superseded<br/>2026-12-08"| F["1-7 FinalHTBSReady (ORX)<br/>what remains"]
+    H -->|"superseded<br/>2026-12-08"| F["1-7 FinalHTBSReady (ORX)<br/>archived 2026-12-09"]
     F -->|"G4"| P["HTBS pins ComplexGitSync<br/>on its release branch"]
 
     classDef done fill:#2E7D32,color:#fff,stroke:#111,stroke-width:2px;
@@ -58,8 +63,8 @@ graph LR
     class U done;
     class CI,TP,MR,SF done;
     class H done;
-    class F ready;
-    class P waiting;
+    class F done;
+    class P done;
 ```
 
 **Colors.** Green: archived. Blue: ready, every ticket it waits for is archived, so someone can start it now.
@@ -101,28 +106,28 @@ openTickets/<branch>_<priority>-<rank>_<ROLE>_<Name>_DevPlanTicket.md
 
 | Ticket | Role | Status | Waits for | Unblocks | Serves HTBS step |
 |---|---|---|---|---|---|
-| [CheckoutBareTip](../archive/20261127_CheckoutBareTip_DevPlanTicket.md) | DEV2 | done | — (**archived 2026-11-27, cgitsync 8.15.1: gate G1 reached**) | MergeDataEncrypt | every space (stable derived branches) |
-| [MergeDataEncrypt](../archive/20261127_MergeDataEncrypt_DevPlanTicket.md) | DEV2 | done | CheckoutBareTip (**archived and committed 2026-11-27, cgitsync 8.16.0: gate G2 reached**) | NestedInstall; DvcBackend S3 and S2's locked hint (G2) | the gate space (encrypted server addresses) |
-| [NestedInstall](../archive/20261127_NestedInstall_DevPlanTicket.md) | DEV2 | done | MergeDataEncrypt (both edit `orchestre/installer.py`) | HtbsReady | P1, C1, D3 |
-| [DvcBackend](../archive/20261201_DvcBackend_DevPlanTicket.md) | DEV1 | done | — (**archived 2026-12-01, cgitsync 8.17.1: gate G3 reached**) | DataRoundTrip | G, C1, gate |
-| [DataRoundTrip](../archive/20261201_DataRoundTrip_DevPlanTicket.md) | DEV1 | done | DvcBackend (**archived 2026-12-01, cgitsync 8.18.1**) | HtbsReady | G, C1, E1 |
-| [SharedMainBranch](../archive/20261202_SharedMainBranch_DevPlanTicket.md) | DEV2 | done | — (**added and archived 2026-12-02, cgitsync 9.0.0: gate G6 reached**; the owner's request main-is-shared; replaces StrictDerivedBranch, dropped) | MergeIntoOpenLine; CaWaQS's MainMergeReadiness (external) | every space: `main` shared by every project, so HTBS pins a release whose rule no longer changes (9.0.0) |
-| [MergeIntoOpenLine](../archive/20261202_MergeIntoOpenLine_DevPlanTicket.md) | DEV2 | done | SharedMainBranch, archived (**archived 2026-12-02, cgitsync 9.0.1: gate G7 reached**; **added 2026-12-02** from CaWaQS's short ticket SharedMainLine) | PinToolVersion; CaWaQS's merge (external) | none for HTBS. CaWaQS's merge into `main` is opened by one command |
-| [PinToolVersion](../archive/20261202_PinToolVersion_DevPlanTicket.md) | DEV2 | done | MergeIntoOpenLine, archived (**archived 2026-12-02, cgitsync 9.0.2: gate G5 reached**; release branch `HT-BETA-v9.0.2`, release `ComplexGitSync-9.0.2`; lane order; NestedInstall, archived (P3 extends its user-guide passage). **Added 2026-12-02** from the short ticket pin-tool-version | HtbsReady (G5) | P1, C1: HTBS pins the tool on a protected release branch |
-| [PairGateOwnerBypass](../archive/20261203_PairGateOwnerBypass_DevPlanTicket.md) | DEV2 | done | (**archived 2026-12-03, cgitsync 9.1.0, MINOR by the owner's exception: gate G8 reached**) PinToolVersion, archived. **Added 2026-12-02** from the short tickets PairGateOwnerBypass and TreeBranchDrift (CaWaQS's hand merge into `main`); changes the `.gts` schema to 1.2 | HtbsReady (G8, reached) | every space: `push --all` reports only what it pushed, a tree whose branches drifted is refused and taken back by `branch adopt`, the owner can commit past the pair gate |
-| [HumanOverride](../archive/20261203_HumanOverride_DevPlanTicket.md) | DEV2 | done | (**archived 2026-12-03, cgitsync 9.2.0: gate G9 reached**) PairGateOwnerBypass, archived. **Added 2026-12-03** from the owner's short ticket human-override, placed before HtbsReady by the owner | HtbsReady (G9) | every space: a person commits past the pair gate with `--human`, met in the first tutorials |
-| [HT-BETA_1-3 CommitIntegrity](../archive/20261204_CommitIntegrity_DevPlanTicket.md) | DEV2 | done | HumanOverride, archived (**archived 2026-12-04, cgitsync 9.3.0, MINOR**). **Added 2026-12-04** from the short ticket tree-integrity-ci, placed before TagPin by the owner, no gate for HtbsReady | TagPin | every space: no worker working copy, and no stray repository, ever enters a commit, `--human` included |
-| [HT-BETA_1-4 TagPin](../archive/20261204_TagPin_DevPlanTicket.md) | DEV2 | done | HumanOverride, archived, and CommitIntegrity, archived (**TagPin archived 2026-12-04, cgitsync 9.4.0, MINOR by a third owner exception: gate G10 reached**; both edit `tree/operations/push.py`, owner 2026-12-04). **Moved from pile 2 on 2026-12-03** (owner: tags, not branches), with T6, a `.gts` that records a tagged dependency by tag and commit | SharedMainFollowUps; HtbsReady (G10) | every space: HTBS pins its read-only dependencies (CaWaQS) by tag, and `checkout` never derives a branch for them |
-| [HT-BETA_1-4 MerkleRelease](../archive/20261205_MerkleRelease_DevPlanTicket.md) | DEV2 | done | TagPin, archived (**archived 2026-12-05, cgitsync 9.5.0, MINOR by a fourth owner exception: gate G12 reached**). Placed first by the owner, rank 1-4. **Added 2026-12-05** from the owner's short ticket merkle-release-tag, as an update of TagPin (9.4.0); it closes merkleroot-pin | SharedMainFollowUps; HtbsReady (G12) | every space: a release `<project>-M.m.p` is linked to its MerkleRoot, and HTBS's `cawaqs` pin is checked against it |
-| [HT-BETA_1-5 SharedMainFollowUps](../archive/20261205_SharedMainFollowUps_DevPlanTicket.md) | DEV2 | done | TagPin (**9.4.0**) and MerkleRelease (**9.5.0**), both archived (**archived 2026-12-05, cgitsync 9.5.1, PATCH: gate G11 reached**). **Moved from pile 2 on 2026-12-03** | HtbsReady (G11) | the install report and the tutorials, a pinned dependency included |
-| [HT-BETA_1-6 HtbsReady](../archive/20261208_HtbsReady_DevPlanTicket.md) | ORX | done | (**archived 2026-12-08, dropped by the owner, superseded by FinalHTBSReady**) the five above (G4), PinToolVersion (G5), PairGateOwnerBypass (G8), HumanOverride (G9), TagPin (G10), MerkleRelease (G12) and SharedMainFollowUps (G11). Three read-only runs on tool 9.5.1 passed (its §1.5, §1.6) | FinalHTBSReady | all |
-| [HT-BETA_1-7 FinalHTBSReady](../openTickets/HT-BETA_1-7_ORX_FinalHTBSReady_DevPlanTicket.md) | ORX | ready | HtbsReady, archived. **Added 2026-12-08** by the owner: only what remains, the owner-run checks that write to remotes, HTBS's `.cgs` typing the tag, the release branch `HT-BETA-v9.6.0` (FD3, 2026-12-09), the CaWaQS tag `cawaqs-4.4.2` (item 3 run on a scratch copy, tool 9.6.0, `errors=0`, see §1.7 there), DEV1's three records, the HTAS dependency tickets | HTBS's pin | all |
+| [CheckoutBareTip](20261127_CheckoutBareTip_DevPlanTicket.md) | DEV2 | done | — (**archived 2026-11-27, cgitsync 8.15.1: gate G1 reached**) | MergeDataEncrypt | every space (stable derived branches) |
+| [MergeDataEncrypt](20261127_MergeDataEncrypt_DevPlanTicket.md) | DEV2 | done | CheckoutBareTip (**archived and committed 2026-11-27, cgitsync 8.16.0: gate G2 reached**) | NestedInstall; DvcBackend S3 and S2's locked hint (G2) | the gate space (encrypted server addresses) |
+| [NestedInstall](20261127_NestedInstall_DevPlanTicket.md) | DEV2 | done | MergeDataEncrypt (both edit `orchestre/installer.py`) | HtbsReady | P1, C1, D3 |
+| [DvcBackend](20261201_DvcBackend_DevPlanTicket.md) | DEV1 | done | — (**archived 2026-12-01, cgitsync 8.17.1: gate G3 reached**) | DataRoundTrip | G, C1, gate |
+| [DataRoundTrip](20261201_DataRoundTrip_DevPlanTicket.md) | DEV1 | done | DvcBackend (**archived 2026-12-01, cgitsync 8.18.1**) | HtbsReady | G, C1, E1 |
+| [SharedMainBranch](20261202_SharedMainBranch_DevPlanTicket.md) | DEV2 | done | — (**added and archived 2026-12-02, cgitsync 9.0.0: gate G6 reached**; the owner's request main-is-shared; replaces StrictDerivedBranch, dropped) | MergeIntoOpenLine; CaWaQS's MainMergeReadiness (external) | every space: `main` shared by every project, so HTBS pins a release whose rule no longer changes (9.0.0) |
+| [MergeIntoOpenLine](20261202_MergeIntoOpenLine_DevPlanTicket.md) | DEV2 | done | SharedMainBranch, archived (**archived 2026-12-02, cgitsync 9.0.1: gate G7 reached**; **added 2026-12-02** from CaWaQS's short ticket SharedMainLine) | PinToolVersion; CaWaQS's merge (external) | none for HTBS. CaWaQS's merge into `main` is opened by one command |
+| [PinToolVersion](20261202_PinToolVersion_DevPlanTicket.md) | DEV2 | done | MergeIntoOpenLine, archived (**archived 2026-12-02, cgitsync 9.0.2: gate G5 reached**; release branch `HT-BETA-v9.0.2`, release `ComplexGitSync-9.0.2`; lane order; NestedInstall, archived (P3 extends its user-guide passage). **Added 2026-12-02** from the short ticket pin-tool-version | HtbsReady (G5) | P1, C1: HTBS pins the tool on a protected release branch |
+| [PairGateOwnerBypass](20261203_PairGateOwnerBypass_DevPlanTicket.md) | DEV2 | done | (**archived 2026-12-03, cgitsync 9.1.0, MINOR by the owner's exception: gate G8 reached**) PinToolVersion, archived. **Added 2026-12-02** from the short tickets PairGateOwnerBypass and TreeBranchDrift (CaWaQS's hand merge into `main`); changes the `.gts` schema to 1.2 | HtbsReady (G8, reached) | every space: `push --all` reports only what it pushed, a tree whose branches drifted is refused and taken back by `branch adopt`, the owner can commit past the pair gate |
+| [HumanOverride](20261203_HumanOverride_DevPlanTicket.md) | DEV2 | done | (**archived 2026-12-03, cgitsync 9.2.0: gate G9 reached**) PairGateOwnerBypass, archived. **Added 2026-12-03** from the owner's short ticket human-override, placed before HtbsReady by the owner | HtbsReady (G9) | every space: a person commits past the pair gate with `--human`, met in the first tutorials |
+| [HT-BETA_1-3 CommitIntegrity](20261204_CommitIntegrity_DevPlanTicket.md) | DEV2 | done | HumanOverride, archived (**archived 2026-12-04, cgitsync 9.3.0, MINOR**). **Added 2026-12-04** from the short ticket tree-integrity-ci, placed before TagPin by the owner, no gate for HtbsReady | TagPin | every space: no worker working copy, and no stray repository, ever enters a commit, `--human` included |
+| [HT-BETA_1-4 TagPin](20261204_TagPin_DevPlanTicket.md) | DEV2 | done | HumanOverride, archived, and CommitIntegrity, archived (**TagPin archived 2026-12-04, cgitsync 9.4.0, MINOR by a third owner exception: gate G10 reached**; both edit `tree/operations/push.py`, owner 2026-12-04). **Moved from pile 2 on 2026-12-03** (owner: tags, not branches), with T6, a `.gts` that records a tagged dependency by tag and commit | SharedMainFollowUps; HtbsReady (G10) | every space: HTBS pins its read-only dependencies (CaWaQS) by tag, and `checkout` never derives a branch for them |
+| [HT-BETA_1-4 MerkleRelease](20261205_MerkleRelease_DevPlanTicket.md) | DEV2 | done | TagPin, archived (**archived 2026-12-05, cgitsync 9.5.0, MINOR by a fourth owner exception: gate G12 reached**). Placed first by the owner, rank 1-4. **Added 2026-12-05** from the owner's short ticket merkle-release-tag, as an update of TagPin (9.4.0); it closes merkleroot-pin | SharedMainFollowUps; HtbsReady (G12) | every space: a release `<project>-M.m.p` is linked to its MerkleRoot, and HTBS's `cawaqs` pin is checked against it |
+| [HT-BETA_1-5 SharedMainFollowUps](20261205_SharedMainFollowUps_DevPlanTicket.md) | DEV2 | done | TagPin (**9.4.0**) and MerkleRelease (**9.5.0**), both archived (**archived 2026-12-05, cgitsync 9.5.1, PATCH: gate G11 reached**). **Moved from pile 2 on 2026-12-03** | HtbsReady (G11) | the install report and the tutorials, a pinned dependency included |
+| [HT-BETA_1-6 HtbsReady](20261208_HtbsReady_DevPlanTicket.md) | ORX | done | (**archived 2026-12-08, dropped by the owner, superseded by FinalHTBSReady**) the five above (G4), PinToolVersion (G5), PairGateOwnerBypass (G8), HumanOverride (G9), TagPin (G10), MerkleRelease (G12) and SharedMainFollowUps (G11). Three read-only runs on tool 9.5.1 passed (its §1.5, §1.6) | FinalHTBSReady | all |
+| [HT-BETA_1-7 FinalHTBSReady](20261209_FinalHTBSReady_DevPlanTicket.md) | ORX | done | HtbsReady, archived. **Added 2026-12-08** by the owner: only what remains, the owner-run checks that write to remotes, HTBS's `.cgs` typing the tag, the tool pinned by the tag `ComplexGitSync-9.6.0` through HTBS's pixi, no release branch (2026-12-09, see §1.8 there; HTBS's own plan HtbsPixiRebalance runs first), the CaWaQS tag `cawaqs-4.4.3` (item 3 run on a scratch copy with 4.4.2, tool 9.6.0, `errors=0`, see §1.7 there), DEV1's three records, the HTAS dependency tickets | HTBS's pin | all |
 
 **After the goal (pile 2, not needed by HTBS):** DEV1's DataWorkspace, DataPublication, DataAcceptance, under
 [DataArchitecture](../openTickets/HT-BETA_2-6_DEV1_DataArchitecture_DevPlanTicket.md). DEV2's TagPin and SharedMainFollowUps
 were here until 2026-12-03, when the owner moved them to pile 1, before HtbsReady. **Done before this roadmap:**
-[DataSchema](../archive/20261125_DataSchema_DevPlanTicket.md) (8.14.1) and
-[DataBackendContract](../archive/20261125_DataBackendContract_DevPlanTicket.md) (8.14.2), both archived on
+[DataSchema](20261125_DataSchema_DevPlanTicket.md) (8.14.1) and
+[DataBackendContract](20261125_DataBackendContract_DevPlanTicket.md) (8.14.2), both archived on
 2026-11-30. What is left to check about their records is in HtbsReady §1.1.
 
 **The two lanes were planned to run side by side.** DEV2's first three tickets touched no data file and are

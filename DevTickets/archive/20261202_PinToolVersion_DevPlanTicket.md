@@ -20,7 +20,7 @@
 > shortTicket pin-tool-version in the roadmap for DEV2. It seems to be mandatory before 1-6_ORX."* ORX chose the
 > short ticket's option **B, with C as the exact record, plus a refusal of `tag` by name**. Fixing `tag` (option D) is
 > the separate ticket [TagPin](HT-BETA_2-10_DEV2_TagPin_DevPlanTicket.md), after the goal. Options A and E are not
-> taken. This is a DEV2 ticket on the [HTBS roadmap](../Roadmap/HTBS_Roadmap.md), and HtbsReady waits for it.
+> taken. This is a DEV2 ticket on the [HTBS roadmap](20261209_HTBS_Roadmap.md), and HtbsReady waits for it.
 
 > **Re-ranked — 2026-12-02, ORX: now `1-5`.** On its first day the DEV2 lane was reordered several times while the
 > branch-naming rule was settled. Its final order is [SharedMainBranch](../archive/20261202_SharedMainBranch_DevPlanTicket.md)

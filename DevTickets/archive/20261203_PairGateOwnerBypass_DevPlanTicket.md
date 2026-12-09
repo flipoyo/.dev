@@ -26,7 +26,7 @@
 > [PairGateOwnerBypass](.closedUserTicket/20261202_PairGateOwnerBypass.md), seen in CaWaQS with cgitsync
 > 9.0.2 while closing its `4X` line into `main`). All four proposals are in this plan, held by DEV2, placed before
 > [HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md), which now waits for it (gate G8 of the
-> [HTBS roadmap](../Roadmap/HTBS_Roadmap.md)).
+> [HTBS roadmap](20261209_HTBS_Roadmap.md)).
 
 ## Abstract — read this first
 

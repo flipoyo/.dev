@@ -15,7 +15,7 @@
 > **From the owner, 2026-12-04** (short ticket [tree-integrity-ci](.closedUserTicket/20261204_tree-integrity-ci.md),
 > written by `update agent` after AgentConduct §4.5). The owner chose a refusal in the product over a CI audit: CI runs only on
 > `main` and has failed since 2026-10-30, and its future is [CiOnDemand](../openTickets/HT-BETA_2-10_CiOnDemand_DevPlanTicket.md). Placed on the
-> [HTBS roadmap](../Roadmap/HTBS_Roadmap.md) as DEV2, **before TagPin**, which waits for it (both edit
+> [HTBS roadmap](20261209_HTBS_Roadmap.md) as DEV2, **before TagPin**, which waits for it (both edit
 > `tree/operations/push.py`) and whose five lanes run in worktrees. HtbsReady does not wait for it (no gate).
 
 ## Abstract — read this first

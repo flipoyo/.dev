@@ -4,16 +4,27 @@
 
 *Branch: HT-BETA*
 
-> **From the owner, 2026-12-08:** write 1-7 with what remains only, and close 1-6. [HtbsReady](../archive/20261208_HtbsReady_DevPlanTicket.md)
+> **From the owner, 2026-12-08:** write 1-7 with what remains only, and close 1-6. [HtbsReady](20261208_HtbsReady_DevPlanTicket.md)
 > is archived with the owner's `Dropped` banner, superseded by this ticket. Its three read-only runs (§1.5 and §1.6 there) are done
 > and are not repeated here.
+
+> **Dropped — 2026-12-09, owner's decision.** Closed with its goal; the tool is ready: `ComplexGitSync-9.6.0` is frozen (`28a271e`, with a release root)
+> and HTBS starts its own plan, HtbsPixiRebalance, from it. The goal of the [HTBS roadmap](20261209_HTBS_Roadmap.md) is reached by
+> the owner's decision, not by every item of §1: what was not run (the remote-writing checks, DEV1's three records, the
+> bookkeeping) moved to the short ticket `shortTickets/htbs-owner-runs-left.md`. Item 3 was proven on a scratch copy (§1.7).
+
+> **From the owner, 2026-12-09 (second update):** the tool is **tagged, not branched**: `ComplexGitSync-9.6.0` is frozen
+> (`cgitsync release freeze`, no GitHub release wanted). HTBS's own plan,
+> [HtbsPixiRebalance](../../../../../../HydrologicalTwinBetaSeries-20261209145631/.agent/.local/.dev/DevTickets/openTickets/HT-BETA_1-1_HtbsPixiRebalance_DevPlanTicket.md)
+> (HTBS space, read only from here), runs **first** and changes items 1, 2 and 4 below: see §1.8, which prevails over the text of
+> those items.
 
 ## Abstract — read this first
 
 **The one-line version.** Every code ticket of the HTBS roadmap is archived and the read-only checks pass on tool 9.5.1. What is
 left is the owner's: the checks that write to remotes, a release branch to pin, HTBS's own `.cgs`, and three missing records.
 
-**What this document is.** The last ticket of the [HTBS roadmap](../Roadmap/HTBS_Roadmap.md): the list of what remains, in the
+**What this document is.** The last ticket of the [HTBS roadmap](20261209_HTBS_Roadmap.md): the list of what remains, in the
 order it can be done, and the acceptance that closes the goal.
 
 **Why it exists.** HtbsReady grew five dated updates and three runs, and its steps no longer said what was left. A reader
@@ -97,20 +108,42 @@ beside this tree, under `~/.cgs/`) was removed after the run.
 
 Item 3 is therefore **proven on tool 9.6.0 with the tag `cawaqs-4.4.2`**; it stays open until HTBS's real `.cgs` types it (item 1).
 
+### 1.8 Update 2026-12-09 (second): HTBS's own plan changes the picture
+
+Read from HTBS's open ticket `HT-BETA_1-1_HtbsPixiRebalance` (its decisions D1 to D8 are answered). It is HTBS's, and nothing was
+written there. What it changes here:
+
+| Was in this ticket | Now |
+|---|---|
+| Item 1: HTBS types `tag = "cawaqs-4.4.0"`, later `4.4.2` | HTBS types **`tag = "cawaqs-4.4.3"`** (its D6, wave 3): annotated, on `36a6c91`, made with cgitsync 9.6.0, **with a `release_root`** `f514cd94…`, checked against the 19 commits. `cawaqs-4.4.2` has none: the warning seen in §1.7 does not occur on 4.4.3. The `htbs-dev-beta.cgs` entry drops `default_branch` and `fallback_branch` |
+| Item 2: a protected release branch `HT-BETA-v9.x`, typed as `default_branch` on the tool's `.cgs` entry (FD3) | **No release branch, no `.cgs` entry for the tool** (its D7): the tool is pinned once, by `rev` (or `tag`) in HTBS's `pixi.toml` (`[feature.dev.pypi-dependencies]`), recorded in `pixi.lock`; `ComplexGitSync/` leaves the GitTree. The owner froze **`ComplexGitSync-9.6.0`** in the cgitsync sense: annotated, pushed, on `28a271e` (the `cgitsync-9.6.0` commit), with a `release_root` `f236e4cf…` |
+| Item 2's checks (same commit on a new install, nested `initialise` of the tool, `checkout` leaves it, a branch started at the pinned version can be pushed) | **Void for HTBS**: there is no tool mount to check. They hold only for a tool pinned by a tag or branch in a `.cgs`, which HTBS no longer does. The nested `initialise` of the tool in a development workspace (item 4) goes with them. HTAS leaves the GitTree for pixi as well (its D1) |
+| Item 6: "tell HTBS the release branch to pin, and its hand clone uses the same branch" | Tell HTBS the **commit** (and tag) of the tool: input 1 of its §3.1 |
+| FD3 (answered `HT-BETA-v9.6.0`, earlier today) | **Withdrawn**: no release branch is created. The pin is the tag `ComplexGitSync-9.6.0` / commit `28a271e43748…` |
+
+**Order (owner).** HTBS's plan runs first. Its waves 2 (HTAS) and 3 (cawaqs tag) do not wait for this ticket. Its wave 1 waits for
+input 1 of its §3.1: the tool commit "of the release that ends FinalHTBSReady" (its D8, which says "not 9.6.0"). This ticket changes
+only `.dev` and writes no line of `src/`, so unless an item finds a defect, **the release that ends it is `ComplexGitSync-9.6.0`,
+`28a271e`**. The owner confirms that to HTBS; a defect found by item 4 or 5 would move the pin to a PATCH.
+
+**What stays in this ticket.** Item 3 on HTBS's real `.cgs` (typing `cawaqs-4.4.3`: §1.7's run, repeated by HTBS's own wave 4, which
+needs `status` `errors=0`, no unverified-pin warning, 28 repositories); item 4's checks that write to a remote, on `ht-synthcase-1`,
+and the `HT-BETA-1` restore; item 5 (DEV1's records); item 6's bookkeeping, less the release branch.
+
 ## 2. Acceptance
 
-- Items 1 to 3 pass on HTBS's real `.cgs`, and the commands with their output are written in the history ticket.
-- The checks of item 2 pass, and item 4's checks pass, `sha256sum` matching file by file on `HT-BETA-1`.
+- Item 3 passes on HTBS's real `.cgs` typing `cawaqs-4.4.3` (§1.8), and the commands with their output are written in the history ticket.
+- HTBS pins the tool by `rev` or `tag` in `pixi.lock` (§1.8). Item 2's checks do not apply; item 4's remote checks pass, `sha256sum` matching file by file on `HT-BETA-1`.
 - `pixi run check-tickets` names every ticket of the roadmap `ok`.
-- `cgitsync status` shows `errors=0` on the release commit, and HTBS has the release branch to pin.
+- `cgitsync status` shows `errors=0` on the release commit, and HTBS is told the tool commit and tag to pin: `28a271e`, `ComplexGitSync-9.6.0`.
 
 ## 3. Decisions for the owner
 
 - **FD1. Does reaching this ticket also merge `HT-BETA` into `CGS-ALPHA`?** Answered by the owner on 2026-12-08 (O1): **no**. It is
   a release decision of its own, after DataAcceptance's gate.
 - **FD2. Which machine is the second machine?** Answered on 2026-12-08 (O2): `HT-BETA-1`, by `$HTB1`.
-- **FD3. Which release branch?** Answered on 2026-12-09: **`HT-BETA-v9.6.0`**, the release that carries ParentScaleBranch (HTBS's
-  `htbs.cgs` already asks for 9.6.0). The owner creates and protects it by hand.
+- **FD3. Which release branch?** Answered on 2026-12-09, then **withdrawn** the same day (§1.8): no release branch. The tool
+  is pinned by tag `ComplexGitSync-9.6.0` (frozen, `28a271e`) through HTBS's `pixi.toml`.
 - **FD4. Do F-C and F-D become tickets?** Answered on 2026-12-09: **F-C yes**, written as the short ticket
   `shortTickets/state-install-partial.md`; **F-D later** (a line in the roadmap, no ticket).
 

@@ -92,7 +92,7 @@ lands on it. A ticket filed as `main_` before that date was renamed `CGS-ALPHA_`
 | Data — the `DataManager` layer, the DVC backend, the `data` declaration, and data materialisation and publication. **On `HT-BETA` since the ticket review of 2026-11-27**: no `data-repo` branch was ever pushed, and DataSchema and DataBackendContract landed on `HT-BETA` | `data-repo` — never created | `data-repo_` (no open ticket) |
 | Encrypted repositories and anonymous projects — git-crypt detection, the plaintext refusal in `commit`/`push`, the `CRYPT` status column (EncryptedRepos), the `anonymous` option (AnonymousProject), and `merge --resolve` on a conflicting encrypted file (EncryptedMerge). **Merged into `HT-BETA` in cgitsync 8.16.0 (MergeDataEncrypt, 2026-11-27)**: no ticket is open under this prefix, and none lands on `data-encrypt` any more | `data-encrypt` — merged, closed after the merge | `data-encrypt_` (history) |
 | Packaging awaiting the owner's review — UserInstallPath, held off `main` until the owner merges or drops it (owner, 2026-10-01) | `tmpPyPi` | `tmpPyPi_` |
-| Work done on the `HT-BETA` branch of this tree — ProjectBranch4Parent, RootBareBranch (owner, 2026-11-23); since 2026-11-27, making `HT-BETA` ready for HydrologicalTwinBetaSeries (the [HTBS roadmap](Roadmap/HTBS_Roadmap.md): CheckoutBareTip, MergeDataEncrypt, NestedInstall, DvcBackend, DataRoundTrip, SharedMainBranch, MergeIntoOpenLine, PinToolVersion, PairGateOwnerBypass, HumanOverride, CommitIntegrity, TagPin, MerkleRelease, SharedMainFollowUps, HtbsReady, FinalHTBSReady) and the rest of the data workstream | `HT-BETA` | `HT-BETA_` |
+| Work done on the `HT-BETA` branch of this tree — ProjectBranch4Parent, RootBareBranch (owner, 2026-11-23); since 2026-11-27, making `HT-BETA` ready for HydrologicalTwinBetaSeries (the [HTBS roadmap](archive/20261209_HTBS_Roadmap.md): CheckoutBareTip, MergeDataEncrypt, NestedInstall, DvcBackend, DataRoundTrip, SharedMainBranch, MergeIntoOpenLine, PinToolVersion, PairGateOwnerBypass, HumanOverride, CommitIntegrity, TagPin, MerkleRelease, SharedMainFollowUps, HtbsReady, FinalHTBSReady) and the rest of the data workstream | `HT-BETA` | `HT-BETA_` |
 | gx4g's requirements on ComplexGitSync — the install protocol by PoE level and the `OP` boundary class gx4g drives (owner, 2026-10-29, short ticket `ExplDistantLocal`). **Aimed at `@CGS`, ComplexGraphSync, since 2026-10-31 (owner)** | `gx4g-main` | `gx4g-main_` |
 
 Those are the only ticket filename prefixes this project has (`main_`, `memory-dev_` and `data-repo_` are history: no
@@ -154,11 +154,11 @@ project's own repository.
 ## 2.1 Roadmaps
 
 The method is [TICKETLIFECYCLE.md](../../../.distant/ticket/TICKETLIFECYCLE.md) §8, and the role in a ticket's name §2.4
-(owner, 2026-11-27). This project has one roadmap:
+(owner, 2026-11-27). This project has no open roadmap. Its one roadmap is reached and archived (owner, 2026-12-09):
 
 | Roadmap | Goal | ORX | DEV lanes |
 |---|---|---|---|
-| [HTBS_Roadmap.md](Roadmap/HTBS_Roadmap.md) | A ComplexGitSync `HT-BETA` that HydrologicalTwinBetaSeries can pin | the owner | `DEV1` the data class and its coupling (a collaborator), `DEV2` the other mandatory work |
+| [HTBS_Roadmap](archive/20261209_HTBS_Roadmap.md) (archived 2026-12-09) | A ComplexGitSync `HT-BETA` that HydrologicalTwinBetaSeries can pin | the owner | `DEV1` the data class and its coupling (a collaborator), `DEV2` the other mandatory work |
 
 ## 3. What does not belong here
 

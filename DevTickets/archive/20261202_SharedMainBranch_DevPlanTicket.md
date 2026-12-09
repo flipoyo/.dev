@@ -21,7 +21,7 @@
 > created: `libprint`'s `main` is shared by cawaqs `main` and prose-pa `main`. The specs must be corrected, and
 > everything in `cgitsync` that goes against this found, with the reason it was introduced (§2, §3). Private
 > repositories keep their strategy. This ticket replaces StrictDerivedBranch, dropped the same day. It is DEV2, rank
-> 1-3 on the [HTBS roadmap](../Roadmap/HTBS_Roadmap.md). MergeIntoOpenLine follows it, then PinToolVersion, and
+> 1-3 on the [HTBS roadmap](20261209_HTBS_Roadmap.md). MergeIntoOpenLine follows it, then PinToolVersion, and
 > CaWaQS's merge of `4X` into `main` waits for both of the first two.
 
 > **Ticket update — 2026-12-02, owner: a leaf inherits its parent's D, not its parent's branch.** The request's rule

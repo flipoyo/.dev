@@ -11,7 +11,7 @@
 > **From the owner, ORX, 2026-12-03** (short ticket [human-override](.closedUserTicket/20261203_human-override.md),
 > closed with this plan). Four answers: the old flag is **removed**; the ticket is **pile 1, before
 > [HtbsReady](../openTickets/HT-BETA_1-6_ORX_HtbsReady_DevPlanTicket.md)**, which now waits for it (gate G9 of the
-> [HTBS roadmap](../Roadmap/HTBS_Roadmap.md)); `--human` alone is the default reason, recorded as typed; the override is
+> [HTBS roadmap](20261209_HTBS_Roadmap.md)); `--human` alone is the default reason, recorded as typed; the override is
 > presented in the tutorials from the start.
 
 ## Abstract — read this first

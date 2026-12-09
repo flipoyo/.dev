@@ -16,7 +16,7 @@
 > *"the management of main as special makes no sense because some dev may call it Master, or Main or other things.
 > So the rule is strictly project-name_branch for dependencies. No exception."* Answered the same day: only shared
 > dependencies change, and private/local mounts and the memory keep `<project>` on `main`. The ticket is DEV2,
-> rank 1-3 on the [HTBS roadmap](../Roadmap/HTBS_Roadmap.md), before PinToolVersion, so the release HTBS pins already
+> rank 1-3 on the [HTBS roadmap](20261209_HTBS_Roadmap.md), before PinToolVersion, so the release HTBS pins already
 > has the final rule. A branch with the old name is reported, never renamed. This reverses RootBareBranch Q1
 > (2026-11-23) and the answer given to SharedMainLine S1 earlier on 2026-12-02. CaWaQS's merge of `4X` into `main`
 > waits for this release (its MainMergeReadiness).

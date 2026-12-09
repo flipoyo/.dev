@@ -5,7 +5,7 @@
 *Branch: HT-BETA*
 
 > **Dropped — 2026-12-08, owner's decision.** Superseded by
-> [FinalHTBSReady](../openTickets/HT-BETA_1-7_ORX_FinalHTBSReady_DevPlanTicket.md), which holds only what remains. Nothing here was
+> [FinalHTBSReady](20261209_FinalHTBSReady_DevPlanTicket.md), which holds only what remains. Nothing here was
 > left unbuilt for lack of work: the read-only runs of §1.2 are written down in §1.5 (2026-12-05) and §1.6 (2026-12-08), and
 > §1.4's finding is fixed by TagPin. What the owner has to run, and the bookkeeping, moved to 1-7.
 
@@ -57,7 +57,7 @@
 > **From the owner, 2026-11-27** (short ticket [htbs-roadmap](.closedUserTicket/20261127_htbs-roadmap.md)):
 > the data class and DVC serving are developed by a collaborator, DEV1; DEV2 holds the other mandatory work; ORX
 > holds the sync of the DevPlanTickets towards the goal. This is ORX's ticket. It is the last step of the
-> [HTBS roadmap](../Roadmap/HTBS_Roadmap.md), and it waits for every DEV1 and DEV2 ticket on it.
+> [HTBS roadmap](20261209_HTBS_Roadmap.md), and it waits for every DEV1 and DEV2 ticket on it.
 
 ## Abstract — read this first
 

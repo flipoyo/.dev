@@ -28,7 +28,7 @@
 
 > **From the owner, ORX, 2026-12-02**, before the commit of cgitsync 9.0.0: *"rappeler les deux écarts en 2-11"*. The
 > orchestrator of [SharedMainBranch](20261202_SharedMainBranch_DevPlanTicket.md) judged both non-blocking.
-> This ticket is pile 2, DEV2, after the goal of the [HTBS roadmap](../Roadmap/HTBS_Roadmap.md). HTBS does not need it.
+> This ticket is pile 2, DEV2, after the goal of the [HTBS roadmap](20261209_HTBS_Roadmap.md). HTBS does not need it.
 
 ## Abstract — read this first
 

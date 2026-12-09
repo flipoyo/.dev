@@ -21,7 +21,7 @@
 >   root and its 18 libraries have `origin/main` and no local `main`. Today the refusal lists one
 >   `git -C <path> branch main origin/main` per repository. It must name the one command that opens the line
 >   everywhere, `cgitsync branch create main`. That also answers SharedMainLine S2.
-> - **Placement (owner):** DEV2, rank 1-4 on the [HTBS roadmap](../Roadmap/HTBS_Roadmap.md), after SharedMainBranch
+> - **Placement (owner):** DEV2, rank 1-4 on the [HTBS roadmap](20261209_HTBS_Roadmap.md), after SharedMainBranch
 >   and before PinToolVersion. CaWaQS's merge waits for both. HTBS does not need it itself, because its `.cgs`
 >   declares CaWaQS `private = true`.
 
