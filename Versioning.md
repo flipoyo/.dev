@@ -14,7 +14,7 @@ is no CI. The rule itself is
 
 **What this document is.** The fill-in of the shared versioning rule: the
 scheme, the public interface it is measured against, where the version
-lives, who bumps it, and how a release is tagged.
+lives, who bumps it, and when a release is tagged.
 
 **Why it exists.** HTBS is laid out as ComplexGitSync and HTAS are: a
 `pixi.toml` that holds the version beside a `pyproject.toml` kept for the
@@ -38,7 +38,8 @@ graph LR
     CV --> INIT["__init__.py __version__"]
     CV --> RD["README.md title"]
     P --> T["test_version.py<br/>all four equal"]
-    P --> M["commit message and tag<br/>HydrologicalTwinBetaSeries-&lt;version&gt;"]
+    P --> M["commit message<br/>HydrologicalTwinBetaSeries-&lt;version&gt;"]
+    M -.->|"only when the owner asks"| TAG["release tag"]
 
     classDef here fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     class CV here;
@@ -85,6 +86,14 @@ it, and this section will name it.
 
 ## The release tag
 
-A release is tagged `HydrologicalTwinBetaSeries-<version>` by
-`cgitsync release freeze`, the version read from `pixi.toml`. Run it after
-the bump, so the tag and the commit prefix carry the same version.
+**A bump is not a release: it is never tagged on its own** (owner,
+2026-12-09). The version still prefixes every commit message. A tag is
+needed only when something must install HTBS at a fixed, checkable state:
+another Operating Space that pins HTBS by `tag`, or a published twin result
+that must be rebuilt as it was. Until then, no agent runs
+`cgitsync release freeze` or proposes it.
+
+When the owner asks for a release, it is tagged
+`HydrologicalTwinBetaSeries-<version>` by `cgitsync release freeze`, the
+version read from `pixi.toml`, on the commit that carries that version, so
+the tag and the commit prefix agree.
