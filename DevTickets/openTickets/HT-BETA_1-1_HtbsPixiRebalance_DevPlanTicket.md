@@ -12,7 +12,7 @@ branches) was done in 0.1.1; this plan carries the rest: the rebalance.*
 ## Abstract — read this first
 
 **The one-line version.** A dependency HTBS only reads, that has a version and can be installed, goes into `pixi.toml`
-pinned by commit (`rev`), not into the GitTree: ComplexGitSync and HTAS move, cawaqs stays a mount pinned by a release
+pinned by tag or commit, not into the GitTree: ComplexGitSync (tag `ComplexGitSync-9.6.0`) and HTAS (`rev`) move, cawaqs stays a mount pinned by a release
 tag that carries a release root, and the memory ledger of each dependency links its `rev` to a recorded state and a SemVer.
 
 **What this document is.** The plan for that move: what is there today, the design, the decisions to ask before the
@@ -28,8 +28,8 @@ the owner. §4 lanes and waves. §5 what this plan does not do.
 
 **Who it is for.** The owner, who answers §3; the agent that implements it.
 
-**What you need to do with it.** Owner: give input 1 of §3.1 (input 2 is met), then say `implement`. Implementer:
-run the waves of §4 in order; wave 1 starts only when input 1 is given.
+**What you need to do with it.** Owner: say `implement`; both inputs of §3.1 are met. Implementer: run the waves
+of §4 in order.
 
 ```mermaid
 graph LR
@@ -42,7 +42,7 @@ graph LR
         P["pixi.toml + pixi.lock"]
         W2["cawaqs/ + 18 libraries<br/>tag cawaqs-4.4.3"]
     end
-    C1 -->|"wave 1: rev of the release ending FinalHTBSReady, dev feature"| P
+    C1 -->|"wave 1: tag ComplexGitSync-9.6.0, dev feature"| P
     H1 -->|"wave 2: rev 75e2300 (1.2.4), default env"| P
     W1 -->|"wave 3: tag, its release root checked"| W2
     L["memory ledger<br/>flipoyo/.memory"] -.->|"rev to state to SemVer"| P
@@ -80,10 +80,11 @@ graph LR
 ### 2.1 pixi pins by commit
 
 pixi can pin a git dependency by `rev` (a commit SHA), `tag` or `branch`; `pixi.lock` records the commit in every case.
-A `branch` pin moves at each `pixi update`, so it is not a pin. HTBS pins by `rev` (owner, 2026-12-09), and a `rev`
-becomes a `tag` the day the dependency freezes one: then the release root of the tag is checked as well. The tool is
-pinned once, in pixi; no `.cgs` mounts it (owner, 2026-12-09), so `pixi.lock` is its only record. Its `rev` is the commit
-of the ComplexGitSync release that ends FinalHTBSReady (owner, 2026-12-09), not 9.6.0.
+A `branch` pin moves at each `pixi update`, so it is not a pin. HTBS pins by `tag` when the dependency has frozen one and by
+`rev` when it has not (owner, 2026-12-09). The tool is pinned once, in pixi, by the tag `ComplexGitSync-9.6.0`
+(owner, 2026-12-09): an annotated tag on `28a271e`, the commit `pixi.lock` already holds, whose body carries
+`made_with = 9.6.0` and `release_root = f236e4cf…df585`. No `.cgs` mounts the tool, so `pixi.lock` is its only record.
+HTAS has no tag, so it is pinned by `rev`.
 
 ```toml
 [pypi-dependencies]
@@ -91,7 +92,7 @@ HydrologicalTwinBetaSeries = { path = ".", editable = true }
 HydrologicalTwinAlphaSeries = { git = "https://github.com/flipoyo/HydrologicalTwinAlphaSeries.git", rev = "75e2300038720ad4cafcb1b4fb4916f23ba10c82" }
 
 [feature.dev.pypi-dependencies]
-complexgitsync = { git = "https://github.com/flipoyo/ComplexGitSync.git", rev = "<commit of the release ending FinalHTBSReady>" }
+complexgitsync = { git = "https://github.com/flipoyo/ComplexGitSync.git", tag = "ComplexGitSync-9.6.0" }
 ```
 
 HTAS goes into the default environment (owner, 2026-12-09): it is what HTBS couples, so every user of HTBS installs
@@ -134,11 +135,11 @@ Found on 2026-12-09:
 
 | Dependency | `rev` | SemVer | Memory branch | State | Recorded |
 |---|---|---|---|---|---|
-| ComplexGitSync | `28a271e` | 9.6.0 | `ComplexGitSync_ComplexGitSync_HT-BETA` | `f2a63b0b…` | 2026-12-09T14:43:08Z, `commit`, cgitsync 9.6.0 |
+| ComplexGitSync | tag `ComplexGitSync-9.6.0` = `28a271e` | 9.6.0 | `ComplexGitSync_ComplexGitSync_HT-BETA` | `f2a63b0b…` | 2026-12-09T14:43:08Z, `commit`, cgitsync 9.6.0 |
 | HTAS | `75e2300` | 1.2.4 | `ComplexGitSync_HydrologicalTwinAlphaSeries_HT-BETA` | `168db465…`, `00c090d5…` | 2026-11-26, `commit`, cgitsync 8.14.2 |
 
 HTBS keeps this table, one row per pin, in `AdditionalSpecs.md` (D2), and updates it in the change that moves a pin;
-the ComplexGitSync row then names the release commit of wave 1.
+each row names the tag when there is one.
 HTBS's own ledger closes the loop: each HTBS state records the root commit, whose `pixi.lock` holds the revs, and the
 entry records the cgitsync that ran. No cgitsync command finds a state from a commit, and none is asked for (D3): the lookup is a
 `git grep` on the memory branch:
@@ -161,14 +162,13 @@ All answered by the owner on 2026-12-09, before the first edit (AgentConduct §4
 | D4 | HTAS's dependencies (geopandas, shapely, scipy, plotly, …) | pixi resolves them from PyPI through the git package; conda-forge pins in `[dependencies]` only if the lock fails or installs a package twice |
 | D5 | Without the `ComplexGitSync/` mount, the agent reads cgitsync's code in `.pixi/envs/dev/…/ComplexGitSync` only | Accepted: HTBS never writes there, and the user guide is on GitHub |
 | D6 | The tag wave 3 pins | A `release freeze` tag of cawaqs made with cgitsync 9.5.0 or later, carrying a `release_root`: `cawaqs-4.4.3`, checked (§2.2) |
-| D7 | How the tool is pinned, against FinalHTBSReady item 2 | Once, by `rev` in pixi; no mount, no release branch in a `.cgs` |
-| D8 | Which tool commit | The release that ends FinalHTBSReady, not 9.6.0 |
+| D7 | How the tool is pinned, against FinalHTBSReady item 2 | Once, in pixi; no mount, no release branch in a `.cgs` |
+| D8 | Which tool version | The tag **`ComplexGitSync-9.6.0`** (`28a271e`), frozen 2026-12-09, release root in its body; this replaces the first answer, the release ending FinalHTBSReady |
 
-### 3.1 The two inputs the owner gives before `implement`
+### 3.1 The two inputs, both met on 2026-12-09
 
-1. **The ComplexGitSync release commit** (and its tag, if one is frozen), once FinalHTBSReady is closed. Wave 1 pins it,
-   and §2.3's row is read from `ComplexGitSync_ComplexGitSync_HT-BETA`.
-2. **The re-frozen cawaqs tag.** Met on 2026-12-09: `cawaqs-4.4.3`, checked as §2.2 records.
+1. **The ComplexGitSync release**: the tag `ComplexGitSync-9.6.0`, on `28a271e`.
+2. **The cawaqs release root**: `cawaqs-4.4.3`, checked as §2.2 records.
 
 ## 4. Lanes and waves
 
@@ -186,7 +186,7 @@ stub: the waves run one after another.
 
 | Wave | Does | Gate that closes it |
 |---|---|---|
-| 1 ComplexGitSync | **Waits** for input 1 of §3.1. Then its `rev` in the `dev` feature; the `ComplexGitSync` entry and its header lines leave `htbs-dev-beta.cgs` | `pixi install -e dev`; `pixi run -e dev cgitsync --version` says the release; `pixi.lock` names its commit |
+| 1 ComplexGitSync | `tag = "ComplexGitSync-9.6.0"` in the `dev` feature; the `ComplexGitSync` entry and its header lines leave `htbs-dev-beta.cgs` | `pixi install -e dev`; `pixi run -e dev cgitsync --version` says 9.6.0; `pixi.lock` names `28a271e` |
 | 2 HTAS | `HydrologicalTwinAlphaSeries` at `rev = "75e2300…"` in `[pypi-dependencies]`; the `htas` entry leaves both `.cgs` files; `test_dependencies.py`: HTAS imports at 1.2.4, every git dependency in `pixi.toml` carries `rev` or `tag` and never `branch`, no `.cgs` declares `htas` or `ComplexGitSync` | `pixi install`; `pixi run test` and `pixi run lint` green |
 | 3 cawaqs | `tag = "cawaqs-4.4.3"` on the cawaqs entry of both `.cgs` files, without `default_branch` or `fallback_branch`; the test checks the tag | `git ls-remote --tags` finds it; its annotation has `made_with` 9.5.0 or later and a `release_root` |
 | 4 the tree | README: the install section and the `.cgs` table (it still says CaWaQS 4X); the bump to 0.3.0 (D1) in its four copies | A fresh bootstrap of `htbs-dev-beta.cgs` in a new workspace: `status` READY with `errors=0`, no stray-gitlink warning, no unverified-pin warning, 28 repositories; `cgitsync checkout HT-BETA` leaves `cawaqs/` and its libraries at the tag; `pixi run agentic --check` and the integrity guard clean |
