@@ -49,10 +49,11 @@ HTBS's `htbs-dev-beta.cgs` typing `tag = "cawaqs-4.4.0"`, `bootstrap` ends `READ
 
 1. **HTBS types the tag on `cawaqs`** (HTBS's own change, outside this tree). Its `htbs-dev-beta.cgs` still has
    `fallback_branch = "main"` and no `tag`, so the libraries land on `main` (what the owner saw on 2026-12-08). The entry becomes
-   `tag = "cawaqs-4.4.0"` and drops `default_branch` and `fallback_branch`. HTBS's `pixi.toml` `dev` environment is built from a
+   `tag = "cawaqs-4.4.2"` (the release tag the owner named on 2026-12-09, successor of `cawaqs-4.4.0`) and drops `default_branch`
+   and `fallback_branch`. HTBS's `pixi.toml` `dev` environment is built from a
    release of 9.5.1 or later: a tree that runs 8.14.2 applies the pre-9.0.0 rule and its `checkout HT-BETA` fails on the
    repositories with no such branch.
-2. **The release branch and the pin.** The owner creates `HT-BETA-v9.5.1` by hand (or a later one) and protects it. HTBS's file
+2. **The release branch and the pin.** The owner creates `HT-BETA-v9.6.0` by hand (FD3) and protects it. HTBS's file
    then types it as `default_branch` on the tool's `private = true` entry. With HTBS's real file:
    - after `HT-BETA` has moved on, a new install gets the same tool commit, and the State records it;
    - nested `initialise` ends `READY` with no fallback on the tool, and so does a second run;
@@ -77,6 +78,25 @@ HTBS's `htbs-dev-beta.cgs` typing `tag = "cawaqs-4.4.0"`, `bootstrap` ends `READ
    - Tell HTBS the release branch to pin (item 2) and that its hand clone of the tool uses the same branch.
    - Roadmap §3 and §4 updated, and this ticket archived in the change that reaches the acceptance.
 
+### 1.7 Update 2026-12-09: item 3 on a scratch copy, tool 9.6.0
+
+Owner: release tag of CaWaQS is `cawaqs-4.4.2` (it exists on `gitlab:cawaqs/cawaqs`, and `cawaqs-4.4.0` too). Run on a **copy** of
+HTBS's `htbs-dev-beta.cgs` in the scratchpad, the `cawaqs` entry typed `tag = "cawaqs-4.4.2"` with no `default_branch` and no
+`fallback_branch`; HTBS's own file was not written. Tool 9.6.0 (this tree).
+
+| Step | Result |
+|---|---|
+| `cgitsync bootstrap htbs-dev-beta.cgs HydrologicalTwinBetaSeries` | `READY ready=true complete=true`; the 17 libraries and `scripts` `ALIGNED`, `current_ref_kind=tag`, `cawaqs-4.4.2`, no fallback; the State written and the ledger appended |
+| `cgitsync status` | `errors=0`; every `cawaqs/src/*` row `detached`, `clean`; `cawaqs` at `e279312`, `git describe` = `cawaqs-4.4.2` |
+| `branch create fsr-test --private`, `checkout fsr-test`, `checkout HT-BETA` | each `READY`; the libraries stay at the tag (`libio` at `8d6cc449` before and after); the new branch exists locally only (`git ls-remote` empty) |
+
+Observed, not a defect of this ticket: the pin verifier warns that `cawaqs-4.4.2` **carries no release root** (made by hand or
+before release roots), so its commits are unverified: `cgitsync release freeze` in CaWaQS clears it (the optional step of item 4,
+CaWaQS's decision). `status` also repeats F-A, the stray gitlink in HTAS (item 6). The scratch workspace (created by the tool
+beside this tree, under `~/.cgs/`) was removed after the run.
+
+Item 3 is therefore **proven on tool 9.6.0 with the tag `cawaqs-4.4.2`**; it stays open until HTBS's real `.cgs` types it (item 1).
+
 ## 2. Acceptance
 
 - Items 1 to 3 pass on HTBS's real `.cgs`, and the commands with their output are written in the history ticket.
@@ -89,10 +109,10 @@ HTBS's `htbs-dev-beta.cgs` typing `tag = "cawaqs-4.4.0"`, `bootstrap` ends `READ
 - **FD1. Does reaching this ticket also merge `HT-BETA` into `CGS-ALPHA`?** Answered by the owner on 2026-12-08 (O1): **no**. It is
   a release decision of its own, after DataAcceptance's gate.
 - **FD2. Which machine is the second machine?** Answered on 2026-12-08 (O2): `HT-BETA-1`, by `$HTB1`.
-- **FD3. Which release branch?** `HT-BETA-v9.5.1`, or a later one if a PATCH lands before the owner runs item 2. Asked of the
-  owner when item 2 starts.
-- **FD4. Do F-C and F-D become tickets?** Asked at item 6. Recommended: F-C yes (the install from a State should say what the
-  install from a `.cgs` says), F-D later.
+- **FD3. Which release branch?** Answered on 2026-12-09: **`HT-BETA-v9.6.0`**, the release that carries ParentScaleBranch (HTBS's
+  `htbs.cgs` already asks for 9.6.0). The owner creates and protects it by hand.
+- **FD4. Do F-C and F-D become tickets?** Answered on 2026-12-09: **F-C yes**, written as the short ticket
+  `shortTickets/state-install-partial.md`; **F-D later** (a line in the roadmap, no ticket).
 
 ## 4. Lanes
 
