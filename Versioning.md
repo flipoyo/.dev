@@ -57,7 +57,7 @@ below `1.0.0`: until then, a MINOR bump may break the interface (SemVer §4).
 | Position | Increments when |
 |---|---|
 | **MAJOR** | The public interface breaks (from `1.0.0` on) |
-| **MINOR** | Capability is added: a new Operating Space, a new public symbol |
+| **MINOR** | Capability is added: a new Operating Space, a new public symbol, a new Pixi task, or a change of how HTBS is developed (its owner commands and their orders, after `update agent` for example; owner, 2026-12-09) |
 | **PATCH** | Behaviour is fixed, nothing added |
 
 ## Where the version lives

@@ -53,11 +53,14 @@ pixi run test                        # pytest, tests/
 pixi run lint                        # ruff check src tests
 pixi run cgitsync status             # the tree; must end with errors=0
 pixi run cgitsync version diagnose   # how the tree is versioned; reads only
+pixi run agentic --help              # the owner commands; --check: they match the orders of CLAUDE.md
+python3 .agent/.distant/dev-sync/scripts/tree_integrity.py   # the integrity guard, from a repository root
 ```
 
 **There is no CI**: the agent runs the gate on its own machine before every
-commit and push. The gate is `pixi run lint`, `pixi run test` and
-`cgitsync status`.
+commit and push. The gate is `pixi run lint`, `pixi run test`,
+`cgitsync status` and the integrity guard, which the `pre-commit` hook runs
+in every repository of the tree.
 
 ### Bootstrapping a working checkout
 
@@ -69,7 +72,15 @@ order (bootstrap, `branch create HT-BETA --private`, `checkout HT-BETA`,
 ```bash
 pixi run -e dev cgitsync bootstrap .config/htbs-dev-beta.cgs HydrologicalTwinBetaSeries
 export CGSHOME=...      # copy it from bootstrap's own output
+cd "$CGSHOME" && for r in . .agent/.local/.dev .agent/.local/.localSpec .agent/.local/.claude; do
+  python3 .agent/.distant/dev-sync/scripts/tree_integrity.py --repo "$r" --install-hook
+done
 ```
+
+Hooks are not cloned: install the integrity guard once per clone, in the
+root and in the three `.agent/.local` mounts
+([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.5, owner,
+2026-12-09).
 
 The private/local mounts (`.agent/.local/*`, `.omniscience`) are on
 `HydrologicalTwinBetaSeries_HT-BETA`, derived by `cgitsync` from the tree;
@@ -109,7 +120,10 @@ Do all of these as part of the change, not as a follow-up. The shape is
 8. **Deliver one commit message** and use it unchanged in every repository
    the change touched: `HydrologicalTwinBetaSeries-<version>`, plain
    English, three lines at most, the version read from `pixi.toml` after
-   step 4. Deliver it as text; committing and pushing are the owner's call.
+   step 4, with no apostrophe, double quote, backtick or `$`
+   ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §2). Run the
+   integrity guard first: no message while it refuses a touched repository.
+   Deliver it as text; committing and pushing are the owner's call.
 
 ## The doc-impact map — step 7
 
@@ -134,6 +148,13 @@ record with `cgitsync self-history add` once `self-history adopt` has been
 run. Drafting, ranking or closing a ticket is orchestration already. **The
 orders are in [CLAUDE.md](../.claude/CLAUDE.md)**, *When the owner says
 `implement <ticket>`*.
+
+**Lanes** ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.3).
+The harness tool is the Agent tool with `isolation: "worktree"`; its copies
+go under `.claude/worktrees/` at the HTBS root, which the root `.gitignore`
+lists from the change that first runs lanes. A lane owns only
+root-repository files (`src/`, `tests/`, `.config/`, `pixi.toml`); the lead
+makes the `.agent/` and ticket edits after the merge (owner, 2026-12-09).
 
 ## Attribution — this project's fill-ins
 

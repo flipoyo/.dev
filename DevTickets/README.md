@@ -59,7 +59,7 @@ private and writable.
 | `archive/.closedUserTicket/` | Short tickets acted on: `YYYYMMDD_<name>.md` | The agent, when the request is satisfied |
 | `archive/.deepArchive/` | The immutable copy of each archived ticket, as it was the day it was archived | The agent, in the same change that archives it |
 | `dependencies/<project>/` | Short tickets for another Operating Space HTBS depends on (`ComplexGitSync`, `HTAS`, `cawaqs`), until the owner's `transfer ticket` moves them | The agent |
-| `Roadmap/` | Only when several developers share a goal (TICKETLIFECYCLE §8); none yet | Orchestration |
+| `Roadmap/` | One roadmap per goal several people share (TICKETLIFECYCLE §8), written by the owner command `plan` | ORX |
 
 `DevTickets/` holds nothing else. The list of open tickets is the sorted
 `openTickets/` directory.
@@ -81,7 +81,14 @@ and no ticket lands on it directly.
 
 An open ticket is named `<branch>_<priority>-<rank>_<Name>_DevPlanTicket.md`
 and carries `*Branch: <branch>*` under its `*Created:*` line
-(TICKETLIFECYCLE.md §2.3 and §3). The prefix is always written out.
+(TICKETLIFECYCLE.md §2.3 and §3). The prefix is always written out. A
+ticket a roadmap lists carries its role after the rank,
+`<branch>_<priority>-<rank>_<ROLE>_<Name>_DevPlanTicket.md` (§2.4).
+
+### 2.1 Roadmaps
+
+None yet. Each roadmap `plan` writes is registered here, with its goal, its
+file in `Roadmap/` and who holds ORX (TICKETLIFECYCLE.md §8).
 
 **The private configuration repositories keep their own branches.** `.dev`,
 `.localSpec`, `.claude` and `.omniscience` sit on
