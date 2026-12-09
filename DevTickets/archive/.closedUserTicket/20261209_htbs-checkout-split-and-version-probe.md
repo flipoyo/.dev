@@ -1,5 +1,7 @@
 # htbs-checkout-split-and-version-probe — six defects seen installing HTBS's dev tree
 
+> **Dropped — 2026-12-09, owner's decision.**
+
 *Created: 2026-12-09*
 
 From HTBS's bootstrap of `htbs-dev-beta.cgs` (2026-12-09), written for the Operating Space of ComplexGitSync. The tree was built

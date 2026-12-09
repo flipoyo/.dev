@@ -1,5 +1,7 @@
 # cawaqs-release-tag-and-package — HT-BETA announces cawaqs-4.4.1 untagged; a pixi build would replace 19 mounts
 
+> **Dropped — 2026-12-09, owner's decision.**
+
 *Created: 2026-12-09*
 
 From HTBS's bootstrap check (2026-12-09), written for the Operating Space of cawaqs.

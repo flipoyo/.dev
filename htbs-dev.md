@@ -75,10 +75,9 @@ The private/local mounts (`.agent/.local/*`, `.omniscience`) are on
 `HydrologicalTwinBetaSeries_HT-BETA`, derived by `cgitsync` from the tree;
 the distant ones stay on `main`; HTAS and ComplexGitSync stay on `HT-BETA`
 and CaWaQS on the branches its own `.cgs` declares, never written from this
-tree. A first install seeds `.dev`, `.localSpec` and `.claude` from
-`ComplexGitSync_HT-BETA` (`audit.md` #2): until that is fixed, check that
-`HydrologicalTwinBetaSeries_HT-BETA` exists on their remote before the
-checkout, and never push a branch that still holds ComplexGitSync's files.
+tree. A new HTBS branch of `.dev`, `.localSpec` and `.claude` starts from
+`HydrologicalTwinBetaSeries_HT-BETA`, never from another project's branch:
+a seed brings its tickets and its history with it.
 
 ## Before committing — this project's own fill-ins
 

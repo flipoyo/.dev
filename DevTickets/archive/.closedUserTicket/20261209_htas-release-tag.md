@@ -1,5 +1,7 @@
 # htas-release-tag — HT-BETA announces HydrologicalTwinAlphaSeries-1.2.4 but no tag holds it
 
+> **Dropped — 2026-12-09, owner's decision.**
+
 *Created: 2026-12-09*
 
 From HTBS's bootstrap check (2026-12-09), written for the Operating Space of HydrologicalTwinAlphaSeries (HTAS).
