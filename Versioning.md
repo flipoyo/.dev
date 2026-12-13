@@ -93,7 +93,7 @@ owner chose MINOR over `2.0.0`. Every later break is a MAJOR.
 | `ALPHA.md` | `Inner version:` and the `--version` example |
 | `TUTOS/TUTO_1_OPERATE_A_PROJECT.md`, `TUTOS/TUTO_2_OMNISCIENCE.md` | the `**atCGS <version>,` line |
 
-`tests/test_version.py` checks every one of them against `atcgs.__version__`.
+`tests/unit/test_version.py` checks every one of them against `atcgs.__version__`.
 
 ## `bump-version`
 

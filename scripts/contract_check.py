@@ -7,11 +7,19 @@ import sys
 import tomllib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]  # .agent/.local/.dev/scripts/ -> the atCGS root
+HERE = Path(__file__).resolve().parent  # .agent/.local/.dev/scripts/
+# The atCGS root: the current directory when it holds the package (a worktree, a pixi task), else
+# the project this script sits in.
+ROOT = next((base for base in (Path.cwd(), HERE.parents[3]) if (base / "atcgs/__init__.py").is_file()),
+            HERE.parents[3])
 sys.path.insert(0, str(ROOT))
-from atcgs import __version__, identity, pin, require_pixi, ukey  # noqa: E402  # single SemVer source of truth
-from atcgs.commands import ROLE_CODES  # noqa: E402
+# The names of AdditionalSpecs 8.2 (DevSpecConformity): classes and statics, no free functions.
+from atcgs import __version__, identity, ukey  # noqa: E402  # single SemVer source of truth
+from atcgs.frontier import ROLE_CODES  # noqa: E402
 from atcgs.journal import ROLES  # noqa: E402
+from atcgs.pin import Pin  # noqa: E402
+from atcgs.ukey import UniversalKey  # noqa: E402
+from atcgs.workspace import Workspace  # noqa: E402
 
 SPEC = ROOT / "spec/contracts.toml"
 FIXTURES = {
@@ -125,7 +133,7 @@ def inspect(path=SPEC):
         "public_rows": 4,
         "key_rows": 2,
         "ukey_rows": 2,
-        "opx_pinned": pin.read(path.parent.parent if path.parent.name == "spec" else path.parent) is not None,
+        "opx_pinned": Pin(path.parent.parent if path.parent.name == "spec" else path.parent).read() is not None,
         "published": False,
     }
 
@@ -136,12 +144,12 @@ def check_universal_key(g):
     demand(g["shape"] == [ukey.SIDE, ukey.SIDE] and g["bytes"] == ukey.UNIVERSAL_KEY_BYTES, "incorrect UniversalKey size")
     demand(g["sizes"] == sizes and sum(sizes) == ukey.UNIVERSAL_KEY_BYTES, "incorrect UniversalKey layout")
     demand(g["layout"][0] == ukey.MAGIC.decode() and g["aead"] == "ChaCha20-Poly1305", "incorrect UniversalKey seal")
-    demand(g["growth"] == ukey.GROWTH and ukey.universal_bytes(1) == ukey.GROWTH * ukey.UNIVERSAL_KEY_BYTES, "incorrect UniversalKey growth")
+    demand(g["growth"] == ukey.GROWTH and UniversalKey.universal_bytes(1) == ukey.GROWTH * ukey.UNIVERSAL_KEY_BYTES, "incorrect UniversalKey growth")
     demand(g["published"] is False, "a UniversalKey is never published")
 
 
 def check_identity(i):
-    """The [identity] section must match atcgs.identity and atcgs.commands."""
+    """The [identity] section must match atcgs.identity and atcgs.frontier."""
     memory, iterations, lanes = identity.KDF_PROFILES["real"]
     demand(i["kdf"] == "Argon2id" and i["signature"] == "Ed25519", "incorrect identity primitives")
     demand(i["kdf_cost"] == {"memory_kib": memory, "iterations": iterations, "lanes": lanes},
@@ -158,7 +166,7 @@ def main():
     ap.add_argument("file", nargs="?", type=Path)
     a = ap.parse_args()
     try:
-        require_pixi()
+        Workspace.require_pixi()
         result = inspect(a.file or SPEC)
     except (ValueError, KeyError, FileNotFoundError, tomllib.TOMLDecodeError) as exc:
         print(f"CONTRACT_REFUSED: {exc}", file=sys.stderr)

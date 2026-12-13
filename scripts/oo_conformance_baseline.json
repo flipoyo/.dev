@@ -1,0 +1,7 @@
+{
+  "filesystem_writers": [],
+  "missing_all": [],
+  "no_behaviour_class": [],
+  "over_2000_lines": {},
+  "over_class_cap": []
+}

@@ -40,7 +40,10 @@ graph TD
 ```bash
 pixi install                      # one environment: atCGS editable, ComplexGitSync on HT-BETA
 pixi run lint                     # ruff check .
-pixi run test                     # pytest tests (test_docs included)
+pixi run test                     # pytest tests: unit and integration (test_docs included)
+pixi run test-unit                # tests/unit only: the fast run, no subprocess, network or ssh
+pixi run test-integration         # tests/integration only
+pixi run check-oo                 # the class-first ratchet over atcgs/ (the five lists stay empty)
 pixi run check-spectree           # the spec tree: links, orphans, Fills in lines, digest
 pixi run contract-inspect         # spec/contracts.toml against the code (.dev/scripts/contract_check.py)
 pixi run cgs --help               # the command
@@ -66,8 +69,8 @@ released.
    no build counter. Who chooses the level, and what each level means here:
    [Versioning.md](Versioning.md).
 5. **Keep the documentation true, automatically where it can be.** `bump-version` writes the
-   version into every document that states it (`tests/test_version.py` checks them).
-   `tests/test_docs.py` fails when `TUTOS/operator/REFERENCE.md` misses a verb (§ 5), a login
+   version into every document that states it (`tests/unit/test_version.py` checks them).
+   `tests/unit/test_docs.py` fails when `TUTOS/operator/REFERENCE.md` misses a verb (§ 5), a login
    operation, a module, a script or a `.cgs` file (§ 9): add the row in the same change. A
    new use case gets its steps in a TUTO; the README stays a short front page.
 6. **Keep the specs true.** A moved responsibility, a new public surface or a new security
@@ -125,9 +128,11 @@ choosing the level alone (shared `Versioning.md` §5), unless the owner named th
 
 ## Testing — this project's layout
 
-- `tests/`, one file per area (`test_identity_layer`, `test_ownerinit`, `test_ukeygen`,
-  `test_layers`, `test_docs`, `test_version`, …); `pixi run test` runs only these, never the
-  suite of the `./ComplexGitSync` mount.
+- `tests/unit/` (no subprocess, network, ssh or real `~/.cgs`: an autouse fixture makes them raise) and
+  `tests/integration/` (ssh-agent, sshd, git, `gh` doubles, `pixi run` tasks, marked `integration` by
+  folder); one file per area (`test_identity_layer`, `test_ownerinit`, `test_ukeygen`, `test_layers`,
+  `test_docs`, `test_version`, `test_cli_grammar`, `test_api_mirror`, …). `pixi run test` runs both and
+  never the suite of the `./ComplexGitSync` mount; `pixi run test-unit` is the fast run.
 - Tests need no network and no live remote: remotes are bare repositories in a temporary
   folder, `gh` is a fake.
 - Every test that touches a UniversalKey, a register or a tree sets `ATCGS_UKEYS`,
@@ -135,4 +140,4 @@ choosing the level alone (shared `Versioning.md` §5), unless the owner named th
   (`ATCGS_KDF_PROFILE=test`): the suite never reads or moves the real `~/.cgs`.
 - `tests/fixtures/genkey-0.4.3.ukey` is a file sealed by genkey with the public test
   credentials; it must keep opening (AdditionalSpecs §3).
-- `tests/test_bump_version.py` skips where the private `.dev` mount is absent (CI, a gate).
+- `tests/unit/test_bump_version.py` skips where the private `.dev` mount is absent (CI, a gate).
