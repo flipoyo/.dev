@@ -24,7 +24,7 @@ the code is mostly free functions, it has no Python API, its command line breaks
 logs nothing, and its tests sit in one flat folder. This plan fixes all five without changing a
 single frozen byte, in five parallel lanes and one documentation lane, released as 2.0.0.
 
-**Why now.** The owner asked for it. Also, every later ticket (`roles-clarification`,
+**Why now.** The owner asked for it. Also, every later ticket (RolesClarification, 1-2;
 `github-deploy-keys`) would otherwise add more free functions and more hand-parsed verbs to
 the shape this plan removes.
 
@@ -194,9 +194,10 @@ lane's report says which lists it emptied, and L5 rewrites the baseline once, at
   UniversalKey layout, the pin) and `spec/contracts.toml` are untouched. A refactor that needs one
   to change stops and is asked.
 - **No security behaviour changes.** S1–S9 hold as written, and the API never takes a password.
-- **No role vocabulary change.** The levels stay `OPX DEV USR PUB`. Renaming them is
-  `roles-clarification`, a later ticket, which will then start from this plan's `Gate` and
-  argparse, not from argv.
+- **No role vocabulary change.** The levels stay `OPX DEV USR PUB`, and `spec/contracts.toml`
+  gains no `[roles]` table here. The Owner and the machine levels are
+  `HT-BETA_1-2_RolesClarification_DevPlanTicket.md`, which waits for this plan and starts from
+  its `Gate` and argparse, not from argv.
 - **Nothing outside this Operating Space.** `./ComplexGitSync` and sshKeyGen are read only
   (AgentConduct §4.4).
 - **No pixi task is renamed.** `check-oo` and the test tasks of D6 are added.

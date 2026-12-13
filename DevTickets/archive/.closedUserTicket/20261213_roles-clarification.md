@@ -149,3 +149,5 @@ The vocabulary spans atCGS, adminSys and sshKeyGen, so it needs one home that th
 - adminSys AsPackage §3.3 writes `/dat` for ORX and `/data` for DEV: one of them is a typo.
 - GX4G's own definitions of ORX, DEVX and USRX were not read here (not mounted in this tree); the
   proposal must be checked against them before it is planned.
+
+*Closed 2026-12-13: planned as openTickets/HT-BETA_1-2_RolesClarification_DevPlanTicket.md.*
