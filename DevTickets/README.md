@@ -23,7 +23,7 @@ planning starts from zero here: ComplexGitSync's tickets, which this mount
 was seeded with, stay on ComplexGitSync's branch.
 
 **What you will find.** §1 where the tickets sit. §2 the branches and their
-prefixes. §3 what does not belong here.
+prefixes. §3 what does not belong here. §4 the roadmaps, and who holds ORX.
 
 **Who it is for.** The owner, who writes short tickets, and the agent, who
 turns them into plans.
@@ -53,13 +53,12 @@ private and writable.
 | Directory | Holds | Written by |
 |---|---|---|
 | `shortTickets/` | Open requests, in the owner's own words | The owner |
-| `openTickets/` | Planning tickets: `<branch>_<priority>-<rank>_<Name>_DevPlanTicket.md` | The agent, on the owner's word |
+| `openTickets/` | Planning tickets: `<branch>_<priority>-<rank>[_<ROLE>]_<Name>_DevPlanTicket.md`, the role when a roadmap lists it (TICKETLIFECYCLE §2.4) | The agent, on the owner's word |
 | `archive/` | Planning tickets whose work has landed, or that were dropped (opening with `> **Dropped — YYYY-MM-DD, owner's decision.** <why>`): `YYYYMMDD_<Name>_DevPlanTicket.md` | The agent, in the commit that finishes the work |
 | `archive/.closedUserTicket/` | Short tickets acted on: `YYYYMMDD_<name>.md` | The agent, when the request is satisfied |
 | `archive/.deepArchive/` | The immutable copy of each archived ticket, as it was the day it was archived | The agent, in the same change that archives it |
-
-| `dependencies/<OSp-name>/` | What another Operating Space must do, as a short ticket, until the owner says `transfer ticket` (TICKETLIFECYCLE §1.2) | The agent, never in the other Operating Space |
-| `Roadmap/` | A roadmap, when several people share a goal (TICKETLIFECYCLE §8); none today | The owner command `plan` |
+| `dependencies/<OSp-name>/` | What another Operating Space must do, as a short ticket, until the owner says `transfer ticket` (TICKETLIFECYCLE §1.2). A ticket a roadmap lists is named `<NN>_<name>.md`, `<NN>` being its order on that road (owner, 2026-12-13) | The agent, never in the other Operating Space |
+| `Roadmap/` | A roadmap, when several roles share a goal (TICKETLIFECYCLE §8); listed in §4 | The owner command `plan` |
 
 `DevTickets/` holds nothing else. The list of open tickets is the sorted
 `openTickets/` directory.
@@ -96,3 +95,12 @@ In this project:
 | `.agent/.distant/` | The project-agnostic rules |
 | `docs/`, `TUTOS/`, `CLASSIFICATION.md` (in adminSys) | Anything a server admin needs |
 | sshKeyGen's own Operating Space | Keys, UniversalKey, identities (ticket `GitIdentities` there) |
+
+## 4. Roadmaps
+
+| Roadmap | Goal | ORX held by |
+|---|---|---|
+| [TowardsHTBS](Roadmap/TowardsHTBS_Roadmap.md) | The first HydrologicalTwinBetaSeries release, on a GATE administered by adminSys, in the atCGS ecosystem (the seven steps of atCGS's note Road to HTBS) | the owner, who holds every role |
+
+A roadmap here is the owner's compass and lands only in adminSys, even when it spans other
+projects. Towards them, the only channel is `dependencies/<project>/` (owner, 2026-12-13).

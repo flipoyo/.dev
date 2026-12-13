@@ -4,6 +4,9 @@
 
 *Branch: HT-BETA*
 
+> **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), role DEV1, between its gates G2
+> (MachineLevels Gate A) and G3 (proven on containers), which opens FirstGate.
+
 > **Re-ranked 2026-12-13 (owner):** rank 2, behind `MachineLevels`, which renames the machine
 > levels ORX, DEVX and USRX and gives each twin its own groups. This plan starts after
 > MachineLevels's Gate A (the layout), never waits for its later waves (atCGS 2.1.0), and its
@@ -273,7 +276,8 @@ Asked with `AskUserQuestion` before the first edit. A recommendation is never th
 
 - Making, storing or loading keys and identities (sshKeyGen, atCGS).
 - Installing the content of a TWIN (ComplexGitSync, atCGS).
-- A run on a physical or provider server; machines outside the DigitalTwin infrastructure.
+- A run on a physical or provider server: that is FirstGate's, after this plan's Gate C.
+  Machines outside the DigitalTwin infrastructure.
 - A new OS family.
 - Any change to `src/adminsys/cli.py`, `core/` or `engine/` unless the orchestrator amends
   the freeze (D8 option b, for instance).

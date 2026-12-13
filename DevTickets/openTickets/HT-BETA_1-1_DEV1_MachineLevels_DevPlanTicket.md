@@ -4,6 +4,9 @@
 
 *Branch: HT-BETA*
 
+> **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), role DEV1. Wave A waits for its gate
+> G1 (atCGS RolesClarification D2 answered); waves B and C for G4 (atCGS 2.1.0).
+
 > **From the short ticket** [machine-levels](../archive/.closedUserTicket/20261213_machine-levels.md)
 > (atCGS, plan RolesClarification), closed in the change that wrote this plan.
 
@@ -56,7 +59,7 @@ graph TD
     GA --> W["atCGS 2.1.0 released<br/>(RolesClarification)"]
     W --> F1["F1 freeze, orchestrator<br/>cites atCGS roles show"]
     subgraph WB["Wave B"]
-        F1 --> B["RD reader · DV derive and members<br/>SG signed ORX · SV restart (D4)"]
+        F1 --> B["RD reader · DV derive and members<br/>SG signed ORX · SV operator (D4)"]
     end
     B --> GB["Gate B: merge, fakes,<br/>two-twin leak test"]
     GB --> JC["Wave C: JC docs"]
@@ -121,7 +124,8 @@ and ACLs.
   badly signed declaration that grants ORX is a refusal, so nothing runs (AdditionalSpecs §8.7).
 - **Members**: each person's Unix account joins the groups that their levels give, as D1, D6 and D8
   decide. Leaving a group is a `~` change, so the frozen `Change` kinds hold.
-- **OPX restarting T's services**: as D4 decides, or a short ticket written at Gate B.
+- **What OPX on T gets on the GATE** (`sudo -iu` to T's account, restarting T's services): as D4
+  decides.
 
 **The AsPackage §3.3 line.** AsPackage is archived history and is not edited. The correction
 lands where the layout is authoritative: AdditionalSpecs §8.6 (by F0), `levels.py`, and the
@@ -153,8 +157,10 @@ needs a change outside its files stops and reports, and the orchestrator amends 
 `DevTickets/dependencies/<name>/`, written then and not before, and moved only by `transfer
 ticket`.
 
-**F0, before wave A.** The orchestrator writes AdditionalSpecs §8.13 *Machine levels*. It holds
-the names, cited from atCGS's spec. It holds the shape of `Level` for ORX, DEVX and USRX, and how
+**F0, before wave A.** The orchestrator first checks that atCGS's RolesClarification has its D2
+(the spelling ORX, DEVX, USRX) answered; until then F0 does not start. It then writes
+AdditionalSpecs §8.13 *Machine levels*. It holds the names, cited from atCGS's AdditionalSpecs §9
+when that section exists, and from the plan RolesClarification until then. It holds the shape of `Level` for ORX, DEVX and USRX, and how
 a per-twin group name is built (D2). It says whether `Gate.level` stays, fixed to ORX, so that
 `cli.py` and `engine/plan.py` stay untouched (proposed), or goes, which brings both files into
 lane GT. It holds the TOML of wave A (D5) and the directory table of §2. F0 also corrects
@@ -182,7 +188,7 @@ dependency ticket for atCGS is written.
 | B | **RD** reader | Gate A, F1, D9 | new `src/adminsys/gate/roles.py`, `src/adminsys/cli.py` (the `--roles` option only), `tests/test_roles_read.py`, `tests/test_cli.py` | the file first, else the command; refusals for `role: null`; never writes |
 | B | **DV** derive and members | Gate A, F1, D1, D6, D8 | new `src/adminsys/gate/derive.py`, new `src/adminsys/resources/membership.py`, `src/adminsys/roles/twin_host.py`, `tests/test_derive.py`, `tests/test_membership.py`, `tests/test_role_twin_host.py` | the per-twin derivation, the accounts and memberships of persons, leaving a group as `~` |
 | B | **SG** signed ORX | Gate A, F1, D3 | new `src/adminsys/gate/signature.py`, `src/adminsys/gate/load.py`, `src/adminsys/roles/gate.py`, `tests/test_signature.py`, `tests/test_load.py`, `tests/test_role_gate.py` | ORX only from a declaration signed by the Owner, refusals otherwise |
-| B | **SV** restart | Gate A, F1, D4 (b or c only) | as F1 freezes it: the family files under `src/adminsys/os/` for the restart rule's text, and a resource that writes it (the `File` of AsPackageFinal when it has merged) | OPX on T restarts T's services and nothing else |
+| B | **SV** operator | Gate A, F1, D4 (a or b; none for c) | as F1 freezes it: the family files under `src/adminsys/os/` for the sudoers rule's text, and a resource that writes it (the `File` of AsPackageFinal when it has merged) | OPX on T reaches T's account (and restarts T's services under D4 b), and nothing else |
 | C | **JC** docs | Gate B | the files of JA | the persons, the roles file, the signature, the derivation table |
 
 **Files two lanes would both edit.** In wave A, none. In wave B, `src/adminsys/gate/roles.py`
@@ -225,11 +231,14 @@ recommendation is never the answer.
   a file given to `asys`; (c) no signature in this plan, ORX stays as the TOML says, and row 5
   stays open. *Recommendation: (a). It relies on the ledger layout that AsPackageFinal's lane O
   checks.* **Blocks:** SG.
-- **D4 — OPX restarting the twin's services.** Options: (a) not in this plan: OPX gives DEVX
-  only, and a short ticket is written at Gate B; (b) a sudoers drop-in per twin with the
-  restart command the family gives, for a per-twin group of OPX holders; (c) the twin's
-  services are user units of the twin account, and the drop-in allows only `sudo -u <account>`
-  restarts. *Recommendation: (a): how a twin's services run is not settled yet.* **Blocks:** SV.
+- **D4 — What a twin's operator gets on the GATE** (step 4 of atCGS's note Road to HTBS, required
+  by the roadmap TowardsHTBS). A TWIN is installed as its own account with `sudo -iu <account>`,
+  and only ORX has `sudo`. Options: (a) OPX on T gets `sudo -iu <account>` for T's account only,
+  through a per-twin group and a sudoers drop-in, and nothing else as root; (b) as (a), plus
+  restarting T's services with the command the family gives; (c) no sudo: the twin's account is
+  reached by its own ssh key, held by T's OPX. *Recommendation: (a). The restart waits until how
+  a twin's services run is settled.* Whatever is chosen is stated in `docs/02` by FirstGate.
+  **Blocks:** SV.
 - **D5 — What becomes of `[gate] level`?** Options: (a) removed in wave A: the `gate` role always
   makes the ORX structure and the DEVX and USRX groups of each twin, and a file that still has
   `level` is refused with a message saying why. Who holds ORX comes in wave B, signed. (b) Kept
@@ -239,8 +248,11 @@ recommendation is never the answer.
 - **D6 — The Unix accounts of persons.** Options: (a) `asys` manages the memberships of accounts
   that exist, and lists as a refusal a person whose login does not exist; (b) `asys` creates the
   account (`User(login, groups=...)`) with no key; (c) as (b), with its authorized key from the
-  ledger. *Recommendation: (b). Keys per host and level are sshKeyGen's ticket
-  `host-level-keys`.* **Blocks:** DV.
+  ledger; (d) one account per person **and level** (`<login>-devx`, `<login>-usrx`, ORX on the
+  login itself), so that sshKeyGen's key per (server, level) opens one level only. With one
+  account per person, a DEVX key and a USRX key open the same account and separate nothing.
+  *Recommendation: (d) if the level keys must mean something on the GATE, else (b). Keys per host
+  and level are sshKeyGen's plan HostLevelKeys.* **Blocks:** DV.
 - **D7 — How USRX reads a twin's area.** Options: (a) an ACL on `/data/twin/<account>`, the USRX
   group `r-x`, access and default; (b) a `reports/` subfolder that the USRX group owns, with
   nothing else readable; (c) USRX gets a login but no access to the area. *Recommendation: (a).*
@@ -261,6 +273,7 @@ recommendation is never the answer.
   level). Work they must do becomes a ticket in `DevTickets/dependencies/<name>/`.
 - Making, reading or storing a private key, a UniversalKey or a token. The Owner's key is read as
   a public key only.
-- Running on a container or a real machine: that is AsPackageFinal's, after Gate A.
+- Running on a container or a real machine: that is AsPackageFinal's (containers), after Gate A,
+  and FirstGate's (the real GATE).
 - Quotas, and the content of a twin.
 - Editing the archived AsPackage plan.
