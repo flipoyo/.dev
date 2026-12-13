@@ -4,6 +4,11 @@
 
 *Branch: HT-BETA*
 
+> **Re-ranked 2026-12-13 (owner):** rank 2, behind `MachineLevels`, which renames the machine
+> levels ORX, DEVX and USRX and gives each twin its own groups. This plan starts after
+> MachineLevels's Gate A (the layout), never waits for its later waves (atCGS 2.1.0), and its
+> container proof then runs the final layout.
+
 ## Abstract — read this first
 
 **The one-line version.** [AsPackage](../archive/20261208_AsPackage_DevPlanTicket.md) built
@@ -27,7 +32,7 @@ it in the queue. The short ticket `as_roles_parity` is carried into it.
 
 **Who it is for.** The owner, who answers §5, and the agents who implement it.
 
-**What you need to do with it.** Pile 1, rank 1. Answer D1 (where containers run) first:
+**What you need to do with it.** Pile 1, rank 2, after MachineLevels's Gate A. Answer D1 (where containers run) first:
 without a container engine nothing in wave C can run. D2 to D8 each block only the lane §5
 names.
 
@@ -93,7 +98,7 @@ whose evidence says container.
 | # | Line (AsPackage §6) | Evidence that closes it | Lane |
 |---|---|---|---|
 | 1 | `asys plan` on a machine already set up by `bin/sys base` reports 0 change; on a fresh AlmaLinux container it lists what `common/base.sh` would do, each line with its shell command | On a fresh container of each family (D3): `asys plan --role base` exits 0 or 3 and lists additions, each with its command; the packages it lists are the set that `bin/sys base` then installs (compared by name, the packages `base.sh` reports as missing excepted and listed); then, after `bin/sys base` has run **in the container**, `asys plan --role base` ends with `0 to add, 0 to change`. Both outputs kept in the report | P |
-| 2 | `sudo asys apply` twice in a row: the second run changes nothing | In a container, as root, through `bin/sys apply` from `/opt/adminSys`: the first run ends `applied <n> change(s)` with n > 0; the second prints a plan with `0 to add, 0 to change` and `applied 0 change(s)`. For the roles `base`, `ssh-harden` (with a key in place) and, with a GATE file of two twins, `gate` | P |
+| 2 | `sudo asys apply` twice in a row: the second run changes nothing | In a container, as root, through `bin/sys apply` from `/opt/adminSys`: the first run ends `applied <n> change(s)` with n > 0; the second prints a plan with `0 to add, 0 to change` and `applied 0 change(s)`. For the roles `base`, `ssh-harden` (with a key in place) and, with a GATE file of two twins in the spelling and layout of MachineLevels (per-twin DEVX and USRX groups), `gate` | P |
 | 3 | No `Resource` names a package manager, a firewall or a service name | Already closed by `tests/guards/test_no_os_names.py`; stays closed when the new files (`resources/system.py`, `resources/file.py`) and the jail pass it, the jail path and text coming from `OsFamily` (§3 item 2) | F1, R1, R2 |
 | 4 | The default pixi environment still has no Python, and `bin/sys detect` works on a server with only bash and git | A bare container (no Python, no pixi, git only) where `git clone` then `bash bin/sys detect` prints a `family` line, on each family; and a test that `pixi.toml`'s default `[dependencies]` hold no Python | P |
 | 5 | No code path of `adminsys` reads a private key, a UniversalKey or a token (test on imports and file accesses) | `tests/guards/test_no_secrets.py` passes; and `bin/sys check-public` is clean **on the committed tree or a clean checkout** (it scans only tracked files) | orchestrator, each gate |
@@ -196,6 +201,9 @@ container tests, D2), `pyproject.toml`, `lib/common.sh` and the README title (ve
 | D | **R5** retire | Gate C, D6 | `bin/sys`, `common/*.sh`, `lib/common.sh` (only the retired parts), `README.md` (§3 commands), `CLASSIFICATION.md`, `docs/` | one command at a time |
 | D | **J** docs | Gate C | `README.md` (the `asys` section), `TUTOS/Install-a-GATE.md`, `TUTOS/Config-server-Infra-DigitalTwin.md` | item 11 |
 
+`TUTOS/Install-a-GATE.md`, `TUTOS/Config-server-Infra-DigitalTwin.md` and the `asys` section of
+`README.md` are also MachineLevels's docs lanes' files: J starts from them as MachineLevels left
+them, and if MachineLevels's wave C runs at the same time, the lead merges one before the other.
 `README.md` is written by R5 (§3 commands) and J (the `asys` section) in the same wave:
 they own different sections and never the same lines; the lead merges R5 before J.
 `tests/guards/` has no owner in this plan: it must pass unchanged. A new file that cannot
@@ -207,7 +215,7 @@ for A2's gate and imports the real resources. P uses the harness of LH as merged
 wave no lane depends on another.
 
 **Gates.** *Gate A* (after A1 and A2 merged): the whole suite on fakes, ruff, both guards,
-`check-public` on the committed tree; release proposed minor, 0.4.0. *Gate B* (after wave B):
+`check-public` on the committed tree; release proposed minor (MachineLevels releases first). *Gate B* (after wave B):
 the same, plus the plan of `base` read by the orchestrator against `common/base.sh` line
 by line. *Gate C* (after wave C, on the machine of D1): every row of §2 quoted with its
 evidence; release proposed patch, or minor if parity changes what the role does. *Gate D*:
