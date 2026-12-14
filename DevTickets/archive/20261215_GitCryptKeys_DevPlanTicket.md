@@ -4,6 +4,8 @@
 
 *Branch: HT-BETA*
 
+*Landed: 2026-12-15, release 1.1.0; the owner check G2 passed the same day (D7)*
+
 > **The request — 2026-12-14** (short ticket `git-crypt-keys`, from adminSys's roadmap
 > TowardsHTBS, step 0, the proof of concept of early January 2027; now closed as
 > `archive/.closedUserTicket/20261214_git-crypt-keys.md`): *the management of the git-crypt keys
