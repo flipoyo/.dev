@@ -21,8 +21,8 @@ sit in three places:
 Write `htbs-dev-beta.cgs`, the only kind of install on a host (`<project>-dev-<branch>.cgs`), so
 that each mount and each output follows that table. The pipeline runs as the twin's account,
 called by the ORX account. DVC credentials stay in `.dvc/config.local`. If HTAS cannot write where
-the table says, HTBS asks HTAS in HTAS's own channel. HTBS's plan HtbsPixiRebalance edits the same
-`.cgs` files: HTBS orders the two.
+the table says, HTBS asks HTAS in HTAS's own channel. HTBS's plan HtbsPixiRebalance, which edited the same
+`.cgs` files, is archived in HTBS (0.3.0): start from its result.
 
 **2. Each change of state is a State.** HTBS drives HTAS, which orchestrates a cawaqs pipeline
 that regenerates the `.bin`. Every change is captured the same way, with pixi tasks (owner,

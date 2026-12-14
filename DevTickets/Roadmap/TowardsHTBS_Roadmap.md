@@ -11,6 +11,10 @@
 > AsPackageFinal is dropped, and MachineLevels and FirstGate are split. A git-crypt repository must
 > work in the proof of concept, with its keys kept by sshKeyGen. Dependency tickets are one per
 > project and step.
+>
+> **Updated 2026-12-14 (owner).** HtbsPixiRebalance ran in HTBS and is archived there (HTBS 0.3.0,
+> `20261214_HtbsPixiRebalance_DevPlanTicket.md`): its row is `done` and htbs-poc-on-htb1 no longer
+> waits for it.
 
 ## Abstract — read this first
 
@@ -111,12 +115,13 @@ graph TD
     classDef done fill:#2E7D32,color:#fff,stroke:#111,stroke-width:2px;
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
-    class PR,D01,D02,HL,HI,RC,OIM,IP,GPG ready;
+    class PR done;
+    class D01,D02,HL,HI,RC,OIM,IP,GPG ready;
     class D03,PC,HT,HC,HLK,GL,HR,AT,CK waiting;
 ```
 
 *State of 2026-12-14. Green: done (archived). Blue: ready (all it waits for is archived). Grey:
-waiting. Nothing on this road is done yet; atCGS's DevSpecConformity, which RolesClarification
+waiting. Only HtbsPixiRebalance is done (archived in HTBS); atCGS's DevSpecConformity, which RolesClarification
 waited for, was archived in atCGS on 2026-12-13. `0-N`, `2-N`: a dependency ticket of adminSys,
 not yet transferred, with its step and its rank. HTBS's and atCGS's step-2 requests depend on each
 other point by point, hence the edges both ways.*
@@ -161,7 +166,7 @@ DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
 
 | Ticket | Project | Role | Status | Waits for | Unblocks | What the goal needs from it |
 |---|---|---|---|---|---|---|
-| HtbsPixiRebalance | HTBS | DEV1 | ready | — | htbs-poc-on-htb1, point 1 (both edit HTBS's `.cgs`) | a clean HTBS install; it looks delivered by HTBS 0.3.0 but is still open there |
+| HtbsPixiRebalance | HTBS | DEV1 | done (archived in HTBS, 2026-12-14) | — | htbs-poc-on-htb1, point 1 (both edit HTBS's `.cgs`): now free | a clean HTBS install: HTAS and cgitsync from pixi at pinned versions, cawaqs at `cawaqs-4.4.3`, 28 repositories (HTBS 0.3.0) |
 | [0-1 cawaqsviz-to-htbs](../dependencies/cawaqsviz/0-1_cawaqsviz-to-htbs.md) | cawaqsviz | DEV1 | ready | transfer (target to be given by the owner) | PocCheck | cawaqsviz on a laptop shows the twin on HTB1; DEV1 is on it |
 | [0-2 git-crypt-keys](../dependencies/sshKeyGen/0-2_git-crypt-keys.md) | sshKeyGen | DEV4 | ready | transfer | htbs-poc-on-htb1 point 5; HostInventory's unlock by genkey | the git-crypt keys in the UniversalKey (symmetric for now), `genkey crypt-unlock`, a host's address read from `secrets/hosts.toml`; the order HostLevelKeys before GitIdentities may be revisited |
 | [0-3 htbs-poc-on-htb1](../dependencies/HydrologicalTwinBetaSeries/0-3_htbs-poc-on-htb1.md) | HTBS | DEV1 | waiting | transfer. Point 1: G1. Points 2 and 4: may start now, run of record at G3. Point 3: G4 for MOLO1. Point 5: git-crypt-keys | PocCheck | 1 the `.cgs` in the layout; 2 `pixi run htas` / `htas-dev` then `pixi run cgitsync`; 3 recomposed on a laptop and MOLO1; 4 the grade of each `.bin`; 5 sensitive data in a git-crypt repository |
@@ -214,7 +219,7 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 |---|---|---|---|
 | The data places and the levels (AdditionalSpecs §8.13) | DEV2 (HostLevels F0) | DEV1, through htbs-poc-on-htb1, which restates the rule in HTBS's words | frozen at G1; a change after G1 is added to HTBS's request, or a new one once transferred |
 | HTB1 itself | DEV1 (HTAS, HTBS, DVC data), DEV2 (`asys`) | ORX | DEV1 reads every `asys plan` of HTB1 before an `apply` (HostTakeover D5) |
-| HTBS's `.cgs` files | DEV1: HtbsPixiRebalance, then htbs-poc-on-htb1, then htbs-gated-release | DEV2 (HostTakeover installs from them) | one ticket at a time, in that order |
+| HTBS's `.cgs` files | DEV1: htbs-poc-on-htb1, then htbs-gated-release (HtbsPixiRebalance is done) | DEV2 (HostTakeover installs from them) | one ticket at a time, in that order |
 | The secrets repository (`secrets/hosts.toml`, `secrets/hosts/<NAME>.toml`) and its format (AdditionalSpecs §8.15) | DEV2 (HostInventory) | DEV4 (genkey reads the addresses), ORX | git-crypt; an address never in clear in a tracked file, a CHANGELOG or a ticket; adminSys writes no SSH `Host` block, genkey does |
 | The git-crypt keys | DEV4 (genkey, in the UniversalKey) | DEV1 and DEV2 (unlock through genkey) | ComplexGitSync never unlocks and never handles a key; a symmetric key passes through a host for the proof of concept only, GPG mode in 2027 |
 | `.memory` and `.omniscience` of the twin | DEV1, through `pixi run cgitsync` | DEV2 (their place in `docs/06`) | the `.memory` risk is accepted for step 0 (owner, 2026-12-14) |
@@ -260,8 +265,8 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 7. **Four spec lines still name AsPackageFinal**: CLAUDE.md, `.localSpec/AGENT.md`, AdditionalSpecs
    §1 and audit.md row 2. HostTakeover's Gate B rewrites them (its §3 row 7).
 8. **Containers** come back later, in a plan of their own, not on this road (owner, 2026-12-14).
-9. **HtbsPixiRebalance** looks delivered by HTBS 0.3.0 but is still open there. ORX checks it, and
-   HTBS archives it.
+9. **HtbsPixiRebalance** is done: archived in HTBS on 2026-12-14 with HTBS 0.3.0. ORX reads its
+   result in HTBS at PocCheck (a fresh install of `htbs-dev-beta.cgs`, `status` READY).
 10. **The HTBS release version** is HTBS's choice (htbs-gated-release, point 4).
 11. **Not on this road**: sshKeyGen's GitIdentities, atCGS's papers, the laptops (never
     administered by adminSys).
