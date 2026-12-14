@@ -75,18 +75,24 @@ defect: no commit message is delivered while it stands.
 ### Bootstrapping a working checkout
 
 A plain `git clone` gets the scripts but no agentic mount. Bootstrap the
-developer spec, `.config/as-dev-beta.cgs`; its header lists the install
+developer spec, `.config/asys-dev-beta.cgs`; its header lists the install
 commands in order (bootstrap, `branch create HT-BETA`, `checkout HT-BETA`,
 `self-history adopt`, `push`, `push --private`).
 
 ```bash
-pixi run cgitsync bootstrap .config/as-dev-beta.cgs adminSys
+pixi run cgitsync bootstrap .config/asys-dev-beta.cgs adminSys
 cd ~/.cgs/adminSys-<timestamp>      # the CGSHOME bootstrap prints
 pixi install
 for r in . .agent/.local/.claude .agent/.local/.localSpec .agent/.local/.dev; do
   python3 .agent/.distant/dev-sync/scripts/tree_integrity.py --repo "$r" --install-hook
 done
 ```
+
+**Before the bootstrap, the owner creates the private repository `adminSys-secrets`**
+(same forge and account, with a `main` branch, git-crypt initialised, content from
+`docs/secrets-repository-template/`: `docs/04-secrets-git-crypt.md` §2). The bootstrap mounts it
+at `secrets/` as `private/local`, and it arrives **locked**: unlock it by hand on the admin's own
+machine, never on a host. Without it the bootstrap cannot clone that mount.
 
 The last loop installs the integrity guard as a `pre-commit` hook in the
 project and in each private/local spec mount, once per clone: hooks are not

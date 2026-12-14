@@ -115,13 +115,13 @@ graph TD
     classDef done fill:#2E7D32,color:#fff,stroke:#111,stroke-width:2px;
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
-    class PR,HL done;
-    class D01,D02,HI,RC,OIM,IP,GPG ready;
+    class PR,HL,HI done;
+    class D01,D02,RC,OIM,IP,GPG ready;
     class D03,PC,HT,HC,HLK,GL,HR,AT,CK waiting;
 ```
 
 *State of 2026-12-14. Green: done (archived). Blue: ready (all it waits for is archived). Grey:
-waiting. HtbsPixiRebalance (archived in HTBS) and HostLevels (archived here, adminSys 0.4.0) are done; atCGS's DevSpecConformity, which RolesClarification
+waiting. HtbsPixiRebalance (archived in HTBS), HostLevels (adminSys 0.4.0) and HostInventory (adminSys 0.5.0) are done; atCGS's DevSpecConformity, which RolesClarification
 waited for, was archived in atCGS on 2026-12-13. `0-N`, `2-N`: a dependency ticket of adminSys,
 not yet transferred, with its step and its rank. HTBS's and atCGS's step-2 requests depend on each
 other point by point, hence the edges both ways.*
@@ -177,8 +177,8 @@ DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
 | Ticket | Project | Role | Status | Waits for | Unblocks | What the goal needs from it |
 |---|---|---|---|---|---|---|
 | [HostLevels](../archive/20261214_HostLevels_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.4.0, 2026-12-14) | — | G1 (its F0): htbs-poc-on-htb1 point 1; G2: HostTakeover | ORX, DEVX, USRX per twin, declared by hand; `/var`, `/data`, `/home/<login>/twin` |
-| [HostInventory](../openTickets/HT-BETA_1-2_DEV2_HostInventory_DevPlanTicket.md) | adminSys | DEV2 | ready | — (unlocks by hand until git-crypt-keys) | HostTakeover | the secrets repository, git-crypt, mounted at `secrets/`; HTB1 and MOLO1 in it, reached as `$HTB1`, `$MOLO1` |
-| [HostTakeover](../openTickets/HT-BETA_1-3_DEV2_HostTakeover_DevPlanTicket.md) | adminSys | DEV2 | waiting | HostInventory (G2 reached) | G3: the run of record of step 0; G4: MOLO1 | HTB1 taken over without breaking DEV1's work, MOLO1 installed, the data plan `docs/06` |
+| [HostInventory](../archive/20261214_HostInventory_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.5.0, 2026-12-14; the repository adminSys-secrets is still to be created by the owner) | — (unlocks by hand until git-crypt-keys) | HostTakeover | the secrets repository, git-crypt, mounted at `secrets/`; HTB1 and MOLO1 in it, reached as `$HTB1`, `$MOLO1` |
+| [HostTakeover](../openTickets/HT-BETA_1-3_DEV2_HostTakeover_DevPlanTicket.md) | adminSys | DEV2 | waiting | the owner creating adminSys-secrets (G2 reached) | G3: the run of record of step 0; G4: MOLO1 | HTB1 taken over without breaking DEV1's work, MOLO1 installed, the data plan `docs/06` |
 | [HostAdminCheck](../openTickets/HT-BETA_1-5_ORX_HostAdminCheck_DevPlanTicket.md) | adminSys | ORX | waiting | HostLevels, HostInventory, HostTakeover | G6: step 2 | the check of step 1 |
 
 ### Step 2 — HTBS gated by atCGS (2027)

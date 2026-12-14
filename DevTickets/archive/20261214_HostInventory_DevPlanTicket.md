@@ -1,3 +1,5 @@
+> **Done — 2026-12-14, adminSys 0.5.0.** Implemented as planned, with the owner answers D1 (b) hosts.env 0600, D2 (a) adminSys-secrets, D3 (a) the secrets/** rule kept one release, D4 (a) an unlocked clone on the admin own machine only. Tested on fakes only: the repository does not exist yet, so rows 1 and 3 are proven by the owner at the first unlock and by HostTakeover.
+
 # HostInventory — a secrets repository, encrypted by git-crypt and mounted at secrets/, holds HTB1 and MOLO1, reached as $HTB1 and $MOLO1
 
 *Created: 2026-12-14*
