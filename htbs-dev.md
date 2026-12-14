@@ -44,7 +44,7 @@ graph TD
 
 A root `pixi.toml`, the Pixi manifest that holds the version, beside a
 `pyproject.toml` kept for the Python build. Never bare `pip`/`venv`. Each
-mounted repository (`htas`, `cawaqs`) keeps its own `pixi.toml`: run it with
+mounted repository (`cawaqs`) keeps its own `pixi.toml`: run it with
 `pixi run -m <path> <task>`, never from here.
 
 ```bash
@@ -84,9 +84,9 @@ root and in the three `.agent/.local` mounts
 
 The private/local mounts (`.agent/.local/*`, `.omniscience`) are on
 `HydrologicalTwinBetaSeries_HT-BETA`, derived by `cgitsync` from the tree;
-the distant ones stay on `main`; HTAS and ComplexGitSync stay on `HT-BETA`
-and CaWaQS on the branches its own `.cgs` declares, never written from this
-tree. A new HTBS branch of `.dev`, `.localSpec` and `.claude` starts from
+the distant ones stay on `main`; HTAS and ComplexGitSync are Pixi
+packages pinned in `pixi.toml`, and CaWaQS is pinned by its tag, never
+written from this tree. A new HTBS branch of `.dev`, `.localSpec` and `.claude` starts from
 `HydrologicalTwinBetaSeries_HT-BETA`, never from another project's branch:
 a seed brings its tickets and its history with it.
 
