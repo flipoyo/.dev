@@ -21,6 +21,14 @@
 >   machine-axis tokens as data in `spec/contracts.toml`; a read interface adminSys can call;
 >   and short tickets for adminSys and sshKeyGen.
 
+> **Added 2026-12-14** from the short ticket `road-to-htbs-vocabulary` (from adminSys, roadmap
+> TowardsHTBS, now closed): the note `spec/atCGS-infrastructure-state-and-challenges.md`
+> (2026-12-11) puts the X suffix on the *repository* side (OPX, DEVX, USRX, PUB) and calls the
+> machine levels ORX, DEV, USR. This plan puts it on the machine side. The note is rewritten in
+> this plan's words, in L3, once D2 is answered; if D2 is answered otherwise, the note is
+> rewritten to the answer. adminSys, sshKeyGen and atCGS's tickets cite this plan, so a note
+> with the opposite spelling would be read as the reference.
+
 ## Abstract — read this first
 
 **The one-line version.** atCGS names who may do what to a *repository* (OPX, DEV, USR, PUB);
@@ -153,7 +161,7 @@ another lane's files. AdditionalSpecs §9 and the digest are written by the orch
 |---|---|---|---|
 | **L1 contracts** | `spec/contracts.toml` (the `[roles]` table only), `.agent/.local/.dev/scripts/contract_check.py`, `tests/unit/test_contracts.py` | I2 | `pixi run contract-inspect` passes; every existing key and value of `contracts.toml` unchanged; the `prime_cgs` equality is checked |
 | **L2 gate** | new `atcgs/roles.py` (`RoleMap`), the `roles` method of `atcgs/gate.py`, its subcommand in `atcgs/cli.py`, the D3 wording or behaviour in `atcgs/ownerinit.py`; tests `tests/unit/test_roles.py`, `tests/integration/test_roles_cli.py` | I2 (read through a stub until L1 merges), I3 | `test_api_mirror` and `test_cli_grammar` pass; `check-oo` lists stay empty; no secret logged; S1–S9 unchanged |
-| **L3 docs** (W2) | `TUTOS/` (REFERENCE included: a row for `roles show`, the Owner in § 11), `README.md` | the merged W1 | `test_docs` passes |
+| **L3 docs** (W2) | `TUTOS/` (REFERENCE included: a row for `roles show`, the Owner in § 11), `README.md`, `spec/atCGS-infrastructure-state-and-challenges.md` (the vocabulary only, §9.1) | the merged W1 and the answer to D2 | `test_docs` passes; no token of the note contradicts AdditionalSpecs §9 |
 
 **Why these cuts.** L1 is data and its checker; L2 is code that reads the data. The only shared
 thing is the shape of `[roles]`, which I2 freezes, so L2 starts with a stub. `gate.py` and
@@ -169,8 +177,8 @@ thing is the shape of `[roles]`, which I2 freezes, so L2 starts with a stub. `ga
    lane gate. The orchestrator quotes each lane on its own.
 4. **Merge** L1, then L2 (its stub replaced by the real table). *Gate*: the whole suite,
    `check-oo`, `contract-inspect`, `cgitsync status` `errors=0`.
-5. **W2 — L3 docs.** *Gate*: `test_docs`, `check-spectree`, the orchestrator's quote of the
-   whole.
+5. **W2 — L3 docs.** Rewrites the note of §9.1 as well. *Gate*: `test_docs`, `check-spectree`,
+   the grep of §9.1, the orchestrator's quote of the whole.
 6. **Release.** The orchestrator runs `pixi run bump-version` at the level of §8, writes the
    CHANGELOG entry and one record per lane.
 
@@ -209,6 +217,8 @@ thing is the shape of `[roles]`, which I2 freezes, so L2 starts with a stub. `ga
 - `test_api_mirror`, `test_cli_grammar`, `check-oo`, lint, the whole suite, `check-spectree`,
   `agentic --check` and `cgitsync status` (`errors=0`) pass.
 - REFERENCE has a `roles show` row and names the Owner; `test_docs` passes.
+- `spec/atCGS-infrastructure-state-and-challenges.md` uses repository OPX, DEV, USR, PUB and
+  machine ORX, DEVX, USRX only (§9.1).
 - The two tickets of §9 are in `DevTickets/dependencies/` and named in the report.
 
 ## 8. Release
@@ -226,3 +236,26 @@ ticket`. This plan does not wait for them; they wait for its §9 and `roles show
   derived, roles read from atCGS, and the `/dat` vs `/data` line of AsPackage §3.3.
 - `dependencies/sshKeyGen/host-level-keys.md`: one key per (host, level) named with the machine
   tokens, never shared with a repository key.
+
+### 9.1 The note *atCGS infrastructure state and challenges* (from `road-to-htbs-vocabulary`)
+
+L3 rewrites the vocabulary of `spec/atCGS-infrastructure-state-and-challenges.md`, in this
+plan's words, and changes nothing else in it. Where it sits today:
+
+- *Next urgent steps*, items 4 and 5 and the graph: the twin operator's **host level**
+  (machine axis, DEVX/USRX) and "USRX proven on HTBS", where the proof is a **repository** role,
+  so USR.
+- *Profiles, and the three things called node*, and the whole *Profiles: hosts and Operating
+  Spaces* chapter: "Host profiles ORX, DEV, USR" become ORX, DEVX, USRX; "Operating Space
+  profiles OPX, DEVX, USRX, PUB" become OPX, DEV, USR, PUB, with the PoE code table, the mirror
+  table, the `GATE TOML` `level =` example and the `as-dev`/`as-usr` rows following. The "atCGS
+  1.14.1 still writes DEV and USR" and "DEVX and USRX are the target names" sentences are
+  removed: the repository roles never changed.
+- "One atCGS OPX, many project OPX" and "Above both families sits one key": the pinned key is
+  the **Owner** (D3), not an OPX.
+
+The group names `as-orx`, `as-dev`, `as-usr` and `/dat` vs `/data` are adminSys's: the note
+keeps them as they are and says that adminSys's own documents rule (ticket
+`dependencies/adminSys/machine-levels.md`). **Done when** a grep of the note for `DEVX`, `USRX`
+and `DEV`/`USR` finds each token only on the axis §1 gives it. If D2 is answered with the
+request's spelling, the note is rewritten to that answer instead, and says so in one line.
