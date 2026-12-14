@@ -6,9 +6,14 @@
 
 ## What is needed
 
-The owner created adminSys-secrets, ran git-crypt init, copied the template and pushed. What comes
-after, to close the rows HostInventory could not prove on fakes:
+The owner created adminSys-secrets on 2026-12-14. **The real addresses and the hosts are not
+written yet** (owner, 2026-12-14). What remains, to close the rows HostInventory could not prove
+on fakes:
 
+0. In a clone where `git-crypt init` has run and the key is exported outside the repository:
+   write HTB1 and MOLO1 (address, port, login, family) in `hosts.toml`, and their
+   `hosts/HTB1.toml` and `hosts/MOLO1.toml`; `git-crypt status -e` lists them as encrypted;
+   only then commit and push. No address in a commit message.
 1. `cgitsync bootstrap` mounts the repository at `secrets/`; `cgitsync status` shows it `locked`.
 2. `git-crypt unlock ~/safe/adminsys-secrets.key` on the admin's own machine; `status` shows it
    `unlocked`.

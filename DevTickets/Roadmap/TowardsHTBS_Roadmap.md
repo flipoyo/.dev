@@ -57,7 +57,9 @@ adminSys. It is the owner's compass**, and the only channel towards the other pr
 ticket. DEV1, through the dependency tickets once transferred.
 
 **What you need to do with it.** Start only a `ready` ticket. This week:
-- DEV2 starts HostLevels, whose F0 freezes the data places (G1), and HostInventory.
+- HostLevels and HostInventory are done. The owner writes the hosts' addresses into
+  `adminSys-secrets` and proves the first unlock (short ticket secrets-first-unlock); then DEV2
+  starts HostTakeover.
 - `transfer ticket` moves the three step-0 requests to cawaqsviz, sshKeyGen and HTBS.
 
 ```mermaid
@@ -72,6 +74,7 @@ graph TD
     subgraph S1["Step 1: HostAdmin (DEV2, ORX)"]
         HL["HostLevels<br/>DEV2"]
         HI["HostInventory<br/>DEV2"]
+        SU["secrets-first-unlock<br/>DEV2, owner"]
         HT["HostTakeover<br/>DEV2"]
         HC["HostAdminCheck<br/>ORX"]
     end
@@ -92,7 +95,8 @@ graph TD
     D02 --> D03
     D02 -.->|"replaces the manual unlock"| HI
     HL -->|"G2"| HT
-    HI --> HT
+    HI --> SU
+    SU -->|"$HTB1, $MOLO1"| HT
     HT -->|"G3: HTB1 administered"| D03
     HT -->|"G4: MOLO1 administered"| D03
     D01 --> PC
@@ -116,7 +120,7 @@ graph TD
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
     class PR,HL,HI done;
-    class D01,D02,RC,OIM,IP,GPG ready;
+    class SU,D01,D02,RC,OIM,IP,GPG ready;
     class D03,PC,HT,HC,HLK,GL,HR,AT,CK waiting;
 ```
 
@@ -177,8 +181,9 @@ DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
 | Ticket | Project | Role | Status | Waits for | Unblocks | What the goal needs from it |
 |---|---|---|---|---|---|---|
 | [HostLevels](../archive/20261214_HostLevels_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.4.0, 2026-12-14) | — | G1 (its F0): htbs-poc-on-htb1 point 1; G2: HostTakeover | ORX, DEVX, USRX per twin, declared by hand; `/var`, `/data`, `/home/<login>/twin` |
-| [HostInventory](../archive/20261214_HostInventory_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.5.0, 2026-12-14; the repository adminSys-secrets is still to be created by the owner) | — (unlocks by hand until git-crypt-keys) | HostTakeover | the secrets repository, git-crypt, mounted at `secrets/`; HTB1 and MOLO1 in it, reached as `$HTB1`, `$MOLO1` |
-| [HostTakeover](../openTickets/HT-BETA_1-3_DEV2_HostTakeover_DevPlanTicket.md) | adminSys | DEV2 | waiting | the owner creating adminSys-secrets (G2 reached) | G3: the run of record of step 0; G4: MOLO1 | HTB1 taken over without breaking DEV1's work, MOLO1 installed, the data plan `docs/06` |
+| [HostInventory](../archive/20261214_HostInventory_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.5.0, 2026-12-14; adminSys-secrets created by the owner the same day) | — (unlocks by hand until git-crypt-keys) | HostTakeover | the secrets repository, git-crypt, mounted at `secrets/`; HTB1 and MOLO1 in it, reached as `$HTB1`, `$MOLO1` |
+| [secrets-first-unlock](../shortTickets/secrets-first-unlock.md) (short ticket) | adminSys | DEV2 | ready | — (the owner's hand) | HostTakeover | the real addresses of HTB1 and MOLO1 in `hosts.toml` and their `hosts/<NAME>.toml`, not written yet (owner, 2026-12-14); the mount, the first unlock, `$HTB1` and `$MOLO1`; proves HostInventory's rows 1 and 3 |
+| [HostTakeover](../openTickets/HT-BETA_1-3_DEV2_HostTakeover_DevPlanTicket.md) | adminSys | DEV2 | waiting | secrets-first-unlock (G2 reached) | G3: the run of record of step 0; G4: MOLO1 | HTB1 taken over without breaking DEV1's work, MOLO1 installed, the data plan `docs/06` |
 | [HostAdminCheck](../openTickets/HT-BETA_1-5_ORX_HostAdminCheck_DevPlanTicket.md) | adminSys | ORX | waiting | HostLevels, HostInventory, HostTakeover | G6: step 2 | the check of step 1 |
 
 ### Step 2 — HTBS gated by atCGS (2027)
