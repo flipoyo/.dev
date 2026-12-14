@@ -44,6 +44,8 @@ pixi run test                     # pytest tests
 pixi run genkey --help            # the command
 pixi run bump-version {major,minor,patch} [--pre alpha|beta|rc] [--release] [--dry-run]
 pixi run cgitsync status          # the Operating Space; errors=0 before finishing
+pixi run agentic --help           # the owner commands; --check: the list and CLAUDE.md agree
+python3 .agent/.distant/dev-sync/scripts/tree_integrity.py [--install-hook]   # the integrity guard
 pixi run cgitsync commit --all "sshKeyGen-<version> ..."   # checks the message and the pair rule
 ```
 
@@ -53,7 +55,14 @@ CI (`.github/workflows/ci.yml`) runs lint and test on Linux and macOS on every p
 ## Before committing — this project's fill-ins
 
 1. **`pixi run lint` and `pixi run test` pass.**
-2. **`pixi run cgitsync status`, from the tree's root, shows `errors=0`.**
+2. **`pixi run cgitsync status`, from the tree's root, shows `errors=0`, and the integrity guard
+   passes** (AgentConduct §4.5): `python3 .agent/.distant/dev-sync/scripts/tree_integrity.py`
+   from the root of every repository the change touched. A refusal blocks the commit message.
+   The harness puts a lane's copy in `.claude/worktrees/` (ignored in `.gitignore`); the lead
+   removes it and its branch once the lane is merged, before the orchestrator quotes the whole.
+   The guard runs as the pre-commit hook (`--install-hook`, once per clone), in the orchestrator's
+   checks, and in CI, where the public repository holds no mount: its step fails on any gitlink
+   in the tip.
 3. **Release what changed.** A change under `src/`, or to what `genkey`, `genkey.sh` or a
    pixi task does, is released at `patch` at least: `pixi run bump-version <level>`, then
    the `CHANGELOG.md` entry for the new version. There is no build counter. Who chooses
@@ -68,7 +77,9 @@ CI (`.github/workflows/ci.yml`) runs lint and test on Linux and macOS on every p
    (the public `sshKeyGen` and each private mount that changed). It starts with
    `sshKeyGen-<version>` (`genkey-<version>` is accepted too: `cgitsync commit` takes the
    distribution name or the command name), the version read after step 3. Plain English,
-   three lines at most, no backtick, no `$(`, no agent credit. Whether to commit is the
+   three lines at most, no apostrophe, no double quote, no backtick, no `$`, no agent credit
+   (AgentConduct §2: write `the version of the file`, not `the file's version`; check the
+   message for these characters before delivering it). Whether to commit is the
    owner's call.
 
 ## The pair rule — this project's fill-in

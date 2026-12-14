@@ -60,15 +60,15 @@ private and writable.
 | `archive/` | Planning tickets whose work has landed, or that were dropped (opening with `> **Dropped — YYYY-MM-DD, owner's decision.** <why>`): `YYYYMMDD_<Name>_DevPlanTicket.md` | The agent, in the commit that finishes the work |
 | `archive/.closedUserTicket/` | Short tickets acted on: `YYYYMMDD_<name>.md` | The agent, when the request is satisfied |
 | `archive/.deepArchive/` | The immutable copy of each archived ticket, as it was the day it was archived | The agent, in the same change that archives it |
-| `Dependency/<project>/` | Requests sshKeyGen makes to a project it shares a contract with (atCGS): `<name>.md`, written to be copied into that project's own tickets | The agent, on the owner's word |
+| `dependencies/<project>/` | What another Operating Space must do (atCGS, adminSys): `<name>.md`, no branch, priority or rank (TICKETLIFECYCLE §1.2) | The agent; only `transfer ticket` moves it |
+| `Roadmap/` | `<Goal>_Roadmap.md`, when several people share a goal (TICKETLIFECYCLE §8); none yet | The agent, on `plan <goal>` |
 
 `DevTickets/` holds nothing else. The list of open tickets is the sorted
 `openTickets/` directory.
 
-**`Dependency/` is this project's exception** to TICKETLIFECYCLE §1 (owner, 2026-12-01). A
-dependency ticket is not sshKeyGen's work: it carries no branch, priority or rank, and is
-planned and closed in the other project. It is removed from here, or moved to
-`archive/`, when the other project has taken it over or done it.
+**`dependencies/` follows TICKETLIFECYCLE §1.2** (it replaces the `Dependency/` folder this project had
+as an exception since 2026-12-01, now in the pattern). An agent never writes in another Operating Space:
+the owner command `transfer ticket` copies a ticket into the other tree and closes it here.
 
 ## 2. Branches and ticket prefixes
 
