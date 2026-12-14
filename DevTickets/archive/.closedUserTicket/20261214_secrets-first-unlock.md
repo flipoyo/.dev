@@ -34,3 +34,11 @@ proven.
 ## Which ticket needs it
 
 HostTakeover (waits for it), then HostAdminCheck.
+
+*Closed 2026-12-14 by the owner: every step passed. adminSys-secrets holds HTB1 and MOLO1 and shows
+only `\0GITCRYPT` blobs on its remote; the mount at `secrets/` is locked, then unlocked with the
+re-exported key; `asys hosts list` and `env --write` work; `ssh $HTB1` and `ssh $MOLO1` reach
+their hosts by key. Found on the way: HTB1 had no key for its login (installed with ssh-copy-id,
+password auth only, because the agent's keys exceeded the server's authentication tries); and
+`$HTB1` and `$MOLO1` carry the address only, so the `login` and `port` of `hosts.toml` are not
+used by `ssh $NAME` (open point 12 of the roadmap [TowardsHTBS](../../Roadmap/TowardsHTBS_Roadmap.md)).*

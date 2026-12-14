@@ -57,9 +57,8 @@ adminSys. It is the owner's compass**, and the only channel towards the other pr
 ticket. DEV1, through the dependency tickets once transferred.
 
 **What you need to do with it.** Start only a `ready` ticket. This week:
-- HostLevels and HostInventory are done. The owner writes the hosts' addresses into
-  `adminSys-secrets` and proves the first unlock (short ticket secrets-first-unlock); then DEV2
-  starts HostTakeover.
+- HostLevels, HostInventory and the first unlock of `adminSys-secrets` are done: `$HTB1` and
+  `$MOLO1` reach their hosts. DEV2 starts HostTakeover.
 - `transfer ticket` moves the three step-0 requests to cawaqsviz, sshKeyGen and HTBS.
 
 ```mermaid
@@ -119,9 +118,9 @@ graph TD
     classDef done fill:#2E7D32,color:#fff,stroke:#111,stroke-width:2px;
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
-    class PR,HL,HI done;
-    class SU,D01,D02,RC,OIM,IP,GPG ready;
-    class D03,PC,HT,HC,HLK,GL,HR,AT,CK waiting;
+    class PR,HL,HI,SU done;
+    class HT,D01,D02,RC,OIM,IP,GPG ready;
+    class D03,PC,HC,HLK,GL,HR,AT,CK waiting;
 ```
 
 *State of 2026-12-14. Green: done (archived). Blue: ready (all it waits for is archived). Grey:
@@ -182,8 +181,8 @@ DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
 |---|---|---|---|---|---|---|
 | [HostLevels](../archive/20261214_HostLevels_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.4.0, 2026-12-14) | — | G1 (its F0): htbs-poc-on-htb1 point 1; G2: HostTakeover | ORX, DEVX, USRX per twin, declared by hand; `/var`, `/data`, `/home/<login>/twin` |
 | [HostInventory](../archive/20261214_HostInventory_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.5.0, 2026-12-14; adminSys-secrets created by the owner the same day) | — (unlocks by hand until git-crypt-keys) | HostTakeover | the secrets repository, git-crypt, mounted at `secrets/`; HTB1 and MOLO1 in it, reached as `$HTB1`, `$MOLO1` |
-| [secrets-first-unlock](../shortTickets/secrets-first-unlock.md) (short ticket) | adminSys | DEV2 | ready | — (the owner's hand) | HostTakeover | the real addresses of HTB1 and MOLO1 in `hosts.toml` and their `hosts/<NAME>.toml`, not written yet (owner, 2026-12-14); the mount, the first unlock, `$HTB1` and `$MOLO1`; proves HostInventory's rows 1 and 3 |
-| [HostTakeover](../openTickets/HT-BETA_1-3_DEV2_HostTakeover_DevPlanTicket.md) | adminSys | DEV2 | waiting | secrets-first-unlock (G2 reached) | G3: the run of record of step 0; G4: MOLO1 | HTB1 taken over without breaking DEV1's work, MOLO1 installed, the data plan `docs/06` |
+| [secrets-first-unlock](../archive/.closedUserTicket/20261214_secrets-first-unlock.md) (short ticket) | adminSys | DEV2 | done (closed 2026-12-14) | — | HostTakeover | HTB1 and MOLO1 in `adminSys-secrets`, encrypted on the remote; the mount unlocked; `$HTB1` and `$MOLO1` reach their hosts by key; proved HostInventory's rows 1 and 3 |
+| [HostTakeover](../openTickets/HT-BETA_1-3_DEV2_HostTakeover_DevPlanTicket.md) | adminSys | DEV2 | ready | — (G2 reached, secrets-first-unlock closed) | G3: the run of record of step 0; G4: MOLO1 | HTB1 taken over without breaking DEV1's work, MOLO1 installed, the data plan `docs/06` |
 | [HostAdminCheck](../openTickets/HT-BETA_1-5_ORX_HostAdminCheck_DevPlanTicket.md) | adminSys | ORX | waiting | HostLevels, HostInventory, HostTakeover | G6: step 2 | the check of step 1 |
 
 ### Step 2 — HTBS gated by atCGS (2027)
@@ -275,3 +274,8 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 10. **The HTBS release version** is HTBS's choice (htbs-gated-release, point 4).
 11. **Not on this road**: sshKeyGen's GitIdentities, atCGS's papers, the laptops (never
     administered by adminSys).
+12. **`$HTB1` and `$MOLO1` carry the address only.** `asys hosts env` exports the address, so
+    `ssh $HTB1` uses the local login and port 22, and ignores the `login` and `port` of
+    `hosts.toml`. It works today because the local login is accepted on both hosts (or set by
+    `~/.ssh/config`). HostTakeover decides: export `login@address`, or wait for genkey's `Host`
+    blocks (git-crypt-keys, point 3). Found while closing secrets-first-unlock (2026-12-14).
