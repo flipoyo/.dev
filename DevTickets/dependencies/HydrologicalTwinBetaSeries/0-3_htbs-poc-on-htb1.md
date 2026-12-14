@@ -74,4 +74,4 @@ rounding, and whose sensitive data never leave a host in clear.
 adminSys's PocCheck checks every point. Points 2 and 4 can be developed now on HTB1 as it is.
 Point 1 waits for adminSys's HostLevels to freeze the table above with its exact group names (gate
 G1). The run of record waits for HTB1's final layout (gate G3), and point 3 on MOLO1 waits for MOLO1
-to be installed (gate G4). Point 5 waits for sshKeyGen's `git-crypt-keys`.
+to be installed (gate G4). Point 5 no longer waits: sshKeyGen's `git-crypt-keys` is implemented.

@@ -12,6 +12,10 @@
 > work in the proof of concept, with its keys kept by sshKeyGen. Dependency tickets are one per
 > project and step.
 >
+> **Updated 2026-12-15 (owner).** `git-crypt-keys` is implemented in sshKeyGen: its dependency
+> ticket is closed here (`archive/.closedUserTicket/20261215_git-crypt-keys.md`) and its row is `done`.
+> htbs-poc-on-htb1 point 5 no longer waits; HostInventory may switch its unlock to genkey.
+>
 > **Updated 2026-12-14 (owner).** HtbsPixiRebalance ran in HTBS and is archived there (HTBS 0.3.0,
 > `20261214_HtbsPixiRebalance_DevPlanTicket.md`): its row is `done` and htbs-poc-on-htb1 no longer
 > waits for it.
@@ -59,7 +63,7 @@ ticket. DEV1, through the dependency tickets once transferred.
 **What you need to do with it.** Start only a `ready` ticket. This week:
 - HostLevels, HostInventory and the first unlock of `adminSys-secrets` are done: `$HTB1` and
   `$MOLO1` reach their hosts. DEV2 starts HostTakeover.
-- `transfer ticket` moves the three step-0 requests to cawaqsviz, sshKeyGen and HTBS.
+- git-crypt-keys is done in sshKeyGen. `transfer ticket` moves the two remaining step-0 requests to cawaqsviz and HTBS.
 
 ```mermaid
 graph TD
@@ -118,8 +122,8 @@ graph TD
     classDef done fill:#2E7D32,color:#fff,stroke:#111,stroke-width:2px;
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
-    class PR,HL,HI,SU done;
-    class HT,D01,D02,RC,OIM,IP,GPG ready;
+    class PR,HL,HI,SU,D02 done;
+    class HT,D01,RC,OIM,IP,GPG ready;
     class D03,PC,HC,HLK,GL,HR,AT,CK waiting;
 ```
 
@@ -171,16 +175,16 @@ DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
 |---|---|---|---|---|---|---|
 | HtbsPixiRebalance | HTBS | DEV1 | done (archived in HTBS, 2026-12-14) | — | htbs-poc-on-htb1, point 1 (both edit HTBS's `.cgs`): now free | a clean HTBS install: HTAS and cgitsync from pixi at pinned versions, cawaqs at `cawaqs-4.4.3`, 28 repositories (HTBS 0.3.0) |
 | [0-1 cawaqsviz-to-htbs](../dependencies/cawaqsviz/0-1_cawaqsviz-to-htbs.md) | cawaqsviz | DEV1 | ready | transfer (target to be given by the owner) | PocCheck | cawaqsviz on a laptop shows the twin on HTB1; DEV1 is on it |
-| [0-2 git-crypt-keys](../dependencies/sshKeyGen/0-2_git-crypt-keys.md) | sshKeyGen | DEV4 | ready | transfer | htbs-poc-on-htb1 point 5; HostInventory's unlock by genkey | the git-crypt keys in the UniversalKey (symmetric for now), `genkey crypt-unlock`, a host's address read from `secrets/hosts.toml`; the order HostLevelKeys before GitIdentities may be revisited |
-| [0-3 htbs-poc-on-htb1](../dependencies/HydrologicalTwinBetaSeries/0-3_htbs-poc-on-htb1.md) | HTBS | DEV1 | waiting | transfer. Point 1: G1 (reached). Points 2 and 4: may start now, run of record at G3. Point 3: G4 for MOLO1. Point 5: git-crypt-keys | PocCheck | 1 the `.cgs` in the layout; 2 `pixi run htas` / `htas-dev` then `pixi run cgitsync`; 3 recomposed on a laptop and MOLO1; 4 the grade of each `.bin`; 5 sensitive data in a git-crypt repository |
-| [PocCheck](../openTickets/HT-BETA_1-4_ORX_PocCheck_DevPlanTicket.md) | adminSys | ORX | waiting | the three step-0 requests reported done; G3 | G5 | the check of step 0 |
+| [git-crypt-keys](../archive/.closedUserTicket/20261215_git-crypt-keys.md) | sshKeyGen | DEV4 | done (implemented in sshKeyGen, closed here 2026-12-15, never transferred) | — | htbs-poc-on-htb1 point 5 (free); HostInventory's unlock by genkey | the git-crypt keys in the UniversalKey (symmetric for now), `genkey crypt-unlock`, a host's address read from `secrets/hosts.toml`; the order HostLevelKeys before GitIdentities may be revisited |
+| [0-3 htbs-poc-on-htb1](../dependencies/HydrologicalTwinBetaSeries/0-3_htbs-poc-on-htb1.md) | HTBS | DEV1 | waiting | transfer. Point 1: G1 (reached). Points 2 and 4: may start now, run of record at G3. Point 3: G4 for MOLO1. Point 5: free (git-crypt-keys done) | PocCheck | 1 the `.cgs` in the layout; 2 `pixi run htas` / `htas-dev` then `pixi run cgitsync`; 3 recomposed on a laptop and MOLO1; 4 the grade of each `.bin`; 5 sensitive data in a git-crypt repository |
+| [PocCheck](../openTickets/HT-BETA_1-4_ORX_PocCheck_DevPlanTicket.md) | adminSys | ORX | waiting | the two open step-0 requests (cawaqsviz, HTBS) reported done; G3 | G5 | the check of step 0 |
 
 ### Step 1 — HostAdmin (in parallel with step 0)
 
 | Ticket | Project | Role | Status | Waits for | Unblocks | What the goal needs from it |
 |---|---|---|---|---|---|---|
 | [HostLevels](../archive/20261214_HostLevels_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.4.0, 2026-12-14) | — | G1 (its F0): htbs-poc-on-htb1 point 1; G2: HostTakeover | ORX, DEVX, USRX per twin, declared by hand; `/var`, `/data`, `/home/<login>/twin` |
-| [HostInventory](../archive/20261214_HostInventory_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.5.0, 2026-12-14; adminSys-secrets created by the owner the same day) | — (unlocks by hand until git-crypt-keys) | HostTakeover | the secrets repository, git-crypt, mounted at `secrets/`; HTB1 and MOLO1 in it, reached as `$HTB1`, `$MOLO1` |
+| [HostInventory](../archive/20261214_HostInventory_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.5.0, 2026-12-14; adminSys-secrets created by the owner the same day) | — (unlocks by hand; genkey now can, git-crypt-keys done) | HostTakeover | the secrets repository, git-crypt, mounted at `secrets/`; HTB1 and MOLO1 in it, reached as `$HTB1`, `$MOLO1` |
 | [secrets-first-unlock](../archive/.closedUserTicket/20261214_secrets-first-unlock.md) (short ticket) | adminSys | DEV2 | done (closed 2026-12-14) | — | HostTakeover | HTB1 and MOLO1 in `adminSys-secrets`, encrypted on the remote; the mount unlocked; `$HTB1` and `$MOLO1` reach their hosts by key; proved HostInventory's rows 1 and 3 |
 | [HostTakeover](../openTickets/HT-BETA_1-3_DEV2_HostTakeover_DevPlanTicket.md) | adminSys | DEV2 | ready | — (G2 reached, secrets-first-unlock closed) | G3: the run of record of step 0; G4: MOLO1 | HTB1 taken over without breaking DEV1's work, MOLO1 installed, the data plan `docs/06` |
 | [HostAdminCheck](../openTickets/HT-BETA_1-5_ORX_HostAdminCheck_DevPlanTicket.md) | adminSys | ORX | waiting | HostLevels, HostInventory, HostTakeover | G6: step 2 | the check of step 1 |
@@ -251,15 +255,14 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 
 ## 7. Points still open
 
-1. **Seven dependency tickets wait for `transfer ticket`.**
-   - Step 0, three: cawaqsviz (`0-1`, whose Operating Space the owner names at transfer),
-     sshKeyGen (`0-2`), HTBS (`0-3`). Transfer them first: DEV1 and DEV4 need them this week.
+1. **Six dependency tickets wait for `transfer ticket`.**
+   - Step 0, two: cawaqsviz (`0-1`, whose Operating Space the owner names at transfer) and
+     HTBS (`0-3`). Transfer them first: DEV1 needs them this week. (`0-2` git-crypt-keys is done.)
    - Step 2, four: HTBS, atCGS, ComplexGitSync, sshKeyGen.
 2. **RolesClarification's D2** (atCGS) asks the spelling ORX, DEVX, USRX. The owner used it for
    step 1 on 2026-12-14. Answer it the same way in atCGS's W0, or HostLevels's names change.
 3. **sshKeyGen's order of work.** GitIdentities waits for HostLevelKeys there (owner, 2026-12-13).
-   HostLevelKeys is step 2 here, and git-crypt-keys is step 0. sshKeyGen re-ranks once the request
-   is transferred.
+   HostLevelKeys is step 2 here, and git-crypt-keys (step 0) is done. sshKeyGen re-ranks the rest.
 4. **cawaqs on AlmaLinux.** If the pipeline does not build or run on the RHEL family, a step-0
    request for cawaqs is written (`0-4`).
 5. **HTAS.** If HTAS cannot write where the data places say, HTBS asks HTAS in its own channel
@@ -278,4 +281,4 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
     `ssh $HTB1` uses the local login and port 22, and ignores the `login` and `port` of
     `hosts.toml`. It works today because the local login is accepted on both hosts (or set by
     `~/.ssh/config`). HostTakeover decides: export `login@address`, or wait for genkey's `Host`
-    blocks (git-crypt-keys, point 3). Found while closing secrets-first-unlock (2026-12-14).
+    blocks (genkey, git-crypt-keys point 3). Found while closing secrets-first-unlock (2026-12-14).

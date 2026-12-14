@@ -51,3 +51,5 @@ separately (`git-crypt-gpg`).
   plain `git-crypt unlock` and switches to genkey once points 1 and 3 exist.
 - adminSys's PocCheck checks the unlocked repositories on HTB1.
 - HTBS's request `htbs-poc-on-htb1` (point 5) waits for points 1 and 2.
+
+*Closed 2026-12-15: implemented in sshKeyGen (owner). Never transferred from here; dropped from dependencies/sshKeyGen/.*
