@@ -115,13 +115,13 @@ graph TD
     classDef done fill:#2E7D32,color:#fff,stroke:#111,stroke-width:2px;
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
-    class PR done;
-    class D01,D02,HL,HI,RC,OIM,IP,GPG ready;
+    class PR,HL done;
+    class D01,D02,HI,RC,OIM,IP,GPG ready;
     class D03,PC,HT,HC,HLK,GL,HR,AT,CK waiting;
 ```
 
 *State of 2026-12-14. Green: done (archived). Blue: ready (all it waits for is archived). Grey:
-waiting. Only HtbsPixiRebalance is done (archived in HTBS); atCGS's DevSpecConformity, which RolesClarification
+waiting. HtbsPixiRebalance (archived in HTBS) and HostLevels (archived here, adminSys 0.4.0) are done; atCGS's DevSpecConformity, which RolesClarification
 waited for, was archived in atCGS on 2026-12-13. `0-N`, `2-N`: a dependency ticket of adminSys,
 not yet transferred, with its step and its rank. HTBS's and atCGS's step-2 requests depend on each
 other point by point, hence the edges both ways.*
@@ -169,16 +169,16 @@ DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
 | HtbsPixiRebalance | HTBS | DEV1 | done (archived in HTBS, 2026-12-14) | — | htbs-poc-on-htb1, point 1 (both edit HTBS's `.cgs`): now free | a clean HTBS install: HTAS and cgitsync from pixi at pinned versions, cawaqs at `cawaqs-4.4.3`, 28 repositories (HTBS 0.3.0) |
 | [0-1 cawaqsviz-to-htbs](../dependencies/cawaqsviz/0-1_cawaqsviz-to-htbs.md) | cawaqsviz | DEV1 | ready | transfer (target to be given by the owner) | PocCheck | cawaqsviz on a laptop shows the twin on HTB1; DEV1 is on it |
 | [0-2 git-crypt-keys](../dependencies/sshKeyGen/0-2_git-crypt-keys.md) | sshKeyGen | DEV4 | ready | transfer | htbs-poc-on-htb1 point 5; HostInventory's unlock by genkey | the git-crypt keys in the UniversalKey (symmetric for now), `genkey crypt-unlock`, a host's address read from `secrets/hosts.toml`; the order HostLevelKeys before GitIdentities may be revisited |
-| [0-3 htbs-poc-on-htb1](../dependencies/HydrologicalTwinBetaSeries/0-3_htbs-poc-on-htb1.md) | HTBS | DEV1 | waiting | transfer. Point 1: G1. Points 2 and 4: may start now, run of record at G3. Point 3: G4 for MOLO1. Point 5: git-crypt-keys | PocCheck | 1 the `.cgs` in the layout; 2 `pixi run htas` / `htas-dev` then `pixi run cgitsync`; 3 recomposed on a laptop and MOLO1; 4 the grade of each `.bin`; 5 sensitive data in a git-crypt repository |
+| [0-3 htbs-poc-on-htb1](../dependencies/HydrologicalTwinBetaSeries/0-3_htbs-poc-on-htb1.md) | HTBS | DEV1 | waiting | transfer. Point 1: G1 (reached). Points 2 and 4: may start now, run of record at G3. Point 3: G4 for MOLO1. Point 5: git-crypt-keys | PocCheck | 1 the `.cgs` in the layout; 2 `pixi run htas` / `htas-dev` then `pixi run cgitsync`; 3 recomposed on a laptop and MOLO1; 4 the grade of each `.bin`; 5 sensitive data in a git-crypt repository |
 | [PocCheck](../openTickets/HT-BETA_1-4_ORX_PocCheck_DevPlanTicket.md) | adminSys | ORX | waiting | the three step-0 requests reported done; G3 | G5 | the check of step 0 |
 
 ### Step 1 — HostAdmin (in parallel with step 0)
 
 | Ticket | Project | Role | Status | Waits for | Unblocks | What the goal needs from it |
 |---|---|---|---|---|---|---|
-| [HostLevels](../openTickets/HT-BETA_1-1_DEV2_HostLevels_DevPlanTicket.md) | adminSys | DEV2 | ready | — | G1 (its F0): htbs-poc-on-htb1 point 1; G2: HostTakeover | ORX, DEVX, USRX per twin, declared by hand; `/var`, `/data`, `/home/<login>/twin` |
+| [HostLevels](../archive/20261214_HostLevels_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.4.0, 2026-12-14) | — | G1 (its F0): htbs-poc-on-htb1 point 1; G2: HostTakeover | ORX, DEVX, USRX per twin, declared by hand; `/var`, `/data`, `/home/<login>/twin` |
 | [HostInventory](../openTickets/HT-BETA_1-2_DEV2_HostInventory_DevPlanTicket.md) | adminSys | DEV2 | ready | — (unlocks by hand until git-crypt-keys) | HostTakeover | the secrets repository, git-crypt, mounted at `secrets/`; HTB1 and MOLO1 in it, reached as `$HTB1`, `$MOLO1` |
-| [HostTakeover](../openTickets/HT-BETA_1-3_DEV2_HostTakeover_DevPlanTicket.md) | adminSys | DEV2 | waiting | G2; HostInventory | G3: the run of record of step 0; G4: MOLO1 | HTB1 taken over without breaking DEV1's work, MOLO1 installed, the data plan `docs/06` |
+| [HostTakeover](../openTickets/HT-BETA_1-3_DEV2_HostTakeover_DevPlanTicket.md) | adminSys | DEV2 | waiting | HostInventory (G2 reached) | G3: the run of record of step 0; G4: MOLO1 | HTB1 taken over without breaking DEV1's work, MOLO1 installed, the data plan `docs/06` |
 | [HostAdminCheck](../openTickets/HT-BETA_1-5_ORX_HostAdminCheck_DevPlanTicket.md) | adminSys | ORX | waiting | HostLevels, HostInventory, HostTakeover | G6: step 2 | the check of step 1 |
 
 ### Step 2 — HTBS gated by atCGS (2027)
@@ -202,8 +202,8 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 
 | Gate | Step | Reached when | Opens | Reached on |
 |---|---|---|---|---|
-| **G1** data places frozen | 1 → 0 | HostLevels's F0 committed (AdditionalSpecs §8.13) | htbs-poc-on-htb1 point 1; HostLevels wave A | — |
-| **G2** levels released | 1 | HostLevels archived | HostTakeover | — |
+| **G1** data places frozen | 1 → 0 | HostLevels's F0 committed (AdditionalSpecs §8.13) | htbs-poc-on-htb1 point 1; HostLevels wave A | 2026-12-14 |
+| **G2** levels released | 1 | HostLevels archived | HostTakeover | 2026-12-14 |
 | **G3** HTB1 administered | 1 → 0 | HostTakeover's Gate A | the run of record of htbs-poc-on-htb1, in the final layout | — |
 | **G4** MOLO1 administered | 1 → 0 | HostTakeover archived | htbs-poc-on-htb1 point 3 on MOLO1; HostAdminCheck | — |
 | **G5** proof of concept graded | 0 | PocCheck archived | step 0 done; htbs-gated-release point 2 builds on its grading | — |

@@ -1,3 +1,5 @@
+> **Done — 2026-12-14, adminSys 0.4.0.** Implemented as planned, with the owner answers D1 (a), D2 (c) `devx-<account>`, D3 (a), D4 (a) with a traverse-only ACL on the home, D5 (b) locked accounts, D6 (a). Tested on fakes only; HostTakeover proves it on HTB1 and MOLO1. Gates G1 and G2 reached.
+
 # HostLevels — ORX, DEVX and USRX declared by hand on a host, per twin, with data in /var, /data and /home/<usr>/twin
 
 *Created: 2026-12-14*
