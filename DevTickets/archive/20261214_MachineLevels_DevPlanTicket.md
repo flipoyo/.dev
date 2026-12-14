@@ -1,3 +1,8 @@
+> **Dropped — 2026-12-14, owner's decision.** Superseded, never implemented. The roadmap TowardsHTBS was cut into three steps.
+> Wave A, with levels declared by hand and the three data places (`/var`, `/data`,
+> `/home/<usr>/twin`), is the plan HostLevels (step 1). Waves B and C, which read roles from atCGS
+> and sign ORX, are the plan GateLevels (step 2, 2027). Nothing of this plan was implemented.
+
 # MachineLevels — ORX, DEVX and USRX on a GATE, split per twin, read from atCGS and never widened
 
 *Created: 2026-12-13*

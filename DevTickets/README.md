@@ -57,7 +57,7 @@ private and writable.
 | `archive/` | Planning tickets whose work has landed, or that were dropped (opening with `> **Dropped — YYYY-MM-DD, owner's decision.** <why>`): `YYYYMMDD_<Name>_DevPlanTicket.md` | The agent, in the commit that finishes the work |
 | `archive/.closedUserTicket/` | Short tickets acted on: `YYYYMMDD_<name>.md` | The agent, when the request is satisfied |
 | `archive/.deepArchive/` | The immutable copy of each archived ticket, as it was the day it was archived | The agent, in the same change that archives it |
-| `dependencies/<OSp-name>/` | What another Operating Space must do, as a short ticket, until the owner says `transfer ticket` (TICKETLIFECYCLE §1.2). A ticket a roadmap lists is named `<NN>_<name>.md`, `<NN>` being its order on that road (owner, 2026-12-13) | The agent, never in the other Operating Space |
+| `dependencies/<OSp-name>/` | What another Operating Space must do, as a short ticket, until the owner says `transfer ticket` (TICKETLIFECYCLE §1.2). A ticket a roadmap lists is named `<step>-<rank>_<name>.md`: `<step>` is the roadmap's step (0, 1 or 2), `<rank>` its order within that step. There is one ticket per project and step, holding in numbered points all that project must do in it (owner, 2026-12-14; it replaces the `<NN>_` of 2026-12-13) | The agent, never in the other Operating Space |
 | `Roadmap/` | A roadmap, when several roles share a goal (TICKETLIFECYCLE §8); listed in §4 | The owner command `plan` |
 
 `DevTickets/` holds nothing else. The list of open tickets is the sorted
@@ -100,7 +100,7 @@ In this project:
 
 | Roadmap | Goal | ORX held by |
 |---|---|---|
-| [TowardsHTBS](Roadmap/TowardsHTBS_Roadmap.md) | The first HydrologicalTwinBetaSeries release, on a GATE administered by adminSys, in the atCGS ecosystem (the seven steps of atCGS's note Road to HTBS) | the owner, who holds every role |
+| [TowardsHTBS](Roadmap/TowardsHTBS_Roadmap.md) | The first HydrologicalTwinBetaSeries release, on hosts administered by adminSys, in the atCGS ecosystem. In three steps since 2026-12-14: 0, the proof of concept of a distributed twin on HTB1 (early January 2027); 1, HostAdmin, in parallel; 2, HTBS gated by atCGS (2027) | the owner. DEV1 is a second person; the owner holds DEV2 to DEV4 |
 
 A roadmap here is the owner's compass and lands only in adminSys, even when it spans other
 projects. Towards them, the only channel is `dependencies/<project>/` (owner, 2026-12-13).

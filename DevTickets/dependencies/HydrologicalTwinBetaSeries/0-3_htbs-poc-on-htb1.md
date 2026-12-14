@@ -1,0 +1,77 @@
+# htbs-poc-on-htb1 — the proof of concept of a distributed twin: HTBS drives HTAS and cawaqs on HTB1, records each state, recomposes it elsewhere, grades the .bin, and keeps its sensitive data in a git-crypt repository
+
+*Created: 2026-12-14*
+
+*From: adminSys, roadmap TowardsHTBS, step 0 (the proof of concept of a distributed twin, early
+January 2027)*
+
+## What is needed
+
+**1. The `.cgs` puts each piece of data where the host's levels protect it.** On a host
+administered by adminSys there are three levels: **ORX** (runs the host), **DEVX** (develops one
+twin) and **USRX** (uses one twin). Each twin has its own DEVX and USRX groups. The data of a twin
+sit in three places:
+
+| Place | Holds | Who |
+|---|---|---|
+| `/var/twin/<account>` | sensitive data | the twin's account, under ORX; never DEVX or USRX |
+| `/data/twin/<account>` | development data, and the outputs the pipeline publishes (`.bin`) | the twin's DEVX group; **no USRX access** |
+| `/home/<login>/twin/<account>` | the twin's answer to a person (the HTAS API answer) | the twin writes, the person reads |
+
+Write `htbs-dev-beta.cgs`, the only kind of install on a host (`<project>-dev-<branch>.cgs`), so
+that each mount and each output follows that table. The pipeline runs as the twin's account,
+called by the ORX account. DVC credentials stay in `.dvc/config.local`. If HTAS cannot write where
+the table says, HTBS asks HTAS in HTAS's own channel. HTBS's plan HtbsPixiRebalance edits the same
+`.cgs` files: HTBS orders the two.
+
+**2. Each change of state is a State.** HTBS drives HTAS, which orchestrates a cawaqs pipeline
+that regenerates the `.bin`. Every change is captured the same way, with pixi tasks (owner,
+2026-12-14): a sequence of `pixi run htas` or `pixi run htas-dev`, then `pixi run cgitsync ...` for
+the new state. Name these tasks in HTBS's `pixi.toml`, so that a sequence is one command a person
+can repeat. Each sequence leaves one State in the twin's `.memory`, naming the `.bin` it made, and
+the State is pushed to the private remote.
+
+**3. A State is recomposed elsewhere.** The same Operating Space is rebuilt from a State recorded
+on HTB1, first on an Ubuntu laptop, then on MOLO1 (Debian). Say whether the `.bin` are fetched
+from the DVC remote or regenerated there; regenerating is what point 4 compares.
+
+**4. Each `.bin` is graded** against the original made on Ubuntu (owner, 2026-12-14):
+
+| Grade | When |
+|---|---|
+| **premium twin** | bit for bit identical |
+| **accepted twin** | not identical, but the measured distance is under a threshold that accepts rounding errors |
+| **twin in progress** | otherwise |
+
+Choose the distance and the threshold, write them in HTBS's spec with their reason, and make the
+comparison a pixi task that prints each `.bin`'s grade, and its distance when not bit for bit.
+
+**5. The sensitive data are in a git-crypt repository.** The twin's sensitive data, the ones that
+go to `/var/twin/<account>`, live in a Git repository encrypted with git-crypt, mounted by
+`htbs-dev-beta.cgs`. On HTB1, and on each machine that recomposes a State, the twin's account
+unlocks it with sshKeyGen (`genkey`, which keeps the git-crypt key in the UniversalKey; request
+`git-crypt-keys` to sshKeyGen). cgitsync already guards such a repository: `status` shows it
+`locked` or `unlocked`, and nothing in clear is pushed under an encrypted path. The encryption on
+disk of the DVC data is for later (step 2).
+
+**Done when:**
+- HTBS installed on HTB1 from `htbs-dev-beta.cgs` puts nothing sensitive under `/data` or
+  `/home`;
+- a sequence run twice from the same inputs gives two States with the same `.bin` hashes;
+- a State is rebuilt on a laptop and on MOLO1;
+- the grading task's output is recorded with the State ids it compared;
+- the sensitive data's repository shows only `\0GITCRYPT` blobs on its remote, and `unlocked` in
+  `cgitsync status` on HTB1.
+
+## Why
+
+It is the proof of concept of HTBS the owner wants for early January 2027: a twin whose changes of
+state are recorded, recomposed on any machine of the infrastructure, compared bit for bit or within
+rounding, and whose sensitive data never leave a host in clear.
+
+## Which adminSys ticket needs it, and whether it waits
+
+adminSys's PocCheck checks every point. Points 2 and 4 can be developed now on HTB1 as it is.
+Point 1 waits for adminSys's HostLevels to freeze the table above with its exact group names (gate
+G1). The run of record waits for HTB1's final layout (gate G3), and point 3 on MOLO1 waits for MOLO1
+to be installed (gate G4). Point 5 waits for sshKeyGen's `git-crypt-keys`.

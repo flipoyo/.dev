@@ -1,3 +1,9 @@
+> **Dropped — 2026-12-14, owner's decision.** Superseded, never implemented. The roadmap TowardsHTBS was cut into three steps.
+> Wave A becomes the plan HostTakeover (step 1): HTB1 (AlmaLinux) is already installed and runs
+> HTAS, so it is taken over rather than installed, and MOLO1 (Debian) follows, without waiting for
+> a container proof. Wave B (persons from atCGS, the operator's level, keys per level) moves to
+> the plan GateLevels (step 2, 2027). Nothing of this plan was implemented.
+
 # FirstGate — the first real GATE, administered by asys, hosting the HTBS twin
 
 *Created: 2026-12-13*

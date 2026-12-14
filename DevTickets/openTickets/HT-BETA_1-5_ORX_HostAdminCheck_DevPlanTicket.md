@@ -1,0 +1,82 @@
+# HostAdminCheck — check step 1: HTB1 and MOLO1 administered by asys, levels per twin, data in place, addresses hidden
+
+*Created: 2026-12-14*
+
+*Branch: HT-BETA*
+
+> **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), step 1, role ORX, its last ticket.
+> It waits for HostLevels, HostInventory and HostTakeover. Its archiving is the gate G6, which
+> opens step 2.
+
+## Abstract — read this first
+
+**The one-line version.** ORX checks step 1 as a whole, on the two hosts, after the three DEV2 plans
+are archived:
+- each host takes a fresh `asys plan` with nothing to do;
+- each twin's levels reach that twin only;
+- each kind of data sits where `docs/06` says;
+- `$HTB1` and `$MOLO1` work, and no address is in clear;
+- DEV1's work on HTB1 still runs.
+
+**What this document is.** The gates ORX marks for step 1 (§1), the check (§2), the lane (§3), the
+decisions for the owner (§4), what stays out (§5).
+
+**Why it exists.** Each DEV2 plan proves its own part. Only a check of the whole shows that step 2
+can start on administered hosts.
+
+**Who it is for.** The owner, who holds ORX.
+
+**What you need to do with it.** Pile 1, rank 5. At each review, mark G2, G3 and G4 in the roadmap.
+Run §2 once HostTakeover is archived.
+
+```mermaid
+graph LR
+    G2["G2 levels released<br/>HostLevels"] --> G3["G3 HTB1 administered"] --> G4["G4 MOLO1 administered<br/>HostTakeover"]
+    INV["HostInventory"] --> G3
+    G4 --> C["§2 the check<br/>G6: step 2 opens"]
+
+    classDef gate fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
+    class C gate;
+```
+
+---
+
+## 1. The gates of step 1
+
+| Gate | Reached when | Opens |
+|---|---|---|
+| **G1** data places frozen | HostLevels's F0 committed: AdditionalSpecs §8.13 | HTBS's `htbs-poc-on-htb1` point 1, HostLevels wave A |
+| **G2** levels released | HostLevels archived | HostTakeover |
+| **G3** HTB1 administered | HostTakeover's Gate A | the proof of concept in the final layout on HTB1 |
+| **G4** MOLO1 administered | HostTakeover archived | HTBS's `htbs-poc-on-htb1` point 3 on MOLO1, §2 |
+| **G6** hosts administered | this ticket archived | step 2: GateLevels |
+
+## 2. The check of step 1
+
+| # | Point | Evidence |
+|---|---|---|
+| 1 | Nothing left to do | a fresh `asys plan` on `$HTB1` and on `$MOLO1` ends `0 to add, 0 to change` |
+| 2 | Levels per twin | on HTB1, with HTAS and HTBS declared, a DEVX of one twin is refused a write in the other's `/data/twin/<account>`; a USRX is refused a read of either |
+| 3 | Data in place | `docs/06-data-on-a-host.md` matches `ls -l` and `getfacl` of every place on both hosts |
+| 4 | Addresses hidden | in the secrets repository, `git-crypt status -e` lists `hosts.toml` and the declarations; `cgitsync status` shows it `unlocked` on the admin's machine only; `bin/sys check-public` clean |
+| 5 | DEV1's work runs | DEV1 confirms that HTAS on HTB1 answers as before the takeover |
+| 6 | One install path | both hosts were reached from `asys-dev-beta.cgs` only, as the CHANGELOG's *Ran on* says |
+
+## 3. The lane
+
+**One lane, on purpose**: every line writes the roadmap and §2 of this ticket.
+
+| Lane | Waits for | Owns | Delivers |
+|---|---|---|---|
+| **C1** check | HostLevels, HostInventory and HostTakeover archived | `DevTickets/Roadmap/TowardsHTBS_Roadmap.md`, this ticket | §2 quoted, G6 marked, this ticket archived |
+
+## 4. Decisions for the owner
+
+- **D1 — Where the check is recorded for others.** Options: (a) only here; (b) here and in
+  adminSys's CHANGELOG under *Ran on*. *Recommendation: (b), hosts named `$HTB1` and `$MOLO1`.*
+  **Blocks:** C1.
+
+## 5. Out of scope
+
+- The proof of concept itself: PocCheck.
+- atCGS, signed ORX, keys per level: step 2.

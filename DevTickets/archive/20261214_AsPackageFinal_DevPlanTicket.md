@@ -1,3 +1,9 @@
+> **Dropped — 2026-12-14, owner's decision.** Too costly and roundabout for the real need.
+> Containers come back later, in a plan of their own. `asys` is proven on the real hosts instead,
+> HTB1 (AlmaLinux) and MOLO1 (Debian), by the plan HostTakeover. A parity line it needs there
+> (upgrade, index refresh, extra repositories, jail file, missing package) is a defect of that
+> run, written then as a short ticket. Nothing of this plan was implemented.
+
 # AsPackageFinal — finish AsPackage: make `asys` do what `bin/sys base` does, and prove it on a container of each family
 
 *Created: 2026-12-08*

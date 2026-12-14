@@ -2,12 +2,12 @@
 
 *Created: 2026-12-13*
 
-*From: adminSys, roadmap TowardsHTBS (step 7 of atCGS's note Road to HTBS)*
+*From: adminSys, roadmap TowardsHTBS, step 2 (2027): step 7 of atCGS's note Road to HTBS*
 
 ## What is needed
 
 - atCGS will route `verified` through `InclusionProof` and `omniscience verify` before an HTBS
-  State is published (atCGS's own request `verify-before-publishing`). On the ComplexGitSync side:
+  State is published (atCGS's own request `htbs-on-atcgs`, point 3). On the ComplexGitSync side:
   `verify` answers from `OperatingSpace.inclusion_proof` (RFC 9162, already in `MerkleRoot`), so a
   node checks one State without the whole ledger.
 - If this already works as atCGS needs it, close this request with the command that shows it.

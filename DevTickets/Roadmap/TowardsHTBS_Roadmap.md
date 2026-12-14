@@ -1,92 +1,125 @@
-# TowardsHTBS — the first HydrologicalTwinBetaSeries release, on servers administered by adminSys
+# TowardsHTBS — a distributed twin in three steps: the pipeline proof, host administration, then HTBS gated by atCGS
 
 *Created: 2026-12-13*
 
 *Branch: HT-BETA*
 
+> **Rewritten 2026-12-14 (owner, request
+> [three-step-roadmap](../archive/.closedUserTicket/20261214_three-step-roadmap.md)).** The road is
+> cut into three steps. Steps 0 and 1 run in parallel towards a proof of concept of a distributed
+> twin in early January 2027. Step 2, HTBS gated by an operational atCGS, is for 2027.
+> AsPackageFinal is dropped, and MachineLevels and FirstGate are split. A git-crypt repository must
+> work in the proof of concept, with its keys kept by sshKeyGen. Dependency tickets are one per
+> project and step.
+
 ## Abstract — read this first
 
-**The one-line version.** The road from today to a first release of HydrologicalTwinBetaSeries
-(HTBS) that runs on a GATE administered by adminSys. It is an Operating Space of ComplexGitSync
-dedicated to hydrology, entered through atCGS and reached with keys from sshKeyGen. The goal is
-reached when the seven steps of atCGS's note *Road to HTBS* (2026-12-11) are done and the release
-tag runs on the GATE. Five projects take part; one person, the owner, holds every role.
+**The one-line version.** The goal is unchanged: a first release of HydrologicalTwinBetaSeries
+(HTBS) that runs on hosts administered by adminSys, in the atCGS ecosystem. The road to it has three
+steps:
+- **Step 0, the top priority.** The proof of concept on HTB1 (AlmaLinux), where DEV1 already runs
+  HTAS:
+  - cawaqsviz reaches the twin from a laptop;
+  - HTBS drives HTAS and cawaqs, and cgitsync records each state;
+  - another machine recomposes the state;
+  - each `.bin` is graded **premium twin**, **accepted twin** or **twin in progress**;
+  - the twin's sensitive data sit in a git-crypt repository, whose key sshKeyGen keeps.
+- **Step 1, in parallel.** adminSys administers HTB1 and MOLO1 (Debian):
+  - ORX, DEVX and USRX declared by hand;
+  - installs from `-dev-` `.cgs` only;
+  - each piece of data in its place;
+  - the addresses in a secrets repository encrypted by git-crypt and mounted at `secrets/`.
+- **Step 2, in 2027.** atCGS operational: HTBS gated, roles read from atCGS, git-crypt in GPG mode,
+  the DVC data encrypted on disk, verification, the release.
 
-**What this document is.** The coordination plan of that goal (TICKETLIFECYCLE §8): the roles, the
-tickets of each project with their state, the gates, the shared files, the working rules and the
-points still open. It holds no design: each ticket holds its own.
+**What this document is.** The coordination plan of that goal (TICKETLIFECYCLE §8):
+- the roles;
+- the tickets of each project, with their state;
+- the gates;
+- the shared files;
+- the working rules;
+- the points still open.
 
-**Why it exists.** The work crosses adminSys, atCGS, ComplexGitSync, sshKeyGen and HTBS, and each
-waits for another. **This roadmap lives only in adminSys. It is the owner's compass**, and the
-only channel towards the other projects is `DevTickets/dependencies/<project>/` (owner,
-2026-12-13).
+It holds no design: each ticket holds its own.
 
-**Who it is for.** The owner, as ORX at each ticket review and as each DEV before starting a ticket.
+**Why it exists.** The work crosses adminSys, HTBS, cawaqsviz, sshKeyGen, atCGS and ComplexGitSync,
+and two people. Cutting it into steps takes atCGS off the critical path of the January proof of
+concept. Step 0 depends on HTBS, cawaqsviz and sshKeyGen. Step 1 depends on no other project: it
+unlocks the secrets repository by hand until sshKeyGen does it. **This roadmap lives only in
+adminSys. It is the owner's compass**, and the only channel towards the other projects is
+`DevTickets/dependencies/<project>/` (owner, 2026-12-13).
 
-**What you need to do with it.** Start only a `ready` ticket. The fastest way to unblock the road
-is open point 1: answer atCGS's RolesClarification D2. That opens G1, and with it MachineLevels and
-HostLevelKeys.
+**Who it is for.** The owner, as ORX at each review and as DEV2, DEV3 and DEV4 before starting a
+ticket. DEV1, through the dependency tickets once transferred.
+
+**What you need to do with it.** Start only a `ready` ticket. This week:
+- DEV2 starts HostLevels, whose F0 freezes the data places (G1), and HostInventory.
+- `transfer ticket` moves the three step-0 requests to cawaqsviz, sshKeyGen and HTBS.
 
 ```mermaid
 graph TD
-    subgraph ADS["adminSys: DEV1, ORX"]
-        ML["MachineLevels<br/>DEV1"]
-        APF["AsPackageFinal<br/>DEV1"]
-        FG["FirstGate<br/>DEV1"]
+    subgraph S0["Step 0: proof of concept on HTB1 (DEV1, DEV4, ORX)"]
+        PR["HtbsPixiRebalance<br/>HTBS"]
+        D01["0-1 cawaqsviz-to-htbs<br/>cawaqsviz"]
+        D02["0-2 git-crypt-keys<br/>sshKeyGen"]
+        D03["0-3 htbs-poc-on-htb1<br/>HTBS"]
+        PC["PocCheck<br/>ORX"]
+    end
+    subgraph S1["Step 1: HostAdmin (DEV2, ORX)"]
+        HL["HostLevels<br/>DEV2"]
+        HI["HostInventory<br/>DEV2"]
+        HT["HostTakeover<br/>DEV2"]
+        HC["HostAdminCheck<br/>ORX"]
+    end
+    subgraph S2["Step 2: HTBS gated by atCGS, 2027"]
+        RC["RolesClarification<br/>atCGS, DEV3"]
+        OIM["omniscience-identities-main<br/>atCGS, DEV3"]
+        IP["2-3 inclusion-proof-for-verify<br/>ComplexGitSync, DEV3"]
+        HLK["HostLevelKeys<br/>sshKeyGen, DEV4"]
+        GPG["2-4 git-crypt-gpg<br/>sshKeyGen, DEV4"]
+        GL["GateLevels<br/>DEV2"]
+        HR["2-1 htbs-gated-release<br/>HTBS, DEV1"]
+        AT["2-2 htbs-on-atcgs<br/>atCGS, DEV3"]
         CK["TowardsHtbsCheck<br/>ORX"]
     end
-    subgraph CGS["atCGS and ComplexGitSync: DEV2"]
-        DSC["DevSpecConformity"]
-        RC["RolesClarification<br/>2.1.0"]
-        OIM["omniscience-identities-main"]
-        VOC["dep 01: road-to-htbs-vocabulary"]
-        GL["dep 03: cawaqs-on-gitlab"]
-        USX["dep 04: usrx-on-htbs"]
-        VER["dep 07: verify-before-publishing"]
-        IP["dep 06: inclusion-proof-for-verify<br/>(ComplexGitSync)"]
-    end
-    subgraph SKG["sshKeyGen: DEV3"]
-        HLK["HostLevelKeys"]
-    end
-    subgraph HTB["HTBS: DEV4"]
-        PR["HtbsPixiRebalance"]
-        AG["dep 02: atcgs-gate"]
-        SC["dep 05: synthcase-on-gate"]
-        REL["dep 08: first-release"]
-    end
 
-    DSC --> RC
-    RC -->|"G1: D2 answered"| ML
-    RC -->|"G1"| HLK
-    ML -->|"G2: Gate A"| APF
-    APF -->|"G3"| FG
-    RC -->|"G4: 2.1.0"| ML
-    ML --> FG
-    HLK --> FG
-    OIM --> ML
-    FG -->|"G5"| AG
-    PR --> AG
-    AG --> GL
-    RC --> GL
-    GL -->|"G6"| USX
-    GL -->|"G6"| SC
-    ML --> USX
-    SC --> VER
-    IP --> VER
-    USX -->|"G7"| REL
-    VER -->|"G7"| REL
-    REL --> CK
-    VOC -.-> CK
+    HL -->|"G1: data places frozen"| D03
+    PR --> D03
+    D02 --> D03
+    D02 -.->|"replaces the manual unlock"| HI
+    HL -->|"G2"| HT
+    HI --> HT
+    HT -->|"G3: HTB1 administered"| D03
+    HT -->|"G4: MOLO1 administered"| D03
+    D01 --> PC
+    D03 --> PC
+    HT --> HC
+    HC -->|"G6"| GL
+    RC -->|"G7: atCGS 2.1.0"| GL
+    RC -->|"G7"| HLK
+    OIM --> GL
+    HLK --> GL
+    GL -->|"G8"| HR
+    PC -.->|"G5"| HR
+    HR --> AT
+    RC --> AT
+    AT -->|"G9, G10"| HR
+    IP --> AT
+    GPG --> CK
+    HR --> CK
 
     classDef done fill:#2E7D32,color:#fff,stroke:#111,stroke-width:2px;
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
-    class DSC,OIM,VOC,IP,PR ready;
-    class ML,APF,FG,CK,RC,GL,USX,VER,HLK,AG,SC,REL waiting;
+    class PR,D01,D02,HL,HI,RC,OIM,IP,GPG ready;
+    class D03,PC,HT,HC,HLK,GL,HR,AT,CK waiting;
 ```
 
-*State of 2026-12-13. Green: done (archived). Blue: ready (all it waits for is archived). Grey:
-waiting. Nothing is done yet. `dep NN:` is a dependency ticket of adminSys, not yet transferred, with its order on the road.*
+*State of 2026-12-14. Green: done (archived). Blue: ready (all it waits for is archived). Grey:
+waiting. Nothing on this road is done yet; atCGS's DevSpecConformity, which RolesClarification
+waited for, was archived in atCGS on 2026-12-13. `0-N`, `2-N`: a dependency ticket of adminSys,
+not yet transferred, with its step and its rank. HTBS's and atCGS's step-2 requests depend on each
+other point by point, hence the edges both ways.*
 
 ---
 
@@ -96,82 +129,110 @@ A role is a lane of work, not a person. Each ticket names one.
 
 | Role | Holds | Held by |
 |---|---|---|
-| **ORX** | The sync of the plans towards the goal: this roadmap, ticket reviews and ranks, the gates G1 to G7, archiving, and the last ticket, TowardsHtbsCheck | the owner |
-| **DEV1** | adminSys: the machine levels, the container proof, the first real GATE | the owner |
-| **DEV2** | atCGS, and the ComplexGitSync work the road needs | the owner |
-| **DEV3** | sshKeyGen: the keys per (server, level) | the owner |
-| **DEV4** | HydrologicalTwinBetaSeries: its gate, its resimulation, its release | the owner |
+| **ORX** | The sync of the plans towards the goal: this roadmap, ticket reviews and ranks, the gates G1 to G10, archiving, and the three checks: PocCheck, HostAdminCheck, TowardsHtbsCheck | the owner |
+| **DEV1** | HTBS and cawaqsviz: the proof of concept of step 0 on HTB1, and HTBS's part of step 2 | a second person, not the owner, who deployed HTAS on HTB1 |
+| **DEV2** | adminSys: host levels, the secrets repository and inventory, the takeover of HTB1 and MOLO1 (step 1), then GateLevels (step 2) | the owner |
+| **DEV3** | atCGS, and the ComplexGitSync work the road needs (step 2) | the owner |
+| **DEV4** | sshKeyGen: the git-crypt keys (step 0), then GPG mode and the keys per (host, level) (step 2) | the owner |
+
+ORX, DEV1 and DEV2 are also the names of the accounts of the proof of concept on HTB1. ORX and
+DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
 
 ## 2. How to read a ticket's name
 
-An adminSys ticket of this roadmap is named `HT-BETA_<priority>-<rank>_<ROLE>_<Name>_DevPlanTicket.md`
-(TICKETLIFECYCLE §2.4). Within one role, the rank is the order of work. A ticket of another
-project keeps the name it has there and is never renamed from here: its role exists only in this
-roadmap. A dependency ticket is `DevTickets/dependencies/<project>/<NN>_<name>.md` here until
-`transfer ticket` moves it into that project's `shortTickets/`. `<NN>` is its order on this road,
-counted across every project, from 01 to 08 (owner, 2026-12-13). Like a rank, it is a position,
-so prose cites the ticket by its `<name>` only. From then on its row cites the
-name it gets there.
+- **An adminSys ticket of this roadmap** is named `HT-BETA_<priority>-<rank>_<ROLE>_<Name>_DevPlanTicket.md`
+  (TICKETLIFECYCLE §2.4). The priority is `1` for steps 0 and 1, `2` for step 2 (stand-by until
+  2027). Within one role, the rank is the order of work.
+- **A dependency ticket** is `DevTickets/dependencies/<project>/<step>-<rank>_<name>.md` here,
+  until `transfer ticket` moves it into that project's `shortTickets/`.
+  - **One ticket per project and step**, holding in numbered points all that the project must do in
+    that step (owner, 2026-12-14).
+  - `<step>` is 0, 1 or 2; `<rank>` is its order within that step, across every project.
+  - `1-<rank>` is kept for work another project must do for step 1 alone, and none exists: what
+    step 1 needs from sshKeyGen is in its step-0 request.
+  - Like a rank, the prefix is a position, so prose cites the ticket by its `<name>`. From its
+    transfer on, its row cites the name it gets there.
+- **A ticket of another project** keeps its own name and is never renamed from here: its role
+  exists only in this roadmap.
 
 ## 3. The tickets
 
+### Step 0 — the proof of concept on HTB1 (top priority, early January 2027)
+
 | Ticket | Project | Role | Status | Waits for | Unblocks | What the goal needs from it |
 |---|---|---|---|---|---|---|
-| [MachineLevels](../openTickets/HT-BETA_1-1_DEV1_MachineLevels_DevPlanTicket.md) | adminSys | DEV1 | waiting | G1 for wave A; G4 for waves B and C; omniscience-identities-main for its signed ORX (D3) | AsPackageFinal (at its Gate A), FirstGate, usrx-on-htbs | ORX, DEVX, USRX per twin; persons from atCGS; the operator's level (step 4, D4) |
-| [AsPackageFinal](../openTickets/HT-BETA_1-2_DEV1_AsPackageFinal_DevPlanTicket.md) | adminSys | DEV1 | waiting | MachineLevels Gate A (G2) | FirstGate (G3) | `asys` proven on containers of each family |
-| [FirstGate](../openTickets/HT-BETA_1-3_DEV1_FirstGate_DevPlanTicket.md) | adminSys | DEV1 | waiting | G3 for wave A; MachineLevels and HostLevelKeys for wave B | atcgs-gate (G5) | steps 1 and 4: a real GATE hosting the HTBS twin, `docs/02` |
-| [TowardsHtbsCheck](../openTickets/HT-BETA_1-4_ORX_TowardsHtbsCheck_DevPlanTicket.md) | adminSys | ORX | waiting | every other row | the goal | the gates, and the check of the goal |
-| DevSpecConformity | atCGS | DEV2 | ready | — | RolesClarification | atCGS 2.0.0, the `Gate` API that `roles show` extends |
-| RolesClarification | atCGS | DEV2 | waiting | DevSpecConformity; its D2 can be answered now (G1) | G1, G4; MachineLevels, HostLevelKeys, cawaqs-on-gitlab | the vocabulary, and `roles show` in atCGS 2.1.0 |
-| omniscience-identities-main (short ticket there) | atCGS | DEV2 | ready | the owner validating the development | MachineLevels (D3), AsPackageFinal (lane O) | the published identities and the Owner's public key on `main` of `.omniscience` |
-| [01 road-to-htbs-vocabulary](../dependencies/atCGS/01_road-to-htbs-vocabulary.md) | atCGS | DEV2 | ready | transfer | — | atCGS's note in the words of RolesClarification |
-| [03 cawaqs-on-gitlab](../dependencies/atCGS/03_cawaqs-on-gitlab.md) | atCGS | DEV2 | waiting | transfer; atcgs-gate; RolesClarification | G6: usrx-on-htbs, synthcase-on-gate | step 3: cawaqs reached from a DEVX session |
-| [04 usrx-on-htbs](../dependencies/atCGS/04_usrx-on-htbs.md) | atCGS | DEV2 | waiting | transfer; G6; MachineLevels | G7 | step 5: a USRX reads HTBS and cannot push |
-| [07 verify-before-publishing](../dependencies/atCGS/07_verify-before-publishing.md) | atCGS | DEV2 | waiting | transfer; synthcase-on-gate; inclusion-proof-for-verify | G7 | step 7: verified States, a pinned gate release |
-| [06 inclusion-proof-for-verify](../dependencies/ComplexGitSync/06_inclusion-proof-for-verify.md) | ComplexGitSync | DEV2 | ready | transfer | verify-before-publishing | the ComplexGitSync side of step 7 |
-| HostLevelKeys | sshKeyGen | DEV3 | waiting | G1 | FirstGate wave B | a key per (server, level), never a repository key |
-| HtbsPixiRebalance | HTBS | DEV4 | ready | — | atcgs-gate (both edit `htbs.cgs`) | a clean `htbs.cgs` to install on the GATE |
-| [02 atcgs-gate](../dependencies/HydrologicalTwinBetaSeries/02_atcgs-gate.md) | HTBS | DEV4 | waiting | transfer; HtbsPixiRebalance; FirstGate (G5) for the run on the GATE; the `.atcgs` mount may be added before | cawaqs-on-gitlab | step 2: HTBS logs in through atCGS on the GATE |
-| [05 synthcase-on-gate](../dependencies/HydrologicalTwinBetaSeries/05_synthcase-on-gate.md) | HTBS | DEV4 | waiting | transfer; G6 | verify-before-publishing | step 6: ALIVE on the GATE |
-| [08 first-release](../dependencies/HydrologicalTwinBetaSeries/08_first-release.md) | HTBS | DEV4 | waiting | transfer; G7 | TowardsHtbsCheck | the release tag, installed on the GATE |
+| HtbsPixiRebalance | HTBS | DEV1 | ready | — | htbs-poc-on-htb1, point 1 (both edit HTBS's `.cgs`) | a clean HTBS install; it looks delivered by HTBS 0.3.0 but is still open there |
+| [0-1 cawaqsviz-to-htbs](../dependencies/cawaqsviz/0-1_cawaqsviz-to-htbs.md) | cawaqsviz | DEV1 | ready | transfer (target to be given by the owner) | PocCheck | cawaqsviz on a laptop shows the twin on HTB1; DEV1 is on it |
+| [0-2 git-crypt-keys](../dependencies/sshKeyGen/0-2_git-crypt-keys.md) | sshKeyGen | DEV4 | ready | transfer | htbs-poc-on-htb1 point 5; HostInventory's unlock by genkey | the git-crypt keys in the UniversalKey (symmetric for now), `genkey crypt-unlock`, a host's address read from `secrets/hosts.toml`; the order HostLevelKeys before GitIdentities may be revisited |
+| [0-3 htbs-poc-on-htb1](../dependencies/HydrologicalTwinBetaSeries/0-3_htbs-poc-on-htb1.md) | HTBS | DEV1 | waiting | transfer. Point 1: G1. Points 2 and 4: may start now, run of record at G3. Point 3: G4 for MOLO1. Point 5: git-crypt-keys | PocCheck | 1 the `.cgs` in the layout; 2 `pixi run htas` / `htas-dev` then `pixi run cgitsync`; 3 recomposed on a laptop and MOLO1; 4 the grade of each `.bin`; 5 sensitive data in a git-crypt repository |
+| [PocCheck](../openTickets/HT-BETA_1-4_ORX_PocCheck_DevPlanTicket.md) | adminSys | ORX | waiting | the three step-0 requests reported done; G3 | G5 | the check of step 0 |
+
+### Step 1 — HostAdmin (in parallel with step 0)
+
+| Ticket | Project | Role | Status | Waits for | Unblocks | What the goal needs from it |
+|---|---|---|---|---|---|---|
+| [HostLevels](../openTickets/HT-BETA_1-1_DEV2_HostLevels_DevPlanTicket.md) | adminSys | DEV2 | ready | — | G1 (its F0): htbs-poc-on-htb1 point 1; G2: HostTakeover | ORX, DEVX, USRX per twin, declared by hand; `/var`, `/data`, `/home/<login>/twin` |
+| [HostInventory](../openTickets/HT-BETA_1-2_DEV2_HostInventory_DevPlanTicket.md) | adminSys | DEV2 | ready | — (unlocks by hand until git-crypt-keys) | HostTakeover | the secrets repository, git-crypt, mounted at `secrets/`; HTB1 and MOLO1 in it, reached as `$HTB1`, `$MOLO1` |
+| [HostTakeover](../openTickets/HT-BETA_1-3_DEV2_HostTakeover_DevPlanTicket.md) | adminSys | DEV2 | waiting | G2; HostInventory | G3: the run of record of step 0; G4: MOLO1 | HTB1 taken over without breaking DEV1's work, MOLO1 installed, the data plan `docs/06` |
+| [HostAdminCheck](../openTickets/HT-BETA_1-5_ORX_HostAdminCheck_DevPlanTicket.md) | adminSys | ORX | waiting | HostLevels, HostInventory, HostTakeover | G6: step 2 | the check of step 1 |
+
+### Step 2 — HTBS gated by atCGS (2027)
+
+| Ticket | Project | Role | Status | Waits for | Unblocks | What the goal needs from it |
+|---|---|---|---|---|---|---|
+| RolesClarification | atCGS | DEV3 | ready | — (DevSpecConformity archived there, 2026-12-13) | G7; HostLevelKeys, GateLevels, htbs-on-atcgs | the vocabulary and `roles show` in atCGS 2.1.0; it also rewrites atCGS's note in that vocabulary (its §9.1, which took in the former `road-to-htbs-vocabulary`) |
+| omniscience-identities-main (short ticket there) | atCGS | DEV3 | ready | the owner validating the development | GateLevels (signed ORX) | the published identities and the Owner's public key on `main` of `.omniscience` |
+| [2-3 inclusion-proof-for-verify](../dependencies/ComplexGitSync/2-3_inclusion-proof-for-verify.md) | ComplexGitSync | DEV3 | ready | transfer | htbs-on-atcgs point 3 | the ComplexGitSync side of step 7 of atCGS's note |
+| HostLevelKeys | sshKeyGen | DEV4 | waiting | G7 | GateLevels | a key per (host, level), never a repository key |
+| [2-4 git-crypt-gpg](../dependencies/sshKeyGen/2-4_git-crypt-gpg.md) | sshKeyGen | DEV4 | ready | transfer | TowardsHtbsCheck | git-crypt in GPG mode, no key left on a host; the heavier management of encrypted repositories |
+| [GateLevels](../openTickets/HT-BETA_2-1_DEV2_GateLevels_DevPlanTicket.md) | adminSys | DEV2 | waiting | G6; G7; HostLevelKeys; omniscience-identities-main | G8: htbs-gated-release point 1 on the GATE | persons read from atCGS, ORX signed, the operator's level (steps 1 and 4 of the note) |
+| [2-1 htbs-gated-release](../dependencies/HydrologicalTwinBetaSeries/2-1_htbs-gated-release.md) | HTBS | DEV1 | waiting | transfer. Point 1 on the GATE: G8. Point 2: htbs-on-atcgs point 1. Point 4: htbs-on-atcgs point 3 | htbs-on-atcgs; TowardsHtbsCheck | 1 the atCGS gate; 2 ALIVE on the GATE; 3 the DVC data encrypted on disk; 4 the first release |
+| [2-2 htbs-on-atcgs](../dependencies/atCGS/2-2_htbs-on-atcgs.md) | atCGS | DEV3 | waiting | transfer; RolesClarification; htbs-gated-release points 1 and 2 | G9, G10 | 1 cawaqs on GitLab; 2 a USRX on HTBS; 3 verify before publishing |
+| [TowardsHtbsCheck](../openTickets/HT-BETA_2-2_ORX_TowardsHtbsCheck_DevPlanTicket.md) | adminSys | ORX | waiting | every other row | the goal | the check of the goal |
 
 ## 4. The gates
 
-Held by ORX, marked here with their date when reached. Their evidence is in TowardsHtbsCheck §1.
+Held by ORX, marked here with their date when reached. Their evidence is in PocCheck (G5),
+HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 
-| Gate | Reached when | Opens | Reached on |
-|---|---|---|---|
-| **G1** vocabulary | RolesClarification's D2 answered | MachineLevels wave A, HostLevelKeys | — |
-| **G2** layout | MachineLevels Gate A released | AsPackageFinal | — |
-| **G3** containers | AsPackageFinal archived | FirstGate wave A | — |
-| **G4** roles readable | atCGS 2.1.0 released | MachineLevels waves B and C | — |
-| **G5** real GATE | FirstGate archived (steps 1 and 4) | the run of atcgs-gate on the GATE | — |
-| **G6** HTBS gated | steps 2 and 3 done | usrx-on-htbs, synthcase-on-gate | — |
-| **G7** ALIVE and verified | steps 5, 6 and 7 done | first-release, then TowardsHtbsCheck | — |
+| Gate | Step | Reached when | Opens | Reached on |
+|---|---|---|---|---|
+| **G1** data places frozen | 1 → 0 | HostLevels's F0 committed (AdditionalSpecs §8.13) | htbs-poc-on-htb1 point 1; HostLevels wave A | — |
+| **G2** levels released | 1 | HostLevels archived | HostTakeover | — |
+| **G3** HTB1 administered | 1 → 0 | HostTakeover's Gate A | the run of record of htbs-poc-on-htb1, in the final layout | — |
+| **G4** MOLO1 administered | 1 → 0 | HostTakeover archived | htbs-poc-on-htb1 point 3 on MOLO1; HostAdminCheck | — |
+| **G5** proof of concept graded | 0 | PocCheck archived | step 0 done; htbs-gated-release point 2 builds on its grading | — |
+| **G6** hosts administered | 1 | HostAdminCheck archived | GateLevels | — |
+| **G7** roles readable | 2 | atCGS 2.1.0 released | GateLevels, HostLevelKeys | — |
+| **G8** gated hosts | 2 | GateLevels archived (steps 1 and 4 of atCGS's note) | htbs-gated-release point 1 on the GATE | — |
+| **G9** HTBS gated | 2 | steps 2 and 3 done | htbs-on-atcgs point 2, htbs-gated-release point 2 | — |
+| **G10** ALIVE and verified | 2 | steps 5, 6 and 7 done | htbs-gated-release point 4, then TowardsHtbsCheck | — |
 
 ## 5. Files and interfaces two roles both touch
 
 | What | Written by | Read by | Rule |
 |---|---|---|---|
-| The GATE declaration (where FirstGate D1 says) | DEV1 | ORX | private; never in a public file |
-| The JSON of `cgs <LAYER> roles show` | DEV2 (atCGS 2.1.0) | DEV1 | adminSys cites its keys from atCGS's spec, never writes to atCGS |
-| The `.omniscience` ledger | DEV2 (`OPX publish`) | DEV1 (public keys, the Owner's key) | read-only for adminSys |
-| The UniversalKey file | DEV2 (its format), DEV3 (`genkey` opens and grows it) | — | adminSys only makes the empty `.ukey` place |
-| Key names per (server, level) and the accounts they open | DEV3 (names), DEV1 (accounts, MachineLevels D6) | — | a level key opens one level only, if D6 chooses (d) |
-| `.config/htbs.cgs` | DEV4 (HtbsPixiRebalance first, then atcgs-gate) | DEV1 (FirstGate installs from it) | pins the atCGS gate release of step 7 |
-| atCGS's owner initialisation (deploy keys) | DEV2 (RolesClarification, then cawaqs-on-gitlab) | — | cawaqs-on-gitlab starts after RolesClarification has merged |
-| `TUTOS/Install-a-GATE.md` (adminSys) | DEV1 (MachineLevels, AsPackageFinal, FirstGate) | — | in rank order, one ticket's lane at a time |
+| The data places and the levels (AdditionalSpecs §8.13) | DEV2 (HostLevels F0) | DEV1, through htbs-poc-on-htb1, which restates the rule in HTBS's words | frozen at G1; a change after G1 is added to HTBS's request, or a new one once transferred |
+| HTB1 itself | DEV1 (HTAS, HTBS, DVC data), DEV2 (`asys`) | ORX | DEV1 reads every `asys plan` of HTB1 before an `apply` (HostTakeover D5) |
+| HTBS's `.cgs` files | DEV1: HtbsPixiRebalance, then htbs-poc-on-htb1, then htbs-gated-release | DEV2 (HostTakeover installs from them) | one ticket at a time, in that order |
+| The secrets repository (`secrets/hosts.toml`, `secrets/hosts/<NAME>.toml`) and its format (AdditionalSpecs §8.15) | DEV2 (HostInventory) | DEV4 (genkey reads the addresses), ORX | git-crypt; an address never in clear in a tracked file, a CHANGELOG or a ticket; adminSys writes no SSH `Host` block, genkey does |
+| The git-crypt keys | DEV4 (genkey, in the UniversalKey) | DEV1 and DEV2 (unlock through genkey) | ComplexGitSync never unlocks and never handles a key; a symmetric key passes through a host for the proof of concept only, GPG mode in 2027 |
+| `.memory` and `.omniscience` of the twin | DEV1, through `pixi run cgitsync` | DEV2 (their place in `docs/06`) | the `.memory` risk is accepted for step 0 (owner, 2026-12-14) |
+| The JSON of `cgs <LAYER> roles show` | DEV3 (atCGS 2.1.0) | DEV2 (GateLevels) | adminSys cites its keys from atCGS's spec, never writes to atCGS |
+| The UniversalKey file | DEV3 (format), DEV4 (`genkey`) | — | adminSys only makes the empty `.ukey` place |
+| Key names per (host, level) | DEV4 (names), DEV2 (accounts, GateLevels D4) | — | a level key opens one level only, if D4 so decides |
+| `TUTOS/Install-a-GATE.md` (adminSys) | DEV2: HostLevels, HostTakeover, GateLevels | — | in rank order, one ticket's lane at a time |
 
 ## 6. Working rules
 
-- **This roadmap lands only in adminSys.** It is the owner's compass. Nothing of it is copied into
-  another project.
-- **The only channel towards another project is `DevTickets/dependencies/<project>/`**, moved by the
-  owner command `transfer ticket`. Nobody writes outside this tree, and another project's tickets
-  are never renamed from here.
-- **ORX reads another project's state in that project**, at each ticket review, and updates its rows
-  and statuses here.
-- **Start only a `ready` ticket**, or only the step its *Waits for* cell names as free.
+- **This roadmap lands only in adminSys.** Nothing of it is copied into another project.
+- **The only channel towards another project is `DevTickets/dependencies/<project>/`**, one ticket
+  per project and step, moved by `transfer ticket`. Nobody writes outside this tree. Another
+  project's tickets are never renamed from here, and its plans are cited, never edited.
+- **Steps 0 and 1 run in parallel.** Step 0 waits for step 1 only at G1 (the layout, from day one),
+  G3 (the run of record on HTB1) and G4 (MOLO1). Step 2 opens at G6.
+- **ORX reads another project's state in that project**, at each review, and updates its rows here.
+- **Start only a `ready` ticket**, or only the part its *Waits for* cell names as free.
 - **Archiving an adminSys ticket of this roadmap updates the roadmap in the same change**: its row
   turns `done`, the rows waiting only for it turn `ready`, and the gate it reaches gets its date.
 - **A transferred dependency ticket** is closed here in `archive/.closedUserTicket/`, and its row
@@ -181,21 +242,26 @@ Held by ORX, marked here with their date when reached. Their evidence is in Towa
 
 ## 7. Points still open
 
-1. **G1 can open now.** RolesClarification's D2 (the spelling ORX, DEVX, USRX) is the owner's
-   decision. Answered in atCGS ahead of its W0, it makes MachineLevels and HostLevelKeys `ready`.
-2. **Eight dependency tickets wait for `transfer ticket`**: four for atCGS, one for ComplexGitSync,
-   three for HTBS.
-3. **atCGS's note uses the opposite vocabulary** (X on the repository side). Asked in
-   road-to-htbs-vocabulary; this roadmap cites the note's steps by number only.
-4. **Step 3 is a choice in atCGS**: GitLab deploy keys, or a manual key per grant. If manual,
-   sshKeyGen may need to make GitLab deploy keys, and a dependency ticket for sshKeyGen is written
-   then.
-5. **One account per person, or per person and level** (MachineLevels D6) decides what
-   HostLevelKeys's keys open on the GATE.
-6. **The `.memory` risk** of atCGS's note: accepted for a team of one (FirstGate D3,
-   TowardsHtbsCheck D1), or fixed in atCGS first.
-7. **Where the GATE declaration lives** (FirstGate D1), and which server (FirstGate D2).
-8. **HtbsPixiRebalance** looks delivered by HTBS 0.3.0 but is still open there. ORX checks it, and
+1. **Seven dependency tickets wait for `transfer ticket`.**
+   - Step 0, three: cawaqsviz (`0-1`, whose Operating Space the owner names at transfer),
+     sshKeyGen (`0-2`), HTBS (`0-3`). Transfer them first: DEV1 and DEV4 need them this week.
+   - Step 2, four: HTBS, atCGS, ComplexGitSync, sshKeyGen.
+2. **RolesClarification's D2** (atCGS) asks the spelling ORX, DEVX, USRX. The owner used it for
+   step 1 on 2026-12-14. Answer it the same way in atCGS's W0, or HostLevels's names change.
+3. **sshKeyGen's order of work.** GitIdentities waits for HostLevelKeys there (owner, 2026-12-13).
+   HostLevelKeys is step 2 here, and git-crypt-keys is step 0. sshKeyGen re-ranks once the request
+   is transferred.
+4. **cawaqs on AlmaLinux.** If the pipeline does not build or run on the RHEL family, a step-0
+   request for cawaqs is written (`0-4`).
+5. **HTAS.** If HTAS cannot write where the data places say, HTBS asks HTAS in its own channel
+   (htbs-poc-on-htb1, point 1).
+6. **The lowest grade the proof of concept needs** on HTB1 (PocCheck D1), and the threshold (HTBS,
+   htbs-poc-on-htb1 point 4).
+7. **Four spec lines still name AsPackageFinal**: CLAUDE.md, `.localSpec/AGENT.md`, AdditionalSpecs
+   §1 and audit.md row 2. HostTakeover's Gate B rewrites them (its §3 row 7).
+8. **Containers** come back later, in a plan of their own, not on this road (owner, 2026-12-14).
+9. **HtbsPixiRebalance** looks delivered by HTBS 0.3.0 but is still open there. ORX checks it, and
    HTBS archives it.
-9. **The HTBS release version** is HTBS's choice (first-release).
-10. **Not on this road**: sshKeyGen's GitIdentities, and atCGS's papers (its *Order of work*).
+10. **The HTBS release version** is HTBS's choice (htbs-gated-release, point 4).
+11. **Not on this road**: sshKeyGen's GitIdentities, atCGS's papers, the laptops (never
+    administered by adminSys).

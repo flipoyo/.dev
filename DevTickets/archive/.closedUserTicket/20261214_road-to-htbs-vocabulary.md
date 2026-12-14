@@ -21,3 +21,5 @@ opposite spelling is read as the reference by whoever opens it first.
 ## Which adminSys ticket needs it, and whether it waits
 
 None waits for it. The roadmap TowardsHTBS cites the note's steps by number only.
+
+*Closed 2026-12-14: integrated by the owner into atCGS's plan RolesClarification (its header, lane L3, wave W2, acceptance and §9.1), where it is closed as `archive/.closedUserTicket/20261214_road-to-htbs-vocabulary.md`. Not moved by `transfer ticket`.*

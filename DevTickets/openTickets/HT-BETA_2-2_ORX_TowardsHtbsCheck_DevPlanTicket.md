@@ -4,12 +4,17 @@
 
 *Branch: HT-BETA*
 
-> **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), role ORX, its last ticket. It
-> waits for every other row of the roadmap.
+> **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), step 2 (2027), role ORX, the last
+> ticket of the roadmap. It waits for every other row.
+
+> **Re-ranked 2026-12-14 (owner):** pile 2, rank 2, when the roadmap was cut into three steps. Its
+> gates are now G7 to G10. Steps 0 and 1 have their own checks, PocCheck and HostAdminCheck. The
+> GATE is HTB1, administered since step 1, and the GATE ticket is GateLevels, which replaces
+> FirstGate.
 
 ## Abstract — read this first
 
-**The one-line version.** ORX holds the gates G1 to G7 of the roadmap TowardsHTBS, and closes it
+**The one-line version.** ORX holds the gates G7 to G10 of the roadmap TowardsHTBS, and closes it
 by checking the goal on the GATE. HTBS's first release is installed from its tag as the HTBS twin
 account and logs in through atCGS. It is ALIVE (ht-synthcase-1 bit for bit), a USRX reads it and
 cannot push, and its States verify through atCGS and ComplexGitSync. Each of the seven steps of
@@ -24,15 +29,16 @@ the decisions for the owner (§4), what stays out (§5).
 
 **Who it is for.** The owner, who holds ORX.
 
-**What you need to do with it.** At each ticket review, mark the gates reached (§1). Run §2 only
+**What you need to do with it.** Pile 2, rank 2: stand-by until 2027. At each ticket review,
+mark the gates reached (§1). Run §2 only
 when every row of the roadmap is `done`.
 
 ```mermaid
 graph LR
-    G1["G1 vocabulary"] --> G2["G2 layout"] --> G3["G3 containers"] --> G5["G5 real GATE"]
-    G4["G4 roles readable<br/>atCGS 2.1.0"] --> G5
-    G5 --> G6["G6 HTBS gated,<br/>cawaqs reached"] --> G7["G7 ALIVE, USRX,<br/>verified"]
-    G7 --> C["§2 the check<br/>first HTBS release"]
+    G6["G6 hosts administered<br/>(step 1)"] --> G8["G8 gated hosts<br/>GateLevels"]
+    G7["G7 roles readable<br/>atCGS 2.1.0"] --> G8
+    G8 --> G9["G9 HTBS gated,<br/>cawaqs reached"] --> G10["G10 ALIVE, USRX,<br/>verified"]
+    G10 --> C["§2 the check<br/>first HTBS release"]
 
     classDef gate fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     class C gate;
@@ -47,13 +53,12 @@ another project in that project itself, never by writing there.
 
 | Gate | Reached when | Opens |
 |---|---|---|
-| **G1** vocabulary | atCGS's RolesClarification has its D2 answered (ORX, DEVX, USRX on the machine side) | MachineLevels wave A, sshKeyGen's HostLevelKeys |
-| **G2** layout | MachineLevels's Gate A released | AsPackageFinal |
-| **G3** containers | AsPackageFinal archived | FirstGate wave A |
-| **G4** roles readable | atCGS 2.1.0 released (RolesClarification archived there) | MachineLevels waves B and C |
-| **G5** real GATE | FirstGate archived (steps 1 and 4 of the note) | HTBS's `atcgs-gate` run on the GATE |
-| **G6** HTBS gated | HTBS logs in through atCGS on the GATE, and a DEVX session clones cawaqs at its tag (steps 2 and 3) | atCGS's `usrx-on-htbs`, HTBS's `synthcase-on-gate` |
-| **G7** ALIVE and verified | steps 5, 6 and 7 done in their projects | HTBS's `first-release`, then §2 |
+| **G7** roles readable | atCGS 2.1.0 released (RolesClarification archived there) | GateLevels, sshKeyGen's HostLevelKeys |
+| **G8** gated hosts | GateLevels archived (steps 1 and 4 of the note, on HTB1) | the run on the GATE of HTBS's `htbs-gated-release`, point 1 |
+| **G9** HTBS gated | HTBS logs in through atCGS on the GATE, and a DEVX session clones cawaqs at its tag (steps 2 and 3) | atCGS's `htbs-on-atcgs` point 2, HTBS's `htbs-gated-release` point 2 |
+| **G10** ALIVE and verified | steps 5, 6 and 7 done in their projects | HTBS's `htbs-gated-release` point 4, then §2 |
+
+G1 to G6 belong to steps 0 and 1. They are marked by PocCheck and HostAdminCheck.
 
 ## 2. The check of the goal
 
@@ -85,9 +90,9 @@ or a dependency ticket for the project that owns it.
 
 - **D1 — The `.memory` risk** of atCGS's note (a DEVX's `.memory` key opens every twin's memory
   branch). Options: (a) accepted for the first release, with a team of one, and said in the
-  release's notes; (b) fixed in atCGS before G7, which needs a dependency ticket for atCGS.
-  *Recommendation: (a), unless a DEVX from outside the team is admitted (FirstGate D3).*
-  **Blocks:** G7.
+  release's notes; (b) fixed in atCGS before G10, which needs a dependency ticket for atCGS.
+  *Recommendation: (a), unless a DEVX from outside the team is admitted (GateLevels D6). It was
+  accepted for the proof of concept of step 0 (owner, 2026-12-14).* **Blocks:** G10.
 - **D2 — Where the check is recorded for others.** Options: (a) only here, private; (b) here and in
   adminSys's CHANGELOG under *Ran on*, the GATE named by its family only. *Recommendation: (b).*
   **Blocks:** C1.
