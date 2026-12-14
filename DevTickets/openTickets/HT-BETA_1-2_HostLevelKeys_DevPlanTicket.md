@@ -4,6 +4,8 @@
 
 *Branch: HT-BETA*
 
+*Revised: 2026-12-14 — GitCryptKeys is implemented first (rank 1-1, owner): this plan's tutorial becomes TUTOS/06 and its release 1.2.0. It starts from 1.1.0, whose server block can take `HostName`, `Port` and `User` from adminSys's inventory (`--hosts-file`, `--address`, `--port`); a level alias takes them the same way, and its I2 adds `level` beside GitCryptKeys' `address` and `port`*
+
 > **The request — 2026-12-13** (short ticket `host-level-keys`, from atCGS's plan
 > RolesClarification, now closed as `archive/.closedUserTicket/20261213_host-level-keys.md`):
 > *`genkey --server` already writes one key per host. Name it per (host, level), with the
@@ -43,7 +45,7 @@ offer the first key for both.
 
 **Who it is for.** The owner, and the agents who implement it.
 
-**What you need to do with it.** `implement HostLevelKeys`, **before** `implement GitIdentities`
+**What you need to do with it.** `implement HostLevelKeys`, after GitCryptKeys and **before** `implement GitIdentities`
 (owner, 2026-12-13). Ask §4 first. The tokens' spelling is atCGS's (RolesClarification D2): the
 orchestrator checks at G0 that it is answered and that this plan uses it.
 
@@ -114,7 +116,7 @@ existing `Host htb1` block is left as it is (§1). `User` comes from `--user` (D
 
 **A key per level isolates the levels only if each level logs in as its own account**, or if the
 server restricts each key. On one Unix account, group membership gives any key every level that
-account holds. What each level's account is, is adminSys's (§7); TUTOS/05 says so in one
+account holds. What each level's account is, is adminSys's (§7); TUTOS/06 says so in one
 sentence.
 
 **2.4 One key, one name.** `universal_add` also refuses a key whose fingerprint the UniversalKey
@@ -151,7 +153,7 @@ touches the version files, the CHANGELOG's version heading, this ticket or the s
 | **Orchestrator** (not a lane) | G0: checks atCGS's D2 and D1's atCGS reading paths, freezes I1–I2 in AdditionalSpecs and the digest; quotes each lane, then the whole; bumps; CHANGELOG; one record per lane; archives | specs, this ticket | §4 answered |
 | **L1 core** | 2.1–2.5 in the logic: the constant, the checks, the name, the alias block, the message, the fingerprint refusal; `__all__` | `src/sshKeyGen/keygen.py`, `src/sshKeyGen/__init__.py`, new `tests/test_host_levels.py` | G0 |
 | **L2 cli** | `--level` on `create` (help, `_parse` refusals before any write, passing `level` through `_create` and `_config`); `list` shows a level key's level | `src/sshKeyGen/cli.py`, new `tests/test_cli_levels.py` | G0; codes on I2 with its tests monkeypatching the I2 functions until L1 merges, then runs for real |
-| **L3 docs** | New `TUTOS/05_a_key_per_level_on_a_server.md`; `TUTOS/README.md` (row and graph); `TUTOS/04`'s comparison table gains a *level key* column pointing to Tutorial 5; `docs/ssh-git-guide.md` §SSH config (one alias per level); one use-case line in `README.md`; CHANGELOG prose | `TUTOS/`, `docs/`, `README.md` | G0 (I1's names); every command it shows is run at G1 |
+| **L3 docs** | New `TUTOS/06_a_key_per_level_on_a_server.md`; `TUTOS/README.md` (row and graph); `TUTOS/04`'s comparison table gains a *level key* column pointing to Tutorial 6; `docs/ssh-git-guide.md` §SSH config (one alias per level); one use-case line in `README.md`; CHANGELOG prose | `TUTOS/`, `docs/`, `README.md` | G0 (I1's names); every command it shows is run at G1 |
 
 **Why the tests are new files.** `tests/test_sshkeygen.py` would be edited by L1 and L2 both; each
 lane writes its own test file instead, and the existing file is not touched, so 1.0.0's tests
@@ -163,15 +165,15 @@ prove 2.5 unchanged.
 |---|---|---|
 | **G0** | The orchestrator, after §4 is answered | atCGS's D2 answered and matching I1; I1–I2 in AdditionalSpecs; the digest line; `cgitsync status` `errors=0` |
 | **W1** | L1, L2, L3 at once, each in its worktree | per lane: lint, its tests; the orchestrator quotes each |
-| **G1** | The lead merges L1, then L2 (stubs out), then L3, into `HT-BETA` | the whole suite with `tests/fixtures/` opening unchanged; every TUTOS/05 command run as written in a temporary `$HOME`; README under 150 lines; the orchestrator's quote of the whole; release (§6) |
+| **G1** | The lead merges L1, then L2 (stubs out), then L3, into `HT-BETA` | the whole suite with `tests/fixtures/` opening unchanged; every TUTOS/06 command run as written in a temporary `$HOME`; README under 150 lines; the orchestrator's quote of the whole; release (§6) |
 
 ```mermaid
 graph LR
     D["§4 decisions<br/>atCGS D2 answered"] --> G0["G0 · orchestrator<br/>freeze I1 I2"]
     G0 --> L1["L1 core<br/>keygen.py"]
     G0 --> L2["L2 cli<br/>cli.py, stub on I2"]
-    G0 --> L3["L3 docs<br/>TUTOS/05"]
-    L1 --> G1["G1 · merge, quote<br/>release 1.1.0"]
+    G0 --> L3["L3 docs<br/>TUTOS/06"]
+    L1 --> G1["G1 · merge, quote<br/>release 1.2.0"]
     L2 --> G1
     L3 --> G1
     G1 --> GI["then: implement GitIdentities"]
@@ -208,12 +210,12 @@ graph LR
   other key, and leaves the file's bytes unchanged.
 - `tests/fixtures/` and `tests/vectors.toml` open and verify unchanged; no `gk/…/v1` string, C1
   salt or UniversalKey byte moved (AdditionalSpecs §5).
-- TUTOS/05 exists, every command in it runs as written, and TUTOS/README and TUTOS/04 point to it.
+- TUTOS/06 exists, every command in it runs as written, and TUTOS/README and TUTOS/04 point to it.
 - `pixi run lint`, `pixi run test`, `cgitsync status` with `errors=0`.
 
 ## 6. Release
 
-`MINOR`: 1.0.0 → **1.1.0**. An option, a name form and an alias form are added, and a refusal
+`MINOR`: 1.1.0 → **1.2.0** (GitCryptKeys ships 1.1.0 first). An option, a name form and an alias form are added, and a refusal
 (2.4) that a key held twice never needed; nothing removed, no name 1.0.0 writes changes. The
 orchestrator quotes `MAJOR` instead, and says why, if D1 or D5 changes what an existing file or
 command does.
