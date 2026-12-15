@@ -71,7 +71,8 @@ CI (`.github/workflows/ci.yml`) runs lint and test on Linux and macOS on every p
    rule goes in `.agent/.local/.localSpec/AdditionalSpecs.md` and, if binding, a line of
    `digest.md`, in the same change.
 5. **Keep the front page short.** A new command or option is documented by its `--help`
-   and, for a new use case, a tutorial in `TUTOS/` with one line in the README. The README
+   and, for a new use case, a step in its lifecycle card in `TUTOS/` (the contract is
+   AdditionalSpecs §2.2) with one line in the README. The README
    holds no option list and stays under 150 lines.
 6. **Deliver one commit message**, used unchanged in every repository the change touched
    (the public `sshKeyGen` and each private mount that changed). It starts with

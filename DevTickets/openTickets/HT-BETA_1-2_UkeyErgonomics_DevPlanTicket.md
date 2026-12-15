@@ -10,6 +10,8 @@
 
 *Revised: 2026-12-15 — the owner, on F4: "it must be automated, no edit by hand". genkey gains `genkey use NAME` (2.4), which points the right `Host` block to a key and tests it; no card asks the user to edit `~/.ssh/config`. The rule *an existing `Host` block is never changed* becomes *never changed silently*: `use`, or a yes to the prompt of `create`, `export` and `make-universal`, changes it, after a backup. D10–D12 follow*
 
+*Revised: 2026-12-15 — implemented at G1 (six lanes merged, orchestrator's quote done, released as 1.2.0), pending the G2 check by a fresh tester (D6); archive after G2. Accepted deviations, now in AdditionalSpecs §2.1: `create` keeps its older `an ssh key already exists` message (only `export` has the new one); `list --public --file` writes its `file:` and `opens:` lines to stderr; `use` tells a deploy key's alias only when its block exists; a yes to the switch offer does not change the exit status of `create`, `export` or `make-universal`. Known and outside this ticket: `crypt-init` and `crypt-add` need git-crypt 0.7 or later (`export-key -`), and a closed standard input at a `crypt-*` second password prompt ends in a stack trace*
+
 > **The request — 2026-12-15** (said in the session; written down and closed as
 > `archive/.closedUserTicket/20261215_tutos-pedagogy.md`): *the tutos are too verbose and must be
 > more straightforward. They must be clearer on lifecycles such as generation of keys, universalKey,
@@ -32,6 +34,13 @@
 >   the real machines (its D7). This plan comes **before** HostLevelKeys (now 1-3) and GitIdentities
 >   (now 1-4). Both plans were changed in the same run: their tutorials become a section of a card,
 >   or a new card, written in this plan's template.
+
+> **Owner answers — 2026-12-15 (implementation run)**, asked by the lead before the first edit:
+> - D1 delete the old tutorial files and repair the links. D2 sealed files only in the wallet, the master password never beside them, the `.bak` never copied.
+> - **D3 changed:** `genkey list --file [PATH]` with PATH optional; with no PATH it opens the user's own UniversalKey `~/.cgs/.ukey/<uid>.ukey` (or `$ATCGS_UKEYS`) for the given e-mail. Say it very clearly in `--help`, in every card that shows it and in AdditionalSpecs.
+> - D4 `genkey where --since DATE`: yes.
+> - **D5 changed, looser:** a card 100 lines at most, the map 80, a paragraph 3 lines, a `bash` block 5 lines, a card diagram 8 nodes.
+> - D6 a fresh tester at G2, archive after G2, records at G1. D7 English. D8 new-store guard: ask, refuse under `--password-fd` without `--new-store`. D9 `list --public`. D10 the switch offer on `create`, `export`, `make-universal`, no question under `--password-fd` (print the `use` command). D11 `export` of a key already in `~/.ssh` refused before any secret, with the message of F8. D12 `genkey use NAME` with the `ssh -T` test.
 
 ## Abstract — read this first
 
@@ -130,15 +139,15 @@ end. Nothing true today is lost: it moves.
 1. A title: *what you get*, in five words or fewer.
 2. **The abstract, compact** (DOCSTYLE §1): its five answers in one line each, with *You need* (the
    cards before it, the secrets) and *Time* (minutes).
-3. **The mermaid for dummies**: the lifecycle of this card. Six nodes at most, everyday words
+3. **The mermaid for dummies**: the lifecycle of this card. Eight nodes at most, everyday words
    (*your laptop*, *the sealed file*, *your wallet*, *GitHub*), at most one path, `YOU ARE HERE` on
    the stage the card starts from. No arrow label longer than three words.
-4. **The steps**, one per lifecycle stage: a heading in the imperative, one `bash` block of three
+4. **The steps**, one per lifecycle stage: a heading in the imperative, one `bash` block of five
    lines at most, then *You should see:* and the one line that proves it worked.
 5. **If it fails**: a table of three rows at most, *message → what to do*.
 6. **Next**: one link to the next card, and one to `docs/concepts.md`.
 
-**Budgets** (D5): a card holds 80 lines at most, the map 60. No paragraph is longer than three
+**Budgets** (D5): a card holds 100 lines at most, the map 80. No paragraph is longer than three
 lines. A test enforces them (2.5).
 
 **2.4 The CLI aids.** `where` and `list` are read-only. They write nothing, and they print no secret
@@ -147,7 +156,7 @@ and no address. The new-store guard and the `make-universal` hint change no file
 | Command | Secret | What it prints |
 |---|---|---|
 | `genkey where` | none | The store's folder (`~/.cgs/.ukey/`, or `$ATCGS_UKEYS`) and each sealed file there: its kind (UniversalKey, crypt store, `.bak`), size, mode and last change. A warning if a mode is not 0600/0700 or if the folder sits in a git work tree (S5). Then **what to copy to your wallet**: the files changed since the date given by `--since`, or all of them. With no file: `none yet`, and the command that makes the first one |
-| `genkey list` | master password | As today, one line per key, plus three columns: in `~/.ssh`, the `Host` alias in `~/.ssh/config` that names it, loaded in the agent. The git-crypt names as today. A `--file PATH` option (D3) opens a given copy, a restored one for example, instead of the store, and says whether it opens |
+| `genkey list` | master password | As today, one line per key, plus three columns: in `~/.ssh`, the `Host` alias in `~/.ssh/config` that names it, loaded in the agent. The git-crypt names as today. A `--file [PATH]` option (D3) opens a given copy, a restored one for example; with no PATH it opens the user's own UniversalKey `~/.cgs/.ukey/<uid>.ukey`, and says whether it opens |
 
 | `genkey list --public` | master password | the public line of each key (`ssh-ed25519 AAAA… comment`), ready to paste on a forge (F5, D9) |
 | new-store guard, on `create --universal` and `make-universal` | — | when the e-mail and master password open no UniversalKey but the folder holds others: *no UniversalKey opens with this e-mail and master password; N other(s) exist. A different e-mail or password starts a new one. Start a new UniversalKey? [y/N]*. With `--password-fd` it refuses unless `--new-store` is given (F2, D8) |
@@ -167,7 +176,7 @@ names another key (F3).
 - every `pixi run genkey …` line in a card parses with genkey's own parser (`_parser()`), so a
   command renamed or an option removed breaks the test, not the reader;
 - every relative link in `TUTOS/`, `docs/` and `README.md` resolves;
-- every mermaid block has six nodes at most in a card.
+- every mermaid block has eight nodes at most in a card.
 
 Running the commands for real stays the orchestrator's job at G1, in a temporary `$HOME`, as in
 GitCryptKeys.
@@ -180,7 +189,7 @@ GitCryptKeys.
 |---|---|---|
 | **I1 — the file map** | the five new file names of 2.2, `docs/concepts.md`, and for each old file the card that replaces it; the section headings of `docs/concepts.md` | every docs lane links to it; L2 checks it |
 | **I2 — the template** | 2.3 written into AdditionalSpecs as the tutorial contract: the parts, their order, the budgets (D5) | the card lanes write it; L2 enforces it |
-| **I3 — the CLI aids** | `genkey where [--since YYYY-MM-DD]`, its output lines (fields, order, the warning lines); `genkey list` columns, `--file PATH` (D3) and `--public` (D9); the new-store guard's prompt and `--new-store` (D8); `genkey use NAME [--host ALIAS]`, its block edit, backup, refusals, test and messages (D12); the switch offer (D10); `export`'s early check (D11); `KeyGen.use_key(...)` and `KeyGen.set_identity_file(config_path, host, key_path) -> tuple[str, str]` (the line before and after); `KeyGen.store_files() -> list[StoreFile]` with `path`, `kind`, `size`, `mode`, `mtime` | L1 writes it; L2 parses it; the cards show it |
+| **I3 — the CLI aids** | `genkey where [--since YYYY-MM-DD]`, its output lines (fields, order, the warning lines); `genkey list` columns, `--file [PATH]` (D3, PATH optional) and `--public` (D9); the new-store guard's prompt and `--new-store` (D8); `genkey use NAME [--host ALIAS]`, its block edit, backup, refusals, test and messages (D12); the switch offer (D10); `export`'s early check (D11); `KeyGen.use_key(...)` and `KeyGen.set_identity_file(config_path, host, key_path) -> tuple[str, str]` (the line before and after); `KeyGen.store_files() -> list[StoreFile]` with `path`, `kind`, `size`, `mode`, `mtime` | L1 writes it; L2 parses it; the cards show it |
 
 The orchestrator also writes, at G0: AdditionalSpecs §2 (the command changes, `use` among them, and the ssh config rule reworded to *an existing `Host` block is never changed silently: only `genkey use`, or a yes to the switch offer, changes its `IdentityFile` line, after a backup*), the digest line of that rule, the digest line
 for the tutorial contract, and `sshKeyGen-dev.md` step 5 reworded to *a use case gets a step in its
@@ -239,20 +248,20 @@ graph LR
 
 ## 4. Decisions for the owner (asked before the first edit)
 
-| # | Question | Proposed |
-|---|---|---|
-| D1 | The old tutorial files: delete them, or leave a three-line stub that points to the new card | delete them, repair every link in the tree, and say in the CHANGELOG where each went. Links from outside (atCGS, issues) are checked by the orchestrator and listed |
-| D2 | What card 03 tells the user to keep in the wallet | the two sealed files (`<uid>.ukey`, `<uid>.crypt.ukey`) in the wallet's file storage, refreshed after every addition. The master password is **not** stored next to them: kept in memory, or in a separate entry under another lock. The `.bak` is never copied |
-| D3 | How a restored copy is checked: `genkey list --file PATH`, or a command of its own (`genkey check PATH`) | `list --file`: one command less to learn, and it shows what the copy holds |
-| D4 | `genkey where --since DATE`, which names the files changed since the last backup, or no date at all | `--since`: the user writes the date of the copy in the wallet entry; without the option, every file is listed |
-| D5 | The budgets: 80 lines per card, 60 for the map, three lines per paragraph, three lines per `bash` block, six nodes per card graph | as proposed |
-| D6 | Who does the G2 check, and when the ticket is archived | a person (or a fresh agent session given only the README) who has not read the old tutorials, on a clean account; archived after G2, the orchestrator's records written at G1 |
-| D7 | The language of the cards | English, as all of genkey's documents |
-| D8 | The new-store guard (F2): ask before starting a second UniversalKey, and refuse it under `--password-fd` without `--new-store`; or only print a warning | ask, and refuse in scripts: a second store made by a typo is the trap the owner fell into. atCGS is not affected: it calls no genkey command |
-| D9 | The public line: `genkey list --public`, or a command of its own (`genkey show NAME`) | `list --public`: one command less, and it lists every key at once |
-| D10 | The switch offer: `create`, `export` and `make-universal` ask to switch a provider block that names another key, and `list` flags it | yes: they are the places the owner looked. Under `--password-fd`, no question: the block is left and the `use` command printed |
-| D11 | `export` of a key already in `~/.ssh`: refused before any secret is asked, with the message of F8; or the same refusal as today | before any secret, with the message: asking three secrets to say no is the trap of F8 |
-| D12 | `genkey use` (the owner asked for it: no edit by hand): its name (`use`, or `switch`), and whether it runs the `ssh -T` test itself | `use`, and it tests: the owner's push failed with no explanation; *authenticated as* or *paste this line at URL* closes the loop. The test needs the network; offline, it says so and the config change stands |
+| # | Question | Proposed | Owner's answer (2026-12-15) |
+|---|---|---|---|
+| D1 | The old tutorial files: delete them, or leave a three-line stub that points to the new card | delete them, repair every link in the tree, and say in the CHANGELOG where each went. Links from outside (atCGS, issues) are checked by the orchestrator and listed | **Delete** the old files, repair the links. |
+| D2 | What card 03 tells the user to keep in the wallet | the two sealed files (`<uid>.ukey`, `<uid>.crypt.ukey`) in the wallet's file storage, refreshed after every addition. The master password is **not** stored next to them: kept in memory, or in a separate entry under another lock. The `.bak` is never copied | **As proposed**: sealed files only in the wallet (`<uid>.ukey`, `<uid>.crypt.ukey`); the master password never beside them; the `.bak` never copied. |
+| D3 | How a restored copy is checked: `genkey list --file PATH`, or a command of its own (`genkey check PATH`) | `list --file`: one command less to learn, and it shows what the copy holds | **Changed from the proposal**: `genkey list --file [PATH]`, PATH **optional**. With no PATH it opens the user's own UniversalKey, `~/.cgs/.ukey/<uid>.ukey` (or `$ATCGS_UKEYS`), for the given e-mail. This default is stated very clearly in `--help`, in every card that shows it and in AdditionalSpecs. |
+| D4 | `genkey where --since DATE`, which names the files changed since the last backup, or no date at all | `--since`: the user writes the date of the copy in the wallet entry; without the option, every file is listed | **Yes**: `genkey where --since DATE`. |
+| D5 | The budgets: 80 lines per card, 60 for the map, three lines per paragraph, three lines per `bash` block, six nodes per card graph | as proposed | **Changed from the proposal, looser**: a card 100 lines at most, the map 80, a paragraph 3 lines, a `bash` block 5 lines, a card diagram 8 nodes. |
+| D6 | Who does the G2 check, and when the ticket is archived | a person (or a fresh agent session given only the README) who has not read the old tutorials, on a clean account; archived after G2, the orchestrator's records written at G1 | **As proposed**: a fresh tester at G2, archive after G2, records at G1. |
+| D7 | The language of the cards | English, as all of genkey's documents | **English.** |
+| D8 | The new-store guard (F2): ask before starting a second UniversalKey, and refuse it under `--password-fd` without `--new-store`; or only print a warning | ask, and refuse in scripts: a second store made by a typo is the trap the owner fell into. atCGS is not affected: it calls no genkey command | **As proposed**: ask, and refuse under `--password-fd` without `--new-store`. |
+| D9 | The public line: `genkey list --public`, or a command of its own (`genkey show NAME`) | `list --public`: one command less, and it lists every key at once | **As proposed**: `genkey list --public`. |
+| D10 | The switch offer: `create`, `export` and `make-universal` ask to switch a provider block that names another key, and `list` flags it | yes: they are the places the owner looked. Under `--password-fd`, no question: the block is left and the `use` command printed | **As proposed**: the switch offer on `create`, `export` and `make-universal`; no question under `--password-fd`, the `use` command is printed. |
+| D11 | `export` of a key already in `~/.ssh`: refused before any secret is asked, with the message of F8; or the same refusal as today | before any secret, with the message: asking three secrets to say no is the trap of F8 | **As proposed**: refused before any secret is asked, with the message of F8. |
+| D12 | `genkey use` (the owner asked for it: no edit by hand): its name (`use`, or `switch`), and whether it runs the `ssh -T` test itself | `use`, and it tests: the owner's push failed with no explanation; *authenticated as* or *paste this line at URL* closes the loop. The test needs the network; offline, it says so and the config change stands | **As proposed**: `genkey use NAME`, with the `ssh -T` test. |
 
 ## 5. Acceptance
 
