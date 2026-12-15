@@ -19,7 +19,9 @@ when* `@cgs OPX login HydrologicalTwinBetaSeries status` works on the GATE.
 **2. ALIVE on the GATE (step 6 of the note).** Resimulate `ht-synthcase-1` from its invariant
 data and the compiled forward model (CaWaQS `cawaqs-4.4.3`), on the GATE, in the HTBS Operating
 Space installed there, and compare it bit for bit with the reference. The grading of step 0
-(premium twin, accepted twin, twin in progress) applies. Record where it ran (the GATE, its
+(premium twin, accepted twin, twin in progress) applies: AlmaLinux against Ubuntu differs by about
+1e-4 in the first year (ht-synthcase-1's test 8), so the reference made on the GATE's own platform
+is the one to expect bit for bit. Record where it ran (the GATE, its
 family, the HTBS version, the cawaqs tag) and the comparison. The README's status moves from
 ALPHA to ALIVE.
 

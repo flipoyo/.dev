@@ -43,4 +43,5 @@ are cited.
   touch the owner initialisation.
 - Point 2 runs after point 1 and after atCGS 2.1.0 (`roles show`), which adminSys's GateLevels reads
   to give a USR on HTBS the USRX level of that twin only.
-- Point 3 runs after ht-synthcase-1 is resimulated bit for bit on the GATE.
+- Point 3 runs after ht-synthcase-1 is resimulated on the GATE and graded (htbs-gated-release,
+  point 2).

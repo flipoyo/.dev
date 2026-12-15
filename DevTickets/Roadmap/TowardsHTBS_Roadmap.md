@@ -12,6 +12,22 @@
 > work in the proof of concept, with its keys kept by sshKeyGen. Dependency tickets are one per
 > project and step.
 >
+> **Updated 2026-12-15 (owner, request
+> [ht-synthcase](../archive/.closedUserTicket/20261215_ht-synthcase.md)).** Step 0 is reached in
+> two stages:
+> - **0a, the synthetic case ht-synthcase-1**, the first proof of concept before the twin of a real
+>   basin. Its prototypes are branches of `gitlab.com:htas1/ht-synthcase-1`: the Operating Space
+>   built, DVC data management, DVC on HTB1 (test 8), and HTAS on HTB1 serving cawaqsviz (test 9).
+>   Most of the cycle already ran on HTB1. What is left is the final layout, the twin's own account,
+>   and MOLO1.
+> - **then HTBS**, from 0a's recipe.
+>
+> HTAS's branch `120-poc-server-mask` (`remote/`, an HTTP adapter) and cawaqsviz's
+> `139-poc-server-mask` (a laptop client) carry the connection. Two dependency tickets are added:
+> HTAS `htas-remote-merge` and ht-synthcase-1 `synthcase-poc-on-htb1`. Step 0 is re-ranked in the
+> order of work: 0-1 HTAS, 0-2 cawaqsviz, 0-3 ht-synthcase-1, 0-4 HTBS. The DEV0 of the request is
+> DEV1: no new role.
+>
 > **Updated 2026-12-15 (owner), after reading sshKeyGen 1.1.0 and 1.2.0.** genkey keeps each
 > git-crypt key in a crypt store beside the UniversalKey, both in `~/.cgs/.ukey/`, and writes a
 > server's `Host` block from `secrets/hosts.toml`. adminSys follows it inside HostTakeover, in a
@@ -34,8 +50,8 @@
 (HTBS) that runs on hosts administered by adminSys, in the atCGS ecosystem. The road to it has three
 steps:
 - **Step 0, the top priority.** The proof of concept on HTB1 (AlmaLinux), where DEV1 already runs
-  HTAS:
-  - cawaqsviz reaches the twin from a laptop;
+  HTAS. It comes first on the synthetic case ht-synthcase-1 (stage 0a), then on HTBS:
+  - cawaqsviz reaches the twin from a laptop, through HTAS served over HTTP;
   - HTBS drives HTAS and cawaqs, and cgitsync records each state;
   - another machine recomposes the state;
   - each `.bin` is graded **premium twin**, **accepted twin** or **twin in progress**;
@@ -58,9 +74,9 @@ steps:
 
 It holds no design: each ticket holds its own.
 
-**Why it exists.** The work crosses adminSys, HTBS, cawaqsviz, sshKeyGen, atCGS and ComplexGitSync,
-and two people. Cutting it into steps takes atCGS off the critical path of the January proof of
-concept. Step 0 depends on HTBS, cawaqsviz and sshKeyGen. Step 1 uses sshKeyGen as released:
+**Why it exists.** The work crosses adminSys, HTAS, ht-synthcase-1, HTBS, cawaqsviz, sshKeyGen,
+atCGS and ComplexGitSync, and two people. Cutting it into steps takes atCGS off the critical path of the January proof of
+concept. Step 0 depends on HTAS, cawaqsviz, ht-synthcase-1, HTBS and sshKeyGen. Step 1 uses sshKeyGen as released:
 the secrets repository was first unlocked by hand, and from HostTakeover's lane GK on, by
 `genkey crypt-unlock` (sshKeyGen 1.1.0). **This roadmap lives only in
 adminSys. It is the owner's compass**, and the only channel towards the other projects is
@@ -73,15 +89,20 @@ ticket. DEV1, through the dependency tickets once transferred.
 - HostLevels, HostInventory and the first unlock of `adminSys-secrets` are done: `$HTB1` and
   `$MOLO1` reach their hosts. DEV2 starts HostTakeover with its lane GK (the `.ukey` place, the
   unlock by genkey, D6), then HTB1.
-- git-crypt-keys is done in sshKeyGen. `transfer ticket` moves the two remaining step-0 requests to cawaqsviz and HTBS.
+- git-crypt-keys is done in sshKeyGen. `transfer ticket` moves the four step-0 requests, HTAS's first:
+  its merge of `120-poc-server-mask` unblocks cawaqsviz's merge and the serving of ht-synthcase-1.
+- Stage 0a: on HTB1 as it is, ht-synthcase-1 can already move its DVC store, grade its outputs and
+  pin its versions. It enters the final layout at G3.
 
 ```mermaid
 graph TD
     subgraph S0["Step 0: proof of concept on HTB1 (DEV1, DEV4, ORX)"]
         PR["HtbsPixiRebalance<br/>HTBS"]
-        D01["0-1 cawaqsviz-to-htbs<br/>cawaqsviz"]
+        HM["0-1 htas-remote-merge<br/>HTAS"]
+        D01["0-2 cawaqsviz-to-htbs<br/>cawaqsviz"]
         D02["git-crypt-keys<br/>sshKeyGen 1.1.0"]
-        D03["0-3 htbs-poc-on-htb1<br/>HTBS"]
+        SC["0-3 synthcase-poc-on-htb1<br/>ht-synthcase-1, stage 0a"]
+        D03["0-4 htbs-poc-on-htb1<br/>HTBS"]
         PC["PocCheck<br/>ORX"]
     end
     subgraph S1["Step 1: HostAdmin (DEV2, ORX)"]
@@ -104,6 +125,12 @@ graph TD
     end
 
     HL -->|"G1: data places frozen"| D03
+    HM --> D01
+    HM --> SC
+    HM --> D03
+    HT -->|"G3, G4"| SC
+    SC -->|"the recipe"| D03
+    SC --> PC
     PR --> D03
     D02 --> D03
     D02 -->|"lane GK: .cgs/.ukey,<br/>genkey crypt-unlock"| HT
@@ -133,14 +160,15 @@ graph TD
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
     class PR,HL,HI,SU,D02 done;
-    class HT,D01,RC,OIM,IP,GPG ready;
-    class D03,PC,HC,HLK,GL,HR,AT,CK waiting;
+    class HT,HM,RC,OIM,IP,GPG ready;
+    class D01,SC,D03,PC,HC,HLK,GL,HR,AT,CK waiting;
 ```
 
 *State of 2026-12-15. Green: done (archived). Blue: ready (all it waits for is archived). Grey:
 waiting. HtbsPixiRebalance (archived in HTBS), HostLevels (adminSys 0.4.0), HostInventory (adminSys
 0.5.0), secrets-first-unlock and git-crypt-keys (sshKeyGen 1.1.0) are done; atCGS's DevSpecConformity, which RolesClarification
-waited for, was archived in atCGS on 2026-12-13. `0-N`, `2-N`: a dependency ticket of adminSys,
+waited for, was archived in atCGS on 2026-12-13. cawaqsviz-to-htbs and synthcase-poc-on-htb1 are
+grey for one point each (the HTAS merge, G3) and their other points may start now. `0-N`, `2-N`: a dependency ticket of adminSys,
 not yet transferred, with its step and its rank. HTBS's and atCGS's step-2 requests depend on each
 other point by point, hence the edges both ways.*
 
@@ -153,7 +181,7 @@ A role is a lane of work, not a person. Each ticket names one.
 | Role | Holds | Held by |
 |---|---|---|
 | **ORX** | The sync of the plans towards the goal: this roadmap, ticket reviews and ranks, the gates G1 to G10, archiving, and the three checks: PocCheck, HostAdminCheck, TowardsHtbsCheck | the owner |
-| **DEV1** | HTBS and cawaqsviz: the proof of concept of step 0 on HTB1, and HTBS's part of step 2 | a second person, not the owner, who deployed HTAS on HTB1 |
+| **DEV1** | The twins and their tools in step 0: HTAS (its HTTP server, `htas-remote-merge`), cawaqsviz, ht-synthcase-1 (stage 0a) and HTBS. Then HTBS's part of step 2. The short ticket `ht-synthcase` calls it DEV0 | a second person, not the owner, who deployed HTAS and ht-synthcase-1 on HTB1 (open point 15) |
 | **DEV2** | adminSys: host levels, the secrets repository and inventory, the takeover of HTB1 and MOLO1 (step 1), then GateLevels (step 2) | the owner |
 | **DEV3** | atCGS, and the ComplexGitSync work the road needs (step 2) | the owner |
 | **DEV4** | sshKeyGen: the git-crypt keys (step 0), then GPG mode and the keys per (host, level) (step 2) | the owner |
@@ -185,10 +213,12 @@ DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
 | Ticket | Project | Role | Status | Waits for | Unblocks | What the goal needs from it |
 |---|---|---|---|---|---|---|
 | HtbsPixiRebalance | HTBS | DEV1 | done (archived in HTBS, 2026-12-14) | — | htbs-poc-on-htb1, point 1 (both edit HTBS's `.cgs`): now free | a clean HTBS install: HTAS and cgitsync from pixi at pinned versions, cawaqs at `cawaqs-4.4.3`, 28 repositories (HTBS 0.3.0) |
-| [0-1 cawaqsviz-to-htbs](../dependencies/cawaqsviz/0-1_cawaqsviz-to-htbs.md) | cawaqsviz | DEV1 | ready | transfer (target to be given by the owner) | PocCheck | cawaqsviz on a laptop shows the twin on HTB1; DEV1 is on it |
+| [0-1 htas-remote-merge](../dependencies/HydrologicalTwinAlphaSeries/0-1_htas-remote-merge.md) | HTAS | DEV1 | ready | transfer | cawaqsviz-to-htbs point 1; synthcase-poc-on-htb1 point 3; PocCheck | 1 `120-poc-server-mask` merged into `HT-BETA` at 1.3.0; 2 FastAPI and uvicorn in pixi; 3 `temp_directory`, nothing written in `OUTPUTS`; 4 the server's files in the three places; 5 who may call `127.0.0.1:8000` |
+| [0-2 cawaqsviz-to-htbs](../dependencies/cawaqsviz/0-2_cawaqsviz-to-htbs.md) | cawaqsviz | DEV1 | waiting | transfer (target to be given by the owner). Point 1: htas-remote-merge. Points 2 to 4: may start now | PocCheck | the remote client of `139-poc-server-mask` merged; the rehearsal on HTB1; the level a person needs; the steps for a second person |
 | [git-crypt-keys](../archive/.closedUserTicket/20261215_git-crypt-keys.md) | sshKeyGen | DEV4 | done (sshKeyGen 1.1.0 GitCryptKeys, closed here 2026-12-15, never transferred) | — | htbs-poc-on-htb1 point 5 (free); HostTakeover's lane GK | the git-crypt keys in the UniversalKey (symmetric for now), `genkey crypt-unlock`, a host's address read from `secrets/hosts.toml`; the order HostLevelKeys before GitIdentities may be revisited |
-| [0-3 htbs-poc-on-htb1](../dependencies/HydrologicalTwinBetaSeries/0-3_htbs-poc-on-htb1.md) | HTBS | DEV1 | waiting | transfer. Point 1: G1 (reached). Points 2 and 4: may start now, run of record at G3. Point 3: G4 for MOLO1. Point 5: free (git-crypt-keys done) | PocCheck | 1 the `.cgs` in the layout; 2 `pixi run htas` / `htas-dev` then `pixi run cgitsync`; 3 recomposed on a laptop and MOLO1; 4 the grade of each `.bin`; 5 sensitive data in a git-crypt repository |
-| [PocCheck](../openTickets/HT-BETA_1-4_ORX_PocCheck_DevPlanTicket.md) | adminSys | ORX | waiting | the two open step-0 requests (cawaqsviz, HTBS) reported done; G3 | G5 | the check of step 0 |
+| [0-3 synthcase-poc-on-htb1](../dependencies/ht-synthcase-1/0-3_synthcase-poc-on-htb1.md) (stage 0a) | ht-synthcase-1 | DEV1 | waiting | transfer. Points 2, 4, 6, 7: may start now. Point 1: G3. Point 3: htas-remote-merge. Point 5: G4 for MOLO1 | htbs-poc-on-htb1 (its recipe); PocCheck §1 line 0 | tests 8 and 9 already ran the cycle on HTB1. What is left: 1 the final layout and the twin's account; 2 the store on HTB1 as the remote; 3 served by the merged HTAS; 4 grades (test 8: about 1e-4 cross-OS); 5 restored on the laptop and MOLO1; 6 versions pinned; 7 a port in the history |
+| [0-4 htbs-poc-on-htb1](../dependencies/HydrologicalTwinBetaSeries/0-4_htbs-poc-on-htb1.md) | HTBS | DEV1 | waiting | transfer. Point 1: G1 (reached). Points 2 and 4: may start now, run of record at G3. Point 3: G4 for MOLO1. Point 5: free (git-crypt-keys done) | PocCheck | 1 the `.cgs` in the layout; 2 `pixi run htas` / `htas-dev` then `pixi run cgitsync`; 3 recomposed on a laptop and MOLO1; 4 the grade of each `.bin`; 5 sensitive data in a git-crypt repository |
+| [PocCheck](../openTickets/HT-BETA_1-4_ORX_PocCheck_DevPlanTicket.md) | adminSys | ORX | waiting | the four open step-0 requests (HTAS, cawaqsviz, ht-synthcase-1, HTBS) reported done; G3 | G5 | the check of step 0, stage 0a as its line 0 |
 
 ### Step 1 — HostAdmin (in parallel with step 0)
 
@@ -197,7 +227,7 @@ DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
 | [HostLevels](../archive/20261214_HostLevels_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.4.0, 2026-12-14) | — | G1 (its F0): htbs-poc-on-htb1 point 1; G2: HostTakeover | ORX, DEVX, USRX per twin, declared by hand; `/var`, `/data`, `/home/<login>/twin` |
 | [HostInventory](../archive/20261214_HostInventory_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.5.0, 2026-12-14; adminSys-secrets created by the owner the same day) | — (unlocked by hand; the switch to genkey is HostTakeover's lane GK) | HostTakeover | the secrets repository, git-crypt, mounted at `secrets/`; HTB1 and MOLO1 in it, reached as `$HTB1`, `$MOLO1` |
 | [secrets-first-unlock](../archive/.closedUserTicket/20261214_secrets-first-unlock.md) (short ticket) | adminSys | DEV2 | done (closed 2026-12-14) | — | HostTakeover | HTB1 and MOLO1 in `adminSys-secrets`, encrypted on the remote; the mount unlocked; `$HTB1` and `$MOLO1` reach their hosts by key; proved HostInventory's rows 1 and 3 |
-| [HostTakeover](../openTickets/HT-BETA_1-3_DEV2_HostTakeover_DevPlanTicket.md) | adminSys | DEV2 | ready | — (G2 reached, secrets-first-unlock closed) | G3: the run of record of step 0; G4: MOLO1 | lane GK first: the `.ukey` place and the unlock follow genkey, D6 the login and port; then HTB1 taken over without breaking DEV1's work, MOLO1 installed, the data plan `docs/06` |
+| [HostTakeover](../openTickets/HT-BETA_1-3_DEV2_HostTakeover_DevPlanTicket.md) | adminSys | DEV2 | ready | — (G2 reached, secrets-first-unlock closed) | G3: the run of record of step 0 (ht-synthcase-1, then HTBS); G4: MOLO1 | lane GK first: the `.ukey` place and the unlock follow genkey, D6 the login and port; then HTB1 taken over without breaking DEV1's work, MOLO1 installed, the data plan `docs/06` |
 | [HostAdminCheck](../openTickets/HT-BETA_1-5_ORX_HostAdminCheck_DevPlanTicket.md) | adminSys | ORX | waiting | HostLevels, HostInventory, HostTakeover | G6: step 2 | the check of step 1 |
 
 ### Step 2 — HTBS gated by atCGS (2027)
@@ -223,8 +253,8 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 |---|---|---|---|---|
 | **G1** data places frozen | 1 → 0 | HostLevels's F0 committed (AdditionalSpecs §8.13) | htbs-poc-on-htb1 point 1; HostLevels wave A | 2026-12-14 |
 | **G2** levels released | 1 | HostLevels archived | HostTakeover | 2026-12-14 |
-| **G3** HTB1 administered | 1 → 0 | HostTakeover's Gate A | the run of record of htbs-poc-on-htb1, in the final layout | — |
-| **G4** MOLO1 administered | 1 → 0 | HostTakeover archived | htbs-poc-on-htb1 point 3 on MOLO1; HostAdminCheck | — |
+| **G3** HTB1 administered | 1 → 0 | HostTakeover's Gate A | synthcase-poc-on-htb1 point 1, then the run of record of htbs-poc-on-htb1, in the final layout | — |
+| **G4** MOLO1 administered | 1 → 0 | HostTakeover archived | synthcase-poc-on-htb1 point 5 and htbs-poc-on-htb1 point 3 on MOLO1; HostAdminCheck | — |
 | **G5** proof of concept graded | 0 | PocCheck archived | step 0 done; htbs-gated-release point 2 builds on its grading | — |
 | **G6** hosts administered | 1 | HostAdminCheck archived | GateLevels | — |
 | **G7** roles readable | 2 | atCGS 2.1.0 released | GateLevels, HostLevelKeys | — |
@@ -237,7 +267,8 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 | What | Written by | Read by | Rule |
 |---|---|---|---|
 | The data places and the levels (AdditionalSpecs §8.13) | DEV2 (HostLevels F0) | DEV1, through htbs-poc-on-htb1, which restates the rule in HTBS's words | frozen at G1; a change after G1 is added to HTBS's request, or a new one once transferred |
-| HTB1 itself | DEV1 (HTAS, HTBS, DVC data), DEV2 (`asys`) | ORX | DEV1 reads every `asys plan` of HTB1 before an `apply` (HostTakeover D5) |
+| HTB1 itself | DEV1 (HTAS, ht-synthcase-1's tests 8 and 9, HTBS, DVC data), DEV2 (`asys`) | ORX | DEV1 reads every `asys plan` of HTB1 before an `apply` (HostTakeover D5); test 9's request answers the same before and after (HostTakeover row 2) |
+| The HTAS server on a host (`htas-server.toml`, `work_root`, the port) | DEV1 (htas-remote-merge) | DEV1 (cawaqsviz, ht-synthcase-1, HTBS), DEV2 (the places) | its files go in the three places of AdditionalSpecs §8.13; bound to `127.0.0.1` behind SSH until htas-remote-merge point 5 decides otherwise |
 | HTBS's `.cgs` files | DEV1: htbs-poc-on-htb1, then htbs-gated-release (HtbsPixiRebalance is done) | DEV2 (HostTakeover installs from them) | one ticket at a time, in that order |
 | The secrets repository (`secrets/hosts.toml`, `secrets/hosts/<NAME>.toml`) and its format (AdditionalSpecs §8.15) | DEV2 (HostInventory) | DEV4 (genkey reads the addresses), ORX | git-crypt; an address never in clear in a tracked file, a CHANGELOG or a ticket; adminSys writes no SSH `Host` block, genkey does |
 | The git-crypt keys | DEV4 (genkey, in the crypt store `~/.cgs/.ukey/<uid>.crypt.ukey`, beside the UniversalKey) | DEV1 and DEV2 (unlock through `genkey crypt-unlock`, lock with `crypt-lock`) | ComplexGitSync never unlocks and never handles a key; a symmetric key passes through a host for the proof of concept only, GPG mode in 2027 |
@@ -266,21 +297,27 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 
 ## 7. Points still open
 
-1. **Six dependency tickets wait for `transfer ticket`.**
-   - Step 0, two: cawaqsviz (`0-1`, whose Operating Space the owner names at transfer) and
-     HTBS (`0-3`). Transfer them first: DEV1 needs them this week. (`0-2` git-crypt-keys is done.)
+1. **Eight dependency tickets wait for `transfer ticket`.**
+   - Step 0, four, in this order: HTAS (`0-1`), cawaqsviz (`0-2`, whose Operating Space the owner
+     names at transfer), ht-synthcase-1 (`0-3`) and HTBS (`0-4`). Transfer them first: DEV1 needs
+     them this week. git-crypt-keys, once `0-2`, is done; the prefixes were re-ranked on 2026-12-15.
    - Step 2, four: HTBS, atCGS, ComplexGitSync, sshKeyGen.
 2. **RolesClarification's D2** (atCGS) asks the spelling ORX, DEVX, USRX. The owner used it for
    step 1 on 2026-12-14. Answer it the same way in atCGS's W0, or HostLevels's names change.
 3. **sshKeyGen's order of work.** sshKeyGen re-ranked on 2026-12-15 (1.2.0, after UkeyErgonomics):
    HostLevelKeys 1-2, then GitIdentities 1-3, which still waits for it. Here HostLevelKeys stays in
    step 2 and waits for G7: ORX reads at each review whether sshKeyGen starts it before atCGS 2.1.0.
-4. **cawaqs on AlmaLinux.** If the pipeline does not build or run on the RHEL family, a step-0
-   request for cawaqs is written (`0-4`).
-5. **HTAS.** If HTAS cannot write where the data places say, HTBS asks HTAS in its own channel
-   (htbs-poc-on-htb1, point 1).
+4. **cawaqs on AlmaLinux** builds and runs (ht-synthcase-1's test 8, AlmaLinux 10.3, gcc 14.4.1).
+   One workaround was needed: a `gcc` wrapper adds `-fpermissive` for `libgc`'s `spTest.c`, a test
+   program that is not linked. A step-0 request for cawaqs (`0-5`) is written only if ORX refuses
+   the wrapper for the run of record.
+5. **HTAS** now has its own request, htas-remote-merge. Its point 4 says where the server writes
+   in the data places. What HTBS needs of HTAS's pipeline beyond the server is still asked through
+   htbs-poc-on-htb1, point 1.
 6. **The lowest grade the proof of concept needs** on HTB1 (PocCheck D1), and the threshold (HTBS,
-   htbs-poc-on-htb1 point 4).
+   htbs-poc-on-htb1 point 4). The first measure is test 8: about 1e-4 median relative difference,
+   AlmaLinux against Ubuntu, in the first simulated year, with the same code and inputs. HTB1
+   against itself is bit for bit, and the HTAS extraction is bit for bit across the two (test 9).
 7. **Four spec lines still name AsPackageFinal**: CLAUDE.md, `.localSpec/AGENT.md`, AdditionalSpecs
    §1 and audit.md row 2. HostTakeover's Gate B rewrites them (its §3 row 7).
 8. **Containers** come back later, in a plan of their own, not on this road (owner, 2026-12-14).
@@ -299,3 +336,12 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
     (AdditionalSpecs §8.6), but genkey reads `~/.cgs/.ukey` since sshKeyGen 1.0.0. No host was
     applied yet. HostTakeover's lane GK moves the place before its first `apply` on HTB1 (owner,
     2026-12-15).
+14. **Who may call the HTAS server.** It binds `127.0.0.1` without authentication. On a host shared
+    by several twins and levels, any local account can reach it. htas-remote-merge point 5
+    decides: accepted for step 0, a Unix socket restricted to the twin's groups, or authentication.
+    GateLevels (step 2) reads the answer.
+15. **Who holds DEV1.** The request `ht-synthcase` names DEV0 as the person who deployed
+    ht-synthcase-1 on HTB1, and the owner answered that DEV0 is DEV1 (2026-12-15). The owner also
+    gave the HTAS merge to "DEV0 / the owner", while §1 says DEV1 is a second person, not the
+    owner. The role is DEV1 either way. Say at the next review whether the owner holds DEV1 for
+    HTAS and ht-synthcase-1, so that §1's *Held by* is right.

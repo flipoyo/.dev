@@ -100,7 +100,7 @@ In this project:
 
 | Roadmap | Goal | ORX held by |
 |---|---|---|
-| [TowardsHTBS](Roadmap/TowardsHTBS_Roadmap.md) | The first HydrologicalTwinBetaSeries release, on hosts administered by adminSys, in the atCGS ecosystem. In three steps since 2026-12-14: 0, the proof of concept of a distributed twin on HTB1 (early January 2027); 1, HostAdmin, in parallel; 2, HTBS gated by atCGS (2027) | the owner. DEV1 is a second person; the owner holds DEV2 to DEV4 |
+| [TowardsHTBS](Roadmap/TowardsHTBS_Roadmap.md) | The first HydrologicalTwinBetaSeries release, on hosts administered by adminSys, in the atCGS ecosystem. In three steps since 2026-12-14: 0, the proof of concept of a distributed twin on HTB1 (early January 2027), first on the synthetic case ht-synthcase-1 (stage 0a, since 2026-12-15), then on HTBS; 1, HostAdmin, in parallel; 2, HTBS gated by atCGS (2027) | the owner. DEV1 is a second person; the owner holds DEV2 to DEV4 |
 
 A roadmap here is the owner's compass and lands only in adminSys, even when it spans other
 projects. Towards them, the only channel is `dependencies/<project>/` (owner, 2026-12-13).

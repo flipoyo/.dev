@@ -56,10 +56,10 @@ graph LR
 | # | Point | Evidence |
 |---|---|---|
 | 1 | Nothing left to do | a fresh `asys plan` on `$HTB1` and on `$MOLO1` ends `0 to add, 0 to change` |
-| 2 | Levels per twin | on HTB1, with HTAS and HTBS declared, a DEVX of one twin is refused a write in the other's `/data/twin/<account>`; a USRX is refused a read of either |
+| 2 | Levels per twin | on HTB1, with HTAS, ht-synthcase-1 and HTBS declared, a DEVX of one twin is refused a write in the other's `/data/twin/<account>`; a USRX is refused a read of either |
 | 3 | Data in place | `docs/06-data-on-a-host.md` matches `ls -l` and `getfacl` of every place on both hosts |
 | 4 | Addresses hidden | in the secrets repository, `git-crypt status -e` lists `hosts.toml` and the declarations; `cgitsync status` shows it `unlocked` on the admin's machine only; `bin/sys check-public` clean |
-| 5 | DEV1's work runs | DEV1 confirms that HTAS on HTB1 answers as before the takeover |
+| 5 | DEV1's work runs | DEV1 confirms that HTAS on HTB1 answers as before the takeover: ht-synthcase-1's test 9 request gives the same GeoPackage SHA-256 (HostTakeover row 2) |
 | 6 | One install path | both hosts were reached from `asys-dev-beta.cgs` only, as the CHANGELOG's *Ran on* says |
 | 7 | genkey's places | on both hosts, each twin account has `/home/<account>/.cgs/.ukey`, `0700`, and no `/home/<account>/.ukey`; the secrets repository is unlocked by `genkey crypt-unlock` on the admin's machine; `ssh` reaches both hosts with their login and port as HostTakeover's D6 decided |
 

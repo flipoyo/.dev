@@ -33,6 +33,19 @@
 >   the rule that this plan changes nothing in `src/adminsys/` (§6).
 > - **`$HTB1` and `$MOLO1` carry the address only** (roadmap, open point 12): decided here, as D6.
 
+> **Owner answers — 2026-12-15** (short ticket `ht-synthcase`): DEV1's work on HTB1 includes the
+> synthetic twin ht-synthcase-1, its tests 8 and 9. In that person's home
+> (`~/Programmes/TwinSync/TESTING/…`) they left:
+> - a DVC store and a served workspace (release `ht-synthcase-1-H1`);
+> - an HTAS server in a `tmux` session on `127.0.0.1:8000` (HTAS `120-poc-server-mask`, `d68ef1a`);
+> - symlinks in `~` (`~/TWIN9_DATASTORE`, `~/twin9-serve`, `~/twin9-htas-work`) that the release
+>   still names;
+> - an SSH key limited to `127.0.0.1`.
+>
+> ht-synthcase-1 is a twin of HTB1 like HTAS and HTBS: it gets its account, groups and three
+> places, and its request `synthcase-poc-on-htb1` moves into them after G3. Row 2's *same request* is
+> test 9's: `CHECKS/mask_request.json`, the GeoPackage's SHA-256 compared before and after.
+
 ## Abstract — read this first
 
 **The one-line version.** `asys` has never run on a real machine. This plan runs it first on HTB1,
@@ -87,7 +100,7 @@ graph TD
 
 | Host | Family | Today | After this plan |
 |---|---|---|---|
-| HTB1 | RHEL (AlmaLinux) | installed by hand; HTAS deployed by DEV1, with DVC data; accounts ORX and DEV1 | administered by `asys` from its declaration; the twins it hosts (HTAS, HTBS) have their per-twin groups and the three places of HostLevels; DEV2 made; nothing of DEV1's work removed or moved without DEV1's agreement |
+| HTB1 | RHEL (AlmaLinux) | installed by hand; HTAS deployed by DEV1, with DVC data; ht-synthcase-1's tests 8 and 9 (store, served workspace, HTAS server on `127.0.0.1:8000`); accounts ORX and DEV1 | administered by `asys` from its declaration; the twins it hosts (HTAS, ht-synthcase-1, HTBS) have their per-twin groups and the three places of HostLevels; DEV2 made; nothing of DEV1's work removed or moved without DEV1's agreement |
 | MOLO1 | Debian | not installed by adminSys | installed and administered the same way: the first run of `os/debian` on a real machine (audit.md row 2) |
 
 **One install path.** adminSys reaches each host from `.config/asys-dev-beta.cgs`: the project,
@@ -122,7 +135,7 @@ by its family, never by its address.
 | # | Line | Evidence | Wave |
 |---|---|---|---|
 | 1 | `asys` runs on HTB1 only from the root-owned `/opt/adminSys`, installed from `asys-dev-beta.cgs` | the install steps quoted; a group-writable folder of the path gives the refusal of AdditionalSpecs §5 | A |
-| 2 | Nothing of DEV1's work is lost | the first `asys plan` on HTB1, quoted in full; each `-` or `~` line agreed by DEV1 in writing, or removed from the declaration before `apply`; HTAS answers the same request before and after | A |
+| 2 | Nothing of DEV1's work is lost | the first `asys plan` on HTB1, quoted in full; each `-` or `~` line agreed by DEV1 in writing, or removed from the declaration before `apply`; HTAS answers the same request before and after: test 9's `CHECKS/mask_request.json` sent to the HTAS server, the GeoPackage's SHA-256 identical | A |
 | 3 | HTB1 is administered | two `asys apply` runs, the second `0 to add, 0 to change`; `stat` of the three places of each twin; DEV2 logs in | A |
 | 4 | The data plan holds on HTB1 | `docs/06` HTB1 column; `ls -l` and `getfacl` of each place match it; a USRX is refused a read of `/data/twin/<account>` | A |
 | 5 | MOLO1 is administered | the same as rows 1 and 3, on Debian | B |
