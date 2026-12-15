@@ -49,8 +49,11 @@ comparison a pixi task that prints each `.bin`'s grade, and its distance when no
 **5. The sensitive data are in a git-crypt repository.** The twin's sensitive data, the ones that
 go to `/var/twin/<account>`, live in a Git repository encrypted with git-crypt, mounted by
 `htbs-dev-beta.cgs`. On HTB1, and on each machine that recomposes a State, the twin's account
-unlocks it with sshKeyGen (`genkey`, which keeps the git-crypt key in the UniversalKey; request
-`git-crypt-keys` to sshKeyGen). cgitsync already guards such a repository: `status` shows it
+unlocks it with sshKeyGen's genkey (1.1.0 or later): `genkey crypt-init` or `crypt-add` once, which
+keeps the git-crypt key in a crypt store beside the UniversalKey, then `genkey crypt-unlock` and
+`genkey crypt-lock` for each session. On a host, the two sealed files go into the account's
+`~/.cgs/.ukey/`, which adminSys makes empty (sshKeyGen's card 05, *On a host*, lists what remains
+after a session). cgitsync already guards such a repository: `status` shows it
 `locked` or `unlocked`, and nothing in clear is pushed under an encrypted path. The encryption on
 disk of the DVC data is for later (step 2).
 
@@ -74,4 +77,5 @@ rounding, and whose sensitive data never leave a host in clear.
 adminSys's PocCheck checks every point. Points 2 and 4 can be developed now on HTB1 as it is.
 Point 1 waits for adminSys's HostLevels to freeze the table above with its exact group names (gate
 G1). The run of record waits for HTB1's final layout (gate G3), and point 3 on MOLO1 waits for MOLO1
-to be installed (gate G4). Point 5 no longer waits: sshKeyGen's `git-crypt-keys` is implemented.
+to be installed (gate G4). Point 5 no longer waits: sshKeyGen's `git-crypt-keys` is implemented (sshKeyGen 1.1.0). On HTB1,
+its run of record also waits for G3, when the twin's account has its `~/.cgs/.ukey` place.

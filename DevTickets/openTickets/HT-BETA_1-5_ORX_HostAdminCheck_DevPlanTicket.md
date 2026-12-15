@@ -61,6 +61,7 @@ graph LR
 | 4 | Addresses hidden | in the secrets repository, `git-crypt status -e` lists `hosts.toml` and the declarations; `cgitsync status` shows it `unlocked` on the admin's machine only; `bin/sys check-public` clean |
 | 5 | DEV1's work runs | DEV1 confirms that HTAS on HTB1 answers as before the takeover |
 | 6 | One install path | both hosts were reached from `asys-dev-beta.cgs` only, as the CHANGELOG's *Ran on* says |
+| 7 | genkey's places | on both hosts, each twin account has `/home/<account>/.cgs/.ukey`, `0700`, and no `/home/<account>/.ukey`; the secrets repository is unlocked by `genkey crypt-unlock` on the admin's machine; `ssh` reaches both hosts with their login and port as HostTakeover's D6 decided |
 
 ## 3. The lane
 

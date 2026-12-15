@@ -12,6 +12,14 @@
 > work in the proof of concept, with its keys kept by sshKeyGen. Dependency tickets are one per
 > project and step.
 >
+> **Updated 2026-12-15 (owner), after reading sshKeyGen 1.1.0 and 1.2.0.** genkey keeps each
+> git-crypt key in a crypt store beside the UniversalKey, both in `~/.cgs/.ukey/`, and writes a
+> server's `Host` block from `secrets/hosts.toml`. adminSys follows it inside HostTakeover, in a
+> lane GK that comes first in wave A: the twin-host role makes `/home/<account>/.cgs/.ukey`
+> instead of `/home/<account>/.ukey`, and the documents unlock `secrets/` with `genkey crypt-unlock`.
+> Open point 12 becomes HostTakeover's D6. sshKeyGen re-ranked HostLevelKeys 1-2 and GitIdentities
+> 1-3 there (open point 3).
+>
 > **Updated 2026-12-15 (owner).** `git-crypt-keys` is implemented in sshKeyGen: its dependency
 > ticket is closed here (`archive/.closedUserTicket/20261215_git-crypt-keys.md`) and its row is `done`.
 > htbs-poc-on-htb1 point 5 no longer waits; HostInventory may switch its unlock to genkey.
@@ -52,8 +60,9 @@ It holds no design: each ticket holds its own.
 
 **Why it exists.** The work crosses adminSys, HTBS, cawaqsviz, sshKeyGen, atCGS and ComplexGitSync,
 and two people. Cutting it into steps takes atCGS off the critical path of the January proof of
-concept. Step 0 depends on HTBS, cawaqsviz and sshKeyGen. Step 1 depends on no other project: it
-unlocks the secrets repository by hand until sshKeyGen does it. **This roadmap lives only in
+concept. Step 0 depends on HTBS, cawaqsviz and sshKeyGen. Step 1 uses sshKeyGen as released:
+the secrets repository was first unlocked by hand, and from HostTakeover's lane GK on, by
+`genkey crypt-unlock` (sshKeyGen 1.1.0). **This roadmap lives only in
 adminSys. It is the owner's compass**, and the only channel towards the other projects is
 `DevTickets/dependencies/<project>/` (owner, 2026-12-13).
 
@@ -62,7 +71,8 @@ ticket. DEV1, through the dependency tickets once transferred.
 
 **What you need to do with it.** Start only a `ready` ticket. This week:
 - HostLevels, HostInventory and the first unlock of `adminSys-secrets` are done: `$HTB1` and
-  `$MOLO1` reach their hosts. DEV2 starts HostTakeover.
+  `$MOLO1` reach their hosts. DEV2 starts HostTakeover with its lane GK (the `.ukey` place, the
+  unlock by genkey, D6), then HTB1.
 - git-crypt-keys is done in sshKeyGen. `transfer ticket` moves the two remaining step-0 requests to cawaqsviz and HTBS.
 
 ```mermaid
@@ -70,7 +80,7 @@ graph TD
     subgraph S0["Step 0: proof of concept on HTB1 (DEV1, DEV4, ORX)"]
         PR["HtbsPixiRebalance<br/>HTBS"]
         D01["0-1 cawaqsviz-to-htbs<br/>cawaqsviz"]
-        D02["0-2 git-crypt-keys<br/>sshKeyGen"]
+        D02["git-crypt-keys<br/>sshKeyGen 1.1.0"]
         D03["0-3 htbs-poc-on-htb1<br/>HTBS"]
         PC["PocCheck<br/>ORX"]
     end
@@ -96,7 +106,7 @@ graph TD
     HL -->|"G1: data places frozen"| D03
     PR --> D03
     D02 --> D03
-    D02 -.->|"replaces the manual unlock"| HI
+    D02 -->|"lane GK: .cgs/.ukey,<br/>genkey crypt-unlock"| HT
     HL -->|"G2"| HT
     HI --> SU
     SU -->|"$HTB1, $MOLO1"| HT
@@ -127,8 +137,9 @@ graph TD
     class D03,PC,HC,HLK,GL,HR,AT,CK waiting;
 ```
 
-*State of 2026-12-14. Green: done (archived). Blue: ready (all it waits for is archived). Grey:
-waiting. HtbsPixiRebalance (archived in HTBS), HostLevels (adminSys 0.4.0) and HostInventory (adminSys 0.5.0) are done; atCGS's DevSpecConformity, which RolesClarification
+*State of 2026-12-15. Green: done (archived). Blue: ready (all it waits for is archived). Grey:
+waiting. HtbsPixiRebalance (archived in HTBS), HostLevels (adminSys 0.4.0), HostInventory (adminSys
+0.5.0), secrets-first-unlock and git-crypt-keys (sshKeyGen 1.1.0) are done; atCGS's DevSpecConformity, which RolesClarification
 waited for, was archived in atCGS on 2026-12-13. `0-N`, `2-N`: a dependency ticket of adminSys,
 not yet transferred, with its step and its rank. HTBS's and atCGS's step-2 requests depend on each
 other point by point, hence the edges both ways.*
@@ -175,7 +186,7 @@ DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
 |---|---|---|---|---|---|---|
 | HtbsPixiRebalance | HTBS | DEV1 | done (archived in HTBS, 2026-12-14) | — | htbs-poc-on-htb1, point 1 (both edit HTBS's `.cgs`): now free | a clean HTBS install: HTAS and cgitsync from pixi at pinned versions, cawaqs at `cawaqs-4.4.3`, 28 repositories (HTBS 0.3.0) |
 | [0-1 cawaqsviz-to-htbs](../dependencies/cawaqsviz/0-1_cawaqsviz-to-htbs.md) | cawaqsviz | DEV1 | ready | transfer (target to be given by the owner) | PocCheck | cawaqsviz on a laptop shows the twin on HTB1; DEV1 is on it |
-| [git-crypt-keys](../archive/.closedUserTicket/20261215_git-crypt-keys.md) | sshKeyGen | DEV4 | done (implemented in sshKeyGen, closed here 2026-12-15, never transferred) | — | htbs-poc-on-htb1 point 5 (free); HostInventory's unlock by genkey | the git-crypt keys in the UniversalKey (symmetric for now), `genkey crypt-unlock`, a host's address read from `secrets/hosts.toml`; the order HostLevelKeys before GitIdentities may be revisited |
+| [git-crypt-keys](../archive/.closedUserTicket/20261215_git-crypt-keys.md) | sshKeyGen | DEV4 | done (sshKeyGen 1.1.0 GitCryptKeys, closed here 2026-12-15, never transferred) | — | htbs-poc-on-htb1 point 5 (free); HostTakeover's lane GK | the git-crypt keys in the UniversalKey (symmetric for now), `genkey crypt-unlock`, a host's address read from `secrets/hosts.toml`; the order HostLevelKeys before GitIdentities may be revisited |
 | [0-3 htbs-poc-on-htb1](../dependencies/HydrologicalTwinBetaSeries/0-3_htbs-poc-on-htb1.md) | HTBS | DEV1 | waiting | transfer. Point 1: G1 (reached). Points 2 and 4: may start now, run of record at G3. Point 3: G4 for MOLO1. Point 5: free (git-crypt-keys done) | PocCheck | 1 the `.cgs` in the layout; 2 `pixi run htas` / `htas-dev` then `pixi run cgitsync`; 3 recomposed on a laptop and MOLO1; 4 the grade of each `.bin`; 5 sensitive data in a git-crypt repository |
 | [PocCheck](../openTickets/HT-BETA_1-4_ORX_PocCheck_DevPlanTicket.md) | adminSys | ORX | waiting | the two open step-0 requests (cawaqsviz, HTBS) reported done; G3 | G5 | the check of step 0 |
 
@@ -184,9 +195,9 @@ DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
 | Ticket | Project | Role | Status | Waits for | Unblocks | What the goal needs from it |
 |---|---|---|---|---|---|---|
 | [HostLevels](../archive/20261214_HostLevels_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.4.0, 2026-12-14) | — | G1 (its F0): htbs-poc-on-htb1 point 1; G2: HostTakeover | ORX, DEVX, USRX per twin, declared by hand; `/var`, `/data`, `/home/<login>/twin` |
-| [HostInventory](../archive/20261214_HostInventory_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.5.0, 2026-12-14; adminSys-secrets created by the owner the same day) | — (unlocks by hand; genkey now can, git-crypt-keys done) | HostTakeover | the secrets repository, git-crypt, mounted at `secrets/`; HTB1 and MOLO1 in it, reached as `$HTB1`, `$MOLO1` |
+| [HostInventory](../archive/20261214_HostInventory_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.5.0, 2026-12-14; adminSys-secrets created by the owner the same day) | — (unlocked by hand; the switch to genkey is HostTakeover's lane GK) | HostTakeover | the secrets repository, git-crypt, mounted at `secrets/`; HTB1 and MOLO1 in it, reached as `$HTB1`, `$MOLO1` |
 | [secrets-first-unlock](../archive/.closedUserTicket/20261214_secrets-first-unlock.md) (short ticket) | adminSys | DEV2 | done (closed 2026-12-14) | — | HostTakeover | HTB1 and MOLO1 in `adminSys-secrets`, encrypted on the remote; the mount unlocked; `$HTB1` and `$MOLO1` reach their hosts by key; proved HostInventory's rows 1 and 3 |
-| [HostTakeover](../openTickets/HT-BETA_1-3_DEV2_HostTakeover_DevPlanTicket.md) | adminSys | DEV2 | ready | — (G2 reached, secrets-first-unlock closed) | G3: the run of record of step 0; G4: MOLO1 | HTB1 taken over without breaking DEV1's work, MOLO1 installed, the data plan `docs/06` |
+| [HostTakeover](../openTickets/HT-BETA_1-3_DEV2_HostTakeover_DevPlanTicket.md) | adminSys | DEV2 | ready | — (G2 reached, secrets-first-unlock closed) | G3: the run of record of step 0; G4: MOLO1 | lane GK first: the `.ukey` place and the unlock follow genkey, D6 the login and port; then HTB1 taken over without breaking DEV1's work, MOLO1 installed, the data plan `docs/06` |
 | [HostAdminCheck](../openTickets/HT-BETA_1-5_ORX_HostAdminCheck_DevPlanTicket.md) | adminSys | ORX | waiting | HostLevels, HostInventory, HostTakeover | G6: step 2 | the check of step 1 |
 
 ### Step 2 — HTBS gated by atCGS (2027)
@@ -196,7 +207,7 @@ DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
 | RolesClarification | atCGS | DEV3 | ready | — (DevSpecConformity archived there, 2026-12-13) | G7; HostLevelKeys, GateLevels, htbs-on-atcgs | the vocabulary and `roles show` in atCGS 2.1.0; it also rewrites atCGS's note in that vocabulary (its §9.1, which took in the former `road-to-htbs-vocabulary`) |
 | omniscience-identities-main (short ticket there) | atCGS | DEV3 | ready | the owner validating the development | GateLevels (signed ORX) | the published identities and the Owner's public key on `main` of `.omniscience` |
 | [2-3 inclusion-proof-for-verify](../dependencies/ComplexGitSync/2-3_inclusion-proof-for-verify.md) | ComplexGitSync | DEV3 | ready | transfer | htbs-on-atcgs point 3 | the ComplexGitSync side of step 7 of atCGS's note |
-| HostLevelKeys | sshKeyGen | DEV4 | waiting | G7 | GateLevels | a key per (host, level), never a repository key |
+| HostLevelKeys | sshKeyGen | DEV4 | waiting (ranked 1-2 in sshKeyGen, 2026-12-15) | G7 | GateLevels | a key per (host, level), never a repository key |
 | [2-4 git-crypt-gpg](../dependencies/sshKeyGen/2-4_git-crypt-gpg.md) | sshKeyGen | DEV4 | ready | transfer | TowardsHtbsCheck | git-crypt in GPG mode, no key left on a host; the heavier management of encrypted repositories |
 | [GateLevels](../openTickets/HT-BETA_2-1_DEV2_GateLevels_DevPlanTicket.md) | adminSys | DEV2 | waiting | G6; G7; HostLevelKeys; omniscience-identities-main | G8: htbs-gated-release point 1 on the GATE | persons read from atCGS, ORX signed, the operator's level (steps 1 and 4 of the note) |
 | [2-1 htbs-gated-release](../dependencies/HydrologicalTwinBetaSeries/2-1_htbs-gated-release.md) | HTBS | DEV1 | waiting | transfer. Point 1 on the GATE: G8. Point 2: htbs-on-atcgs point 1. Point 4: htbs-on-atcgs point 3 | htbs-on-atcgs; TowardsHtbsCheck | 1 the atCGS gate; 2 ALIVE on the GATE; 3 the DVC data encrypted on disk; 4 the first release |
@@ -229,10 +240,10 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 | HTB1 itself | DEV1 (HTAS, HTBS, DVC data), DEV2 (`asys`) | ORX | DEV1 reads every `asys plan` of HTB1 before an `apply` (HostTakeover D5) |
 | HTBS's `.cgs` files | DEV1: htbs-poc-on-htb1, then htbs-gated-release (HtbsPixiRebalance is done) | DEV2 (HostTakeover installs from them) | one ticket at a time, in that order |
 | The secrets repository (`secrets/hosts.toml`, `secrets/hosts/<NAME>.toml`) and its format (AdditionalSpecs §8.15) | DEV2 (HostInventory) | DEV4 (genkey reads the addresses), ORX | git-crypt; an address never in clear in a tracked file, a CHANGELOG or a ticket; adminSys writes no SSH `Host` block, genkey does |
-| The git-crypt keys | DEV4 (genkey, in the UniversalKey) | DEV1 and DEV2 (unlock through genkey) | ComplexGitSync never unlocks and never handles a key; a symmetric key passes through a host for the proof of concept only, GPG mode in 2027 |
+| The git-crypt keys | DEV4 (genkey, in the crypt store `~/.cgs/.ukey/<uid>.crypt.ukey`, beside the UniversalKey) | DEV1 and DEV2 (unlock through `genkey crypt-unlock`, lock with `crypt-lock`) | ComplexGitSync never unlocks and never handles a key; a symmetric key passes through a host for the proof of concept only, GPG mode in 2027 |
 | `.memory` and `.omniscience` of the twin | DEV1, through `pixi run cgitsync` | DEV2 (their place in `docs/06`) | the `.memory` risk is accepted for step 0 (owner, 2026-12-14) |
 | The JSON of `cgs <LAYER> roles show` | DEV3 (atCGS 2.1.0) | DEV2 (GateLevels) | adminSys cites its keys from atCGS's spec, never writes to atCGS |
-| The UniversalKey file | DEV3 (format), DEV4 (`genkey`) | — | adminSys only makes the empty `.ukey` place |
+| The UniversalKey file | DEV3 (format), DEV4 (`genkey`) | — | adminSys only makes the empty place genkey reads, `/home/<account>/.cgs/.ukey` (HostTakeover's lane GK) |
 | Key names per (host, level) | DEV4 (names), DEV2 (accounts, GateLevels D4) | — | a level key opens one level only, if D4 so decides |
 | `TUTOS/Install-a-GATE.md` (adminSys) | DEV2: HostLevels, HostTakeover, GateLevels | — | in rank order, one ticket's lane at a time |
 
@@ -261,8 +272,9 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
    - Step 2, four: HTBS, atCGS, ComplexGitSync, sshKeyGen.
 2. **RolesClarification's D2** (atCGS) asks the spelling ORX, DEVX, USRX. The owner used it for
    step 1 on 2026-12-14. Answer it the same way in atCGS's W0, or HostLevels's names change.
-3. **sshKeyGen's order of work.** GitIdentities waits for HostLevelKeys there (owner, 2026-12-13).
-   HostLevelKeys is step 2 here, and git-crypt-keys (step 0) is done. sshKeyGen re-ranks the rest.
+3. **sshKeyGen's order of work.** sshKeyGen re-ranked on 2026-12-15 (1.2.0, after UkeyErgonomics):
+   HostLevelKeys 1-2, then GitIdentities 1-3, which still waits for it. Here HostLevelKeys stays in
+   step 2 and waits for G7: ORX reads at each review whether sshKeyGen starts it before atCGS 2.1.0.
 4. **cawaqs on AlmaLinux.** If the pipeline does not build or run on the RHEL family, a step-0
    request for cawaqs is written (`0-4`).
 5. **HTAS.** If HTAS cannot write where the data places say, HTBS asks HTAS in its own channel
@@ -280,5 +292,10 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 12. **`$HTB1` and `$MOLO1` carry the address only.** `asys hosts env` exports the address, so
     `ssh $HTB1` uses the local login and port 22, and ignores the `login` and `port` of
     `hosts.toml`. It works today because the local login is accepted on both hosts (or set by
-    `~/.ssh/config`). HostTakeover decides: export `login@address`, or wait for genkey's `Host`
-    blocks (genkey, git-crypt-keys point 3). Found while closing secrets-first-unlock (2026-12-14).
+    `~/.ssh/config`). Found while closing secrets-first-unlock (2026-12-14). genkey 1.1.0 now writes
+    `Host htb1` with the address, port and login of `hosts.toml` (`genkey create --server htb1
+    --hosts-file secrets/hosts.toml`). HostTakeover decides, as its D6 (owner, 2026-12-15).
+13. **The UniversalKey place differed.** adminSys's twin-host role makes `/home/<account>/.ukey`
+    (AdditionalSpecs §8.6), but genkey reads `~/.cgs/.ukey` since sshKeyGen 1.0.0. No host was
+    applied yet. HostTakeover's lane GK moves the place before its first `apply` on HTB1 (owner,
+    2026-12-15).

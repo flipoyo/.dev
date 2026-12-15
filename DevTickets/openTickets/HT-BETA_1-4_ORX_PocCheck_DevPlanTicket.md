@@ -6,8 +6,8 @@
 
 > **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), step 0, role ORX. It waits for
 > the three step-0 requests, done in their projects: cawaqsviz's `cawaqsviz-to-htbs`, sshKeyGen's
-> `git-crypt-keys` and HTBS's `htbs-poc-on-htb1`. It also waits for G3 (HTB1 administered). Its
-> archiving is the gate G5.
+> `git-crypt-keys` (done: sshKeyGen 1.1.0, closed 2026-12-15) and HTBS's `htbs-poc-on-htb1`. It
+> also waits for G3 (HTB1 administered). Its archiving is the gate G5.
 
 > **Owner answers — 2026-12-14:**
 > - The proof of concept runs in HTBS, which drives HTAS and records each change of state with
@@ -44,17 +44,19 @@ Step 0 is done in other Operating Spaces, which adminSys reaches only through
 **Who it is for.** The owner, who holds ORX. DEV1, whose evidence it quotes.
 
 **What you need to do with it.** Pile 1, rank 4. At each review, mark G1, G3 and G5 in the roadmap.
-Run §1 once the three step-0 requests are reported done.
+Run §1 once the two open step-0 requests (cawaqsviz, HTBS) are reported done.
 
 ```mermaid
 graph LR
     V["0-1 cawaqsviz-to-htbs<br/>laptop to HTB1"] --> C
-    K["0-2 git-crypt-keys<br/>sshKeyGen"] --> H
+    K["git-crypt-keys<br/>sshKeyGen 1.1.0, done"] --> H
     H["0-3 htbs-poc-on-htb1<br/>layout, sequences, recompose,<br/>grade, git-crypt data"] --> C["§1 the check<br/>G5"]
     G3["G3: HTB1 administered"] --> C
 
     classDef gate fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
+    classDef done fill:#2E7D32,color:#fff,stroke:#111,stroke-width:2px;
     class C gate;
+    class K done;
 ```
 
 ---
@@ -73,7 +75,7 @@ means point N of HTBS's `htbs-poc-on-htb1`.
 | 4 | Each change of state is a State | the State ids cgitsync recorded, one per sequence (point 2) |
 | 5 | A State is recomposed elsewhere | the same State recomposed on an Ubuntu laptop and on MOLO1, its `.bin` regenerated or fetched as point 3 says |
 | 6 | Each `.bin` is graded | for each `.bin`, HTB1 and MOLO1 against the original Ubuntu one: **premium twin**, **accepted twin** with the distance and the threshold, or **twin in progress** (point 4) |
-| 7 | A git-crypt repository works | the twin's sensitive-data repository (point 5) and the secrets repository (HostInventory) show only `\0GITCRYPT` blobs on their remotes. On HTB1, `genkey crypt-unlock` as the twin's account, then `pixi run cgitsync status`, shows the twin's repository `unlocked`. What is left on the host after the session is listed (`git-crypt-keys`, point 2) |
+| 7 | A git-crypt repository works | the twin's sensitive-data repository (point 5) and the secrets repository (HostInventory) show only `\0GITCRYPT` blobs on their remotes. On HTB1, `genkey crypt-unlock` as the twin's account, then `pixi run cgitsync status`, shows the twin's repository `unlocked`; `genkey crypt-lock ~` locks it again. What is left on the host after the session is listed, as sshKeyGen's card 05 *On a host* says (the two sealed files in `~/.cgs/.ukey/`) |
 
 The proof of concept is reached when every line holds and the grade of HTB1 is at least the one D1
 sets.
@@ -86,7 +88,7 @@ request while it is still here, or becomes a new request for that project once i
 
 | Lane | Waits for | Owns | Delivers |
 |---|---|---|---|
-| **C0** check | the three step-0 requests reported done, G3 | `DevTickets/Roadmap/TowardsHTBS_Roadmap.md`, this ticket | §1 quoted, G5 marked, this ticket archived |
+| **C0** check | the two open step-0 requests reported done (git-crypt-keys is), G3 | `DevTickets/Roadmap/TowardsHTBS_Roadmap.md`, this ticket | §1 quoted, G5 marked, this ticket archived |
 
 ## 3. Decisions for the owner
 

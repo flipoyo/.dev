@@ -23,12 +23,24 @@
 > - **Handling data properly is what matters**: the data of cgitsync and the encrypted register.
 > - **No container proof.** Containers come back later.
 
+> **Owner answers — 2026-12-15** (sshKeyGen 1.1.0 and 1.2.0 read: `genkey crypt-init`, `crypt-add`,
+> `crypt-unlock`, `crypt-lock`; `genkey create --server NAME --hosts-file` writes a `Host` block with
+> the address, port and login of the inventory; the UniversalKey and the crypt store live in
+> `~/.cgs/.ukey/`):
+> - **adminSys follows genkey inside this plan**, in a lane of wave A, **GK**: the twin-host role
+>   makes `/home/<account>/.cgs/.ukey` instead of `/home/<account>/.ukey`, and the documents unlock
+>   the secrets repository with `genkey crypt-unlock` instead of by hand. This lifts, for GK only,
+>   the rule that this plan changes nothing in `src/adminsys/` (§6).
+> - **`$HTB1` and `$MOLO1` carry the address only** (roadmap, open point 12): decided here, as D6.
+
 ## Abstract — read this first
 
 **The one-line version.** `asys` has never run on a real machine. This plan runs it first on HTB1,
 which already hosts HTAS and DEV1's work. `asys plan` comes first, and its output is reviewed with
 DEV1 before any `apply`, so nothing running is removed. It then installs MOLO1 (Debian) the same
-way. It writes the data plan of a host: where each twin's DVC data, cgitsync `.memory` and
+way. Before the first `apply`, it brings the role and the documents in line with sshKeyGen's
+genkey: the empty UniversalKey place, the unlock of the secrets repository, and how `ssh` reaches a
+host with its login and port. It writes the data plan of a host: where each twin's DVC data, cgitsync `.memory` and
 `.omniscience` live, which level reads or writes them, and how they are backed up. Each host is
 installed from a `-dev-` `.cgs` only.
 
@@ -42,17 +54,20 @@ right place. Without that, the `.bin` it publishes are either readable by the wr
 **Who it is for.** The owner, who holds the hosts and answers §5. DEV1, who reviews the `asys plan`
 of HTB1. The agents of the `implement HostTakeover` run.
 
-**What you need to do with it.** Pile 1, rank 3. Answer D1 to D4 before wave A, and D5 before
-wave B. Nothing is applied on HTB1 before DEV1 has read its plan.
+**What you need to do with it.** Pile 1, rank 3. Answer D1 to D4, D6 and D7 before wave A, and
+D5 before wave B. Nothing is applied on HTB1 before DEV1 has read its plan.
 
 ```mermaid
 graph TD
     G2["G2: HostLevels released"] --> A
     INV["HostInventory archived<br/>$HTB1, $MOLO1"] --> A
+    SKG["sshKeyGen 1.1.0<br/>genkey crypt-unlock,<br/>~/.cgs/.ukey, Host blocks"] --> GK
     subgraph WA["Wave A: HTB1, AlmaLinux"]
+        GK["GK genkey alignment:<br/>.cgs/.ukey place, unlock by genkey,<br/>D6 login and port"]
         A["A1 run: install from asys-dev-beta.cgs,<br/>declaration, asys plan read with DEV1,<br/>apply, apply again"]
         DP["DP data plan<br/>docs/06, the HTB1 column"]
     end
+    GK --> A
     A --> GA["Gate A = G3<br/>HTB1 administered"]
     DP --> GA
     GA --> B
@@ -94,7 +109,7 @@ moves to another host.
 | The answer to a user | `/home/<login>/twin/<account>` | the twin writes, the person reads | not backed up by adminSys |
 | The inventory and the host declarations | the secrets repository, git-crypt, mounted at `secrets/` (HostInventory) | the admin's own machine | its private remote, encrypted |
 | The twin's sensitive data in Git | a git-crypt repository of the twin (HTBS's `htbs-poc-on-htb1`, point 5), checked out under `/var/twin/<account>` | the twin's account, unlocked by `genkey crypt-unlock` | its private remote, encrypted |
-| The git-crypt keys | the UniversalKey, loaded into `/home/<account>/.ukey` for a session (sshKeyGen's `git-crypt-keys`) | the twin's account | the owner's UniversalKey; a symmetric key passes through the host for the proof of concept, GPG mode in 2027 (`git-crypt-gpg`) |
+| The git-crypt keys | the sealed files `<uid>.ukey` and `<uid>.crypt.ukey`, copied into `/home/<account>/.cgs/.ukey` for a session (sshKeyGen 1.1.0, its card 05 *On a host*); the repository key sits in `.git/git-crypt/` until `genkey crypt-lock` | the twin's account | the owner's UniversalKey and crypt store; the two sealed files stay on the host after `crypt-lock` until removed by hand, and `docs/06` says so; a symmetric key passes through the host for the proof of concept, GPG mode in 2027 (`git-crypt-gpg`) |
 
 The `.memory` risk of atCGS's note is accepted for the proof of concept (owner, 2026-12-14) and the
 document says so.
@@ -113,8 +128,15 @@ by its family, never by its address.
 | 5 | MOLO1 is administered | the same as rows 1 and 3, on Debian | B |
 | 6 | Nothing private is published | `bin/sys check-public` clean on the committed tree at each gate | A, B |
 | 7 | The specs no longer cite AsPackageFinal | CLAUDE.md (*adminSys*), `.localSpec/AGENT.md` (*Dev*), AdditionalSpecs §1 and audit.md row 2 cite this plan instead; the orchestrator writes them at Gate B | B |
+| 8 | The UniversalKey place is genkey's | `asys plan` of the twin-host role makes `/home/<account>/.cgs/.ukey`, empty, `<account>:<account>`, `0700`, and no `/home/<account>/.ukey`; `pixi run test` and `pixi run lint-py` pass, the secret guard allowing that one string; on HTB1, `genkey where` as the twin's account finds the place | A |
+| 9 | The secrets repository is unlocked by genkey | `docs/04-secrets-git-crypt.md`, the header of `.config/asys-dev-beta.cgs`, `docs/secrets-repository-template/README.md`, `as-dev.md` and CLAUDE.md say `genkey crypt-add` once, then `genkey crypt-unlock secrets` and `genkey crypt-lock`; the owner's machine shows `secrets` `unlocked` in `cgitsync status` after `genkey crypt-unlock`; `git-crypt unlock` with a key file stays only as the way back | A |
+| 10 | `ssh` reaches a host with its login and port | as D6 decides; quoted with `ssh` to `$HTB1` or `htb1`, never the address | A |
 
 ## 4. The lanes
+
+**GK comes first in wave A.** A1's first `apply` runs the twin-host role on HTB1, so the
+UniversalKey place must be genkey's before it. GK and A1 both edit `TUTOS/Install-a-GATE.md` and the
+header of `.config/asys-dev-beta.cgs`, so GK is merged before A1 starts.
 
 **One run lane per wave, on purpose.** Each wave is a run on one real machine, followed by the
 documents it corrects. The run and its documents both edit `TUTOS/Install-a-GATE.md` (the run
@@ -126,16 +148,21 @@ fixed by its own plan.
 
 | Wave | Lane | Waits for | Owns | Delivers |
 |---|---|---|---|---|
-| A | **A1** HTB1 | G2, HostInventory, D1, D2, D5 | the declaration of HTB1 (where D1 says), `TUTOS/Install-a-GATE.md`, the header of `.config/asys-dev-beta.cgs` (only if the run shows a wrong step) | rows 1 to 3, 6 |
+| A | **GK** genkey alignment | sshKeyGen 1.1.0 (released), D6, D7 | `src/adminsys/roles/twin_host.py` (`HIDDEN_DIR`), `tests/test_role_twin_host.py`, `tests/guards/guardlib.py` (the one allowed string), AdditionalSpecs §8.6, §8.11 row 18, §8.13 and the twin-host example, `digest.md` (the guard line), `docs/04-secrets-git-crypt.md`, `docs/secrets-repository-template/README.md`, `as-dev.md` (the secrets mount), CLAUDE.md (*Layout*), and, before A1, `TUTOS/Install-a-GATE.md` and the header of `.config/asys-dev-beta.cgs`; `src/adminsys/hosts.py` only if D6 is (b) | rows 8 to 10 |
+| A | **A1** HTB1 | G2, HostInventory, GK merged, D1, D2, D5 | the declaration of HTB1 (where D1 says), `TUTOS/Install-a-GATE.md`, the header of `.config/asys-dev-beta.cgs` (only if the run shows a wrong step) | rows 1 to 3, 6 |
 | A | **DP** data plan | G2, D3, D4 | new `docs/06-data-on-a-host.md`, `docs/02-accounts-and-access.md` | §2, row 4 with A1's output |
 | B | **B1** MOLO1 | Gate A | the declaration of MOLO1, `TUTOS/Install-a-GATE.md`, `docs/06-data-on-a-host.md` (its MOLO1 column) | rows 5, 6 |
 
-**Interfaces shared.** None is new. It uses `asys` as HostLevels leaves it and the `$HTB1` and
-`$MOLO1` of HostInventory. DP reads A1's output for row 4: the lead hands it over, and DP edits no
+**Interfaces shared.** One changes, frozen by the orchestrator before GK starts: the UniversalKey
+place of AdditionalSpecs §8.6 and §8.13, from `/home/<account>/.ukey` to
+`/home/<account>/.cgs/.ukey` (genkey's `~/.cgs/.ukey`). No host was applied with the old place, so
+nothing migrates. If D6 is (b), the output of `asys hosts env` (AdditionalSpecs §8.15) changes too.
+Otherwise A1 uses `asys` as HostLevels leaves it and the `$HTB1` and `$MOLO1` of HostInventory. DP reads A1's output for row 4: the lead hands it over, and DP edits no
 file of A1.
 
-**Gates.** *Gate A (G3)*: rows 1 to 4 and 6 quoted by the orchestrator. Release proposed patch
-(documents and install header). The proof of concept may run in the final layout on HTB1.
+**Gates.** *Gate GK*: rows 8 to 10 quoted, before A1 starts. Release proposed minor (the place
+the twin-host role makes changes). *Gate A (G3)*: rows 1 to 4 and 6 quoted by the orchestrator.
+Release proposed patch (documents and install header). The proof of concept may run in the final layout on HTB1.
 *Gate B (G4)*: rows 5 to 7 quoted. Release proposed patch. This plan is archived and the roadmap
 updated in the same change.
 
@@ -165,6 +192,20 @@ Asked with `AskUserQuestion` before the first edit of the wave each one blocks.
   line; (b) apply what only touches groups and modes, ask for the rest. *Recommendation: (a).*
   **Blocks:** A1.
 
+- **D6 — How `ssh` reaches a host with its login and port** (roadmap, open point 12). `$HTB1` and
+  `$MOLO1` carry the address only, so `ssh $HTB1` uses the local login and port 22 and ignores the
+  `login` and `port` of `hosts.toml`. Options: (a) genkey's `Host` blocks: `genkey create --server
+  htb1 --hosts-file secrets/hosts.toml` on the admin's machine writes `Host htb1` with the address,
+  port and login, `ssh htb1` is the documented way, and `$HTB1` stays the bare address for scripts;
+  (b) `asys hosts env` exports `<login>@<address>`, and the port through a second variable.
+  *Recommendation: (a). adminSys writes no `Host` block (AdditionalSpecs §8.15), genkey does, and
+  nothing in `src/adminsys/` changes.* **Blocks:** GK.
+- **D7 — The mode of `/home/<account>/.cgs`**, the parent of the UniversalKey place, when the
+  twin-host role makes it. Options: (a) `0700`, `<account>:<account>`, like `.ukey`; (b) made with
+  the account's default mode, only `.ukey` set to `0700`. *Recommendation: (b). `~/.cgs` also holds
+  the Operating Spaces a person installs, and genkey itself only sets `.ukey` to `0700`.*
+  **Blocks:** GK.
+
 ## 6. Out of scope
 
 - The HTAS and HTBS installs themselves, cawaqs, cawaqsviz, the pipeline, the comparison of the
@@ -172,5 +213,6 @@ Asked with `AskUserQuestion` before the first edit of the wave each one blocks.
 - The laptops.
 - Persons read from atCGS, signed ORX, the operator's `sudo -iu`, keys per level: GateLevels.
 - Containers, quotas, a third host.
-- Any change to `src/adminsys/`: a defect found goes to the plan that owns the code, or becomes a
-  short ticket.
+- Any change to `src/adminsys/` other than lane GK's (owner, 2026-12-15): a defect found goes to
+  the plan that owns the code, or becomes a short ticket.
+- Anything in sshKeyGen: genkey is used as released (1.2.0).
