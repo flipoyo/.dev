@@ -7,7 +7,7 @@
 > **The request — 2026-12-15** (said in the session; closed as
 > `archive/.closedUserTicket/20261215_tutos-pedagogy.md`): *how to store it in your own secured
 > wallet (external, not part of the system for security reason, maybe later connected with wallets
-> API).* The owner chose to document the wallet first, in LifecycleTutorials (card 03), and to plan
+> API).* The owner chose to document the wallet first, in UkeyErgonomics (card 03), and to plan
 > the connection apart, in stand-by.
 
 ## Abstract — read this first
@@ -25,7 +25,7 @@ wallet's secret, nor the wallet the master password next to the files.
 
 **Who it is for.** The owner, when this plan moves to pile 1.
 
-**What you need to do with it.** Nothing now: pile 2, stand-by. Re-read it after LifecycleTutorials
+**What you need to do with it.** Nothing now: pile 2, stand-by. Re-read it after UkeyErgonomics
 has landed and its G2 testers have used card 03. Its decisions (§4) shape the design and are asked
 when it is ranked into pile 1.
 

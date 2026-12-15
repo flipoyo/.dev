@@ -6,7 +6,7 @@
 
 *Revised: 2026-12-14 — GitCryptKeys is implemented first (rank 1-1, owner): this plan's tutorial becomes TUTOS/06 and its release 1.2.0. It starts from 1.1.0, whose server block can take `HostName`, `Port` and `User` from adminSys's inventory (`--hosts-file`, `--address`, `--port`); a level alias takes them the same way, and its I2 adds `level` beside GitCryptKeys' `address` and `port`*
 
-*Revised: 2026-12-15 — LifecycleTutorials (rank 1-2) is implemented first (owner): this plan becomes rank 1-3 and its release 1.3.0. The tutorials become lifecycle cards; this plan's tutorial is no longer a file of its own but a step *a key per level* in the card `TUTOS/04_servers.md`, written in LifecycleTutorials' card template and budget*
+*Revised: 2026-12-15 — UkeyErgonomics (rank 1-2) is implemented first (owner): this plan becomes rank 1-3 and its release 1.3.0. The tutorials become lifecycle cards; this plan's tutorial is no longer a file of its own but a step *a key per level* in the card `TUTOS/04_servers.md`, written in UkeyErgonomics' card template and budget*
 
 > **The request — 2026-12-13** (short ticket `host-level-keys`, from atCGS's plan
 > RolesClarification, now closed as `archive/.closedUserTicket/20261213_host-level-keys.md`):
@@ -47,7 +47,7 @@ offer the first key for both.
 
 **Who it is for.** The owner, and the agents who implement it.
 
-**What you need to do with it.** `implement HostLevelKeys`, after GitCryptKeys and LifecycleTutorials, and **before** `implement GitIdentities`
+**What you need to do with it.** `implement HostLevelKeys`, after GitCryptKeys and UkeyErgonomics, and **before** `implement GitIdentities`
 (owner, 2026-12-13). Ask §4 first. The tokens' spelling is atCGS's (RolesClarification D2): the
 orchestrator checks at G0 that it is answered and that this plan uses it.
 
@@ -155,7 +155,7 @@ touches the version files, the CHANGELOG's version heading, this ticket or the s
 | **Orchestrator** (not a lane) | G0: checks atCGS's D2 and D1's atCGS reading paths, freezes I1–I2 in AdditionalSpecs and the digest; quotes each lane, then the whole; bumps; CHANGELOG; one record per lane; archives | specs, this ticket | §4 answered |
 | **L1 core** | 2.1–2.5 in the logic: the constant, the checks, the name, the alias block, the message, the fingerprint refusal; `__all__` | `src/sshKeyGen/keygen.py`, `src/sshKeyGen/__init__.py`, new `tests/test_host_levels.py` | G0 |
 | **L2 cli** | `--level` on `create` (help, `_parse` refusals before any write, passing `level` through `_create` and `_config`); `list` shows a level key's level | `src/sshKeyGen/cli.py`, new `tests/test_cli_levels.py` | G0; codes on I2 with its tests monkeypatching the I2 functions until L1 merges, then runs for real |
-| **L3 docs** | A step *a key per level* in `TUTOS/04_servers.md`, within the card's template and budget (LifecycleTutorials 2.3); a level key on the map of `TUTOS/README.md`; `docs/ssh-git-guide.md` §SSH config (one alias per level); one use-case line in `README.md`; CHANGELOG prose | `TUTOS/`, `docs/`, `README.md` | G0 (I1's names); every command it shows is run at G1 |
+| **L3 docs** | A step *a key per level* in `TUTOS/04_servers.md`, within the card's template and budget (UkeyErgonomics 2.3); a level key on the map of `TUTOS/README.md`; `docs/ssh-git-guide.md` §SSH config (one alias per level); one use-case line in `README.md`; CHANGELOG prose | `TUTOS/`, `docs/`, `README.md` | G0 (I1's names); every command it shows is run at G1 |
 
 **Why the tests are new files.** `tests/test_sshkeygen.py` would be edited by L1 and L2 both; each
 lane writes its own test file instead, and the existing file is not touched, so 1.0.0's tests
@@ -217,7 +217,7 @@ graph LR
 
 ## 6. Release
 
-`MINOR`: 1.2.0 → **1.3.0** (GitCryptKeys ships 1.1.0, LifecycleTutorials 1.2.0). An option, a name form and an alias form are added, and a refusal
+`MINOR`: 1.2.0 → **1.3.0** (GitCryptKeys ships 1.1.0, UkeyErgonomics 1.2.0). An option, a name form and an alias form are added, and a refusal
 (2.4) that a key held twice never needed; nothing removed, no name 1.0.0 writes changes. The
 orchestrator quotes `MAJOR` instead, and says why, if D1 or D5 changes what an existing file or
 command does.
