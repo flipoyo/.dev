@@ -4,6 +4,8 @@
 
 *Branch: HT-BETA*
 
+*Landed: 2026-12-15, release 1.2.0; the G2 check by fresh testers (D6) passed the same day, its findings fixed*
+
 *Renamed: 2026-12-15 — from LifecycleTutorials, the owner's word, before its first commit of the revisions below; the closed short ticket `tutos-pedagogy` still names it LifecycleTutorials*
 
 *Revised: 2026-12-15 — the owner, the same day, after a failed push: "all we are talking about must be in the DevPlanTicket because the ergonomy is complicated and even I is lost". The owner's session becomes §1.1, the field report every card and CLI aid answers; cards 01–03, the CLI aids (2.4), D8–D10 and the G2 replay (§5) follow from it*
@@ -314,3 +316,19 @@ Nothing is removed from the command line. No sealed file changes; `~/.ssh/config
 - Translations of the cards.
 - Any change to the UniversalKey or the crypt store. In `~/.ssh/config`, only the `IdentityFile` and
   `IdentitiesOnly` lines of the one block `use` names; never `HostName`, `Port` or `User`.
+
+## 8. G2 result — 2026-12-15
+
+Five fresh agents, given only the README and the cards, on throwaway accounts (two rounds; the second on the fixed cards).
+
+| Task | Round 1 | Round 2 (after the fixes) |
+|---|---|---|
+| T1 first key | pass, 0 stops | pass, 0 stops, about 3 min |
+| T2 UniversalKey, second key, `where`, export or load | pass, 3 stops | pass, 1 stop, about 7 min (limit 5; it also ran steps 5 and 7) |
+| T3 wallet copy, restore, check | pass, 2 stops | pass, 0 stops, about 4 min |
+| T4 the owner's session replayed | pass, 4 stops | pass, 1 stop, about 6 min |
+| T5 where is my UniversalKey (map alone) | pass, about 20 s | pass, about 20 s |
+| T6 server, address and port, deploy key | pass, no stops | pass, 0 stops |
+| T7 git-crypt, a second repository, unlock, lock | pass, gaps | pass, 1 stop |
+
+Fixed from the findings: the cards (real output quoted, `make-universal` only for a key made without `--universal`, the public key copied to the server before the first login, `--name` for a repository with no origin, a wallet file list that matches what `where` prints, a `chmod`-ready folder, deleting the old store, `crypt-init` before the first commit of the secret files), and four messages (`use` on a missing key, `crypt-unlock` with no key of that name, the empty-store hint, the config hint of `create`, which now says `genkey use NAME`). Left for a later short ticket: `use` on a deploy key with no alias block edits the provider block; a stale `.tmp` after a crashed write makes the next backup fail; `crypt-init` and `crypt-add` ask for the master password twice only the first time; `where` prints `~`, not the full path.

@@ -10,6 +10,8 @@
 
 *Revised: 2026-12-15 — UkeyErgonomics (rank 1-2) is implemented before HostLevelKeys (now 1-3); this plan becomes rank 1-4. The tutorials become lifecycle cards: this plan's tutorial is the card `TUTOS/06_get_organised.md`, written in UkeyErgonomics' card template, its §4.1 sections becoming the card's steps (a step a milestone may extend past the card's budget only with the owner's word); §4.2 now revises cards 01, 02 (which took 03) and 04. HostLevelKeys refuses a key held twice from 1.3.0 (owner)*
 
+*Revised: 2026-12-15 — UkeyErgonomics is archived (1.2.0); this plan is now rank 1-3. Its tutorial is the card `TUTOS/06_get_organised.md`, written in the card template, and it builds on `genkey use`, `where` and `list --public`, which exist since 1.2.0*
+
 *Branch: HT-BETA*
 
 ## Abstract — read this first
@@ -36,7 +38,7 @@ them.
 
 **Who it is for.** The owner, and the agent who implements it.
 
-**What you need to do with it.** Pile 1, rank 4. All ten decisions (§6) are answered. The next step is `implement GitIdentities`, which starts at G0, once GitCryptKeys (rank 1-1), UkeyErgonomics (rank 1-2) and HostLevelKeys (rank 1-3) have landed (owner, 2026-12-13, 2026-12-14 and 2026-12-15). Plain `doctor`, the forge client and the tutorial's first sections can start
+**What you need to do with it.** Pile 1, rank 3. All ten decisions (§6) are answered. The next step is `implement GitIdentities`, which starts at G0, once GitCryptKeys, UkeyErgonomics (1.2.0, archived) and HostLevelKeys (rank 1-2) have landed (owner, 2026-12-13, 2026-12-14 and 2026-12-15). Plain `doctor`, the forge client and the tutorial's first sections can start
 before them. The M1–M5 labels below name pieces of work; §5.3 says which release ships each.
 
 ```mermaid

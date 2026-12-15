@@ -8,6 +8,8 @@
 
 *Revised: 2026-12-15 — UkeyErgonomics (rank 1-2) is implemented first (owner): this plan becomes rank 1-3 and its release 1.3.0. The tutorials become lifecycle cards; this plan's tutorial is no longer a file of its own but a step *a key per level* in the card `TUTOS/04_servers.md`, written in UkeyErgonomics' card template and budget*
 
+*Revised: 2026-12-15 — UkeyErgonomics is archived (release 1.2.0): this plan is now rank 1-2, still 1.3.0; its card is a step of `TUTOS/04_servers.md`, written in the card template*
+
 > **The request — 2026-12-13** (short ticket `host-level-keys`, from atCGS's plan
 > RolesClarification, now closed as `archive/.closedUserTicket/20261213_host-level-keys.md`):
 > *`genkey --server` already writes one key per host. Name it per (host, level), with the
