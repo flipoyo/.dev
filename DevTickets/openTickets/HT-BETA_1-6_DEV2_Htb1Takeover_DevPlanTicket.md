@@ -34,6 +34,34 @@
 >   Row 2's *same request* is test 9's: `CHECKS/mask_request.json`, the GeoPackage's SHA-256
 >   compared before and after.
 
+## Proved on MOLO1 (read before starting)
+
+Written for the agent that starts this ticket. MOLO1 (Debian 13) was the first real run of `asys`,
+on 2026-12-16; it never ran on AlmaLinux. **Proven recipe, in order:**
+1. The README section *Getting ready for host installation*: pinned root `pixi`, a public https
+   `git clone` of branch HT-BETA into `/opt/adminSys`, `pixi install -e py`, `chown -R root:root`,
+   `chmod -R go-w`, `sudo bin/sys detect`. No cgitsync on the host.
+2. The declaration (`secrets/hosts/<NAME>.toml`) copied by `scp` to the owner's home, removed after.
+3. The root steps are run by the owner: sudo asked a password on MOLO1, so ask the owner which way
+   on HTB1. Keep **two ssh sessions** open from the first apply on.
+4. `asys plan` read in full, `apply`, then `apply` again: the second must end `0 to add, 0 to
+   change`. MOLO1 gave 56 changes (0.6.2), then 0 (0.6.3), then 0 (0.6.5, after a package installed
+   by hand became declared).
+5. Reach hosts by genkey `Host` blocks (`ssh molo1`), never an address in a tracked file.
+
+**Findings that matter on HTB1:** the only `~` on a hand-made state was the login `nflipo` into
+`as-orx`; the `~` on the members of groups made in the same run is cosmetic
+(`group-members-same-run`); the pixi resource replaced the pinned pixi by the latest (`pixi-pin`):
+read its line before applying; containers are opt-in; `nftables` is now in the Debian `security`
+group (RHEL's firewalld pulls it, unverified); the apoub-* test logins use `/bin/sh`.
+
+**Not proven, so read on HTB1:** everything RHEL: `dnf`, firewalld, the extra repositories for
+fail2ban and git-crypt, SELinux, sshd and its drop-in; the refusal of a group-writable
+`/opt/adminSys` path (fakes only); the safety rules of §1 on a machine in use.
+
+**Acceptance that remains:** the read-only plan of HTB1 read with DEV1, each line signed, then the
+rows of §3 below. Nothing is applied before DEV1 has signed.
+
 ## Abstract — read this first
 
 **The one-line version.** After MOLO1, `asys` takes over HTB1:
