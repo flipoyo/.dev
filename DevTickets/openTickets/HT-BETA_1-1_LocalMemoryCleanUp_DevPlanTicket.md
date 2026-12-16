@@ -4,7 +4,7 @@
 
 *Revised: 2026-12-16 — implemented at G1 in 1.3.0 (six lanes merged, orchestrator passed); pending G2 (fresh agent on throwaway accounts, then the owner on workstation, laptop, HTB1, MOLO1), then archived (D9)*
 
-*Revised: 2026-12-16 — the owner, after G1: "such a tool should require the requester password". A real clean now asks the operating-system password of the user running it, checked by `sudo`; `--explore` and `--dry-run` ask nothing (AskUserQuestion, same day). Release 1.3.0 not yet committed, so unchanged. Decision D11 below*
+*Revised: 2026-12-16 — the owner, after G1: "such a tool should require the requester password". A real clean now asks the master password of the UniversalKey on this machine (`--email`); `--explore` and `--dry-run` ask nothing. First built with the operating-system password checked by `sudo`, then changed the same day because the owner's laptop has no `sudo` (AskUserQuestion). Release 1.3.0 not yet committed, so unchanged. Decision D11 below*
 
 *Branch: HT-BETA*
 
@@ -133,7 +133,7 @@ user running it. Options:
 | `--os debian` \| `--os rhel` | the system family, `debian` by default: it chooses the tool names and the install hints (2.2) |
 | `--yes` | no confirmation (for scripts; D1) |
 
-It asks no master password: nothing it does needs the store opened. A real clean asks the operating-system password of the user running it first (D11). Without `--dry-run` or
+It asks no master password: nothing it does needs the store opened. A real clean asks the master password first, checked against this machine's UniversalKey (D11). Without `--dry-run` or
 `--explore` it shows the list, asks one confirmation (D1), then cleans, in the order of 2.3.
 
 **2.2 The exploring function.** `explore() -> LocalEnv`, read-only, used by every other part, and
@@ -213,7 +213,7 @@ name, key name, clipboard text or password (S11); `--dry-run` ends with the same
 
 **2.7 A rule added: S11.** `local-memory-clean-up` removes nothing outside the places of 2.3; never
 follows a symbolic link; never touches a proper place or the wallet's data; empties a whole history file only with `--full`; prints no
-secret (key content, a history line unmasked, a clipboard's text); asks no master password and, for a real clean only, the operating-system password (D11); and with
+secret (key content, a history line unmasked, a clipboard's text); asks nothing for `--explore` and `--dry-run` and, for a real clean only, the master password (D11); and with
 `--dry-run` or `--explore` changes nothing (tested by comparing the tree before and after).
 
 **2.8 The modules.** A new package `src/sshKeyGen/cleanup/` that imports `keygen` and `gitcrypt`,
@@ -310,7 +310,7 @@ graph LR
 | D8 | A clipboard manager's history file when the manager is not running | without `--full`: reported (*on disk only, N entries: use --full*), since its entries cannot be removed one by one safely; with `--full`: removed | **Answered:** reported without `--full`; removed with `--full` |
 | D10 | Paths of the key files found | **answered (owner, 2026-12-16):** shown by `--dry-run`, for checking; the real run and its confirmation give counts only (`4 key files out of place, 1 in the trash. Clean them? [y/N]`) | **Answered earlier** (see D10 in the proposal column) |
 | D9 | When the ticket is archived | after G2: the command run by the owner on the workstation, the laptop, HTB1 and MOLO1 (locally on each), each report read | **Answered:** after G2: a fresh-agent G2 on throwaway accounts, then the owner runs it locally on workstation, laptop, HTB1 and MOLO1 and reads each report |
-| D11 | **Added after G1 (owner, 2026-12-16): the requester's password.** Which password, and for which runs | **answered:** the operating-system password of the user running it, checked by `sudo` (`sudo -k`, then `sudo -S -v` with the password on stdin, then `sudo -k`), read with `getpass` or `--password-fd N`; asked only for a real clean, before the plan; `--explore` and `--dry-run` ask nothing; root is not asked; an account that may not use `sudo` cannot run a real clean (cost accepted) |
+| D11 | **Added after G1 (owner, 2026-12-16): the requester's password.** Which password, and for which runs | **answered:** the master password of the UniversalKey on this machine, with `--email`, read with `getpass` or `--password-fd N` and checked by opening the store; asked only for a real clean, before the plan; `--explore` and `--dry-run` ask nothing. Changed from the operating-system password (checked by `sudo`) because the owner's laptop has no `sudo`. A machine with no UniversalKey for that e-mail cannot run a real clean: clean it before deleting the sealed file there (cost accepted) |
 
 ## 5. Acceptance
 
