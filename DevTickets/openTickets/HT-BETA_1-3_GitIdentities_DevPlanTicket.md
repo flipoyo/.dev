@@ -12,6 +12,8 @@
 
 *Revised: 2026-12-15 — UkeyErgonomics is archived (1.2.0); this plan is now rank 1-3. Its tutorial is the card `TUTOS/06_get_organised.md`, written in the card template, and it builds on `genkey use`, `where` and `list --public`, which exist since 1.2.0*
 
+*Revised: 2026-12-16 — LocalMemoryCleanUp (rank 1-1) takes card 06 (`TUTOS/06_clean_a_machine.md`); this plan's card becomes `TUTOS/07_get_organised.md`, and HostLevelKeys ships 1.4.0 (owner)*
+
 *Branch: HT-BETA*
 
 ## Abstract — read this first
@@ -52,7 +54,7 @@ graph LR
     R["repository or<br/>Operating Space"] -->|bound to one| P
     D["genkey doctor<br/>YOU ARE HERE (M1)"] -.->|"reads, changes nothing,<br/>prints the fix"| R
     D -.->|"--universal: opens it read-only"| U
-    TU["TUTOS/06 card<br/>Get your keys and<br/>accounts organised"] -.->|"follows doctor<br/>until it is clean"| D
+    TU["TUTOS/07 card<br/>Get your keys and<br/>accounts organised"] -.->|"follows doctor<br/>until it is clean"| D
 
     classDef here fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     class D here;
@@ -203,7 +205,7 @@ It works at two depths:
 | An identity whose `access_key` or `signing_key` the UniversalKey does not hold | `genkey make-universal --name <key>`, or `genkey create --universal --identity <name>` |
 | An identity with no token, or a token missing a scope `push-key` needs | `genkey identity token <name>` (asks for it, seals it, S6) |
 | An access or signing key not registered on its forge account (needs the token) | `genkey push-key --identity <name> [--signing]` |
-| One key held under two names, e.g. a machine-level key that is also a deploy key (HostLevelKeys refuses it from 1.3.0; older files may hold one) | `genkey create … --universal` for a new key under one of the names, then revoke the old one on its server or forge |
+| One key held under two names, e.g. a machine-level key that is also a deploy key (HostLevelKeys refuses it from 1.4.0; older files may hold one) | `genkey create … --universal` for a new key under one of the names, then revoke the old one on its server or forge |
 | A key in the UniversalKey that no identity names and no repository uses | none: reported as *unused*, for the owner to decide |
 
 Without `--universal`, `doctor` says once that it did not look inside the UniversalKey,
@@ -218,7 +220,7 @@ atCGS opens the same UniversalKey once it is renamed (`DevTickets/Dependency/atC
 
 ## 4. The tutorials
 
-**4.1 A new card: `TUTOS/06_get_organised.md`**, *Get your keys
+**4.1 A new card: `TUTOS/07_get_organised.md`**, *Get your keys
 and accounts organised*. It is written for someone who already has keys and accounts, too
 many of them, and wants each repository to commit and push as the right person. It is built
 on the `doctor` loop (3.5), and it grows with the milestones: each milestone writes its own
@@ -243,13 +245,13 @@ It explains why the boundary is the repository and not the hour (§1), in two se
 
 | Tutorial | Revision | Milestone |
 |---|---|---|
-| `TUTOS/README.md` | Card 06 on the map, after 02, 04 and 05: *you have several accounts, or keys you no longer recognise* | M1 |
-| `01_first_key.md` | Its *Next*: *several accounts on one forge? See card 06*; the ssh config it writes becomes the account alias | M1 (pointer), M3 (alias) |
+| `TUTOS/README.md` | Card 07 on the map, after 02, 04, 05 and 06: *you have several accounts, or keys you no longer recognise* | M1 |
+| `01_first_key.md` | Its *Next*: *several accounts on one forge? See card 07*; the ssh config it writes becomes the account alias | M1 (pointer), M3 (alias) |
 | `02_universal_key.md` | The UniversalKey also holds your identities and tokens; `doctor --universal` checks a new machine | M2, M4 |
 | `02_universal_key.md`, step *add a key* | `doctor --universal` tells you which keys to make universal | M1 or M2, with `--universal` |
 | `04_servers.md` | The deploy-key step (paste the key on the repository's page) becomes `genkey push-key --deploy-key OWNER/REPO`; `doctor` finds account keys on a server | M1 (doctor), M4 (push-key) |
-| `docs/ssh-git-guide.md` | `Host` per account, `insteadOf`, `includeIf`, ssh signing: the git side of card 06 | M3, M5 |
-| `README.md` | One use-case line: *several accounts, keys everywhere: card 06* | M1 |
+| `docs/ssh-git-guide.md` | `Host` per account, `insteadOf`, `includeIf`, ssh signing: the git side of card 07 | M3, M5 |
+| `README.md` | One use-case line: *several accounts, keys everywhere: card 07* | M1 |
 
 ## 5. The work, in parallel lanes
 
@@ -276,14 +278,14 @@ The orchestrator is not a lane: it freezes, quotes and releases. Lanes touch dis
 | **doctor** | `genkey doctor`, plain then `--universal` (3.5): the checks, the fix commands, fake trees in tests | `doctor.py`, `tests/test_doctor.py` | **now**: the plain depth needs no frozen interface but I2, which it proposes | G0 for I2; the identities API for `--universal` checks |
 | **config** | ssh aliases per account, `insteadOf`, migration of duplicate `Host` blocks (3.3); `gpg.format = ssh` (M5) | `sshconfig.py`, `gitconfig.py` | G0 | — |
 | **forge** | The forge client for `push-key` (3.4): GitHub first, scopes check, against a local fake HTTP server (no network in tests) | `forge.py`, `tests/test_forge.py` | **now**, on GitHub's documented API | the Codeberg check of D6, its first task; I1 for reading the token |
-| **tutorials** | card 06, each step as its lane lands; the §4.2 revisions; CHANGELOG prose | `TUTOS/`, `docs/`, `README.md` | **now**: section 1–2 from 3.5's spec | each lane's CLI, before its release |
+| **tutorials** | card 07, each step as its lane lands; the §4.2 revisions; CHANGELOG prose | `TUTOS/`, `docs/`, `README.md` | **now**: section 1–2 from 3.5's spec | each lane's CLI, before its release |
 
 ```mermaid
 graph LR
     G0["G0 · orchestrator<br/>freeze I1 I2 I3<br/>D1–D10 decided"]
     DOC1["doctor<br/>plain depth"]
     FORGE["forge client<br/>fake server"]
-    ED1["tutorials · card 06 §1-2"]
+    ED1["tutorials · card 07 §1-2"]
     ID["identities,<br/>tokens in ukey"]
     CFG["aliases,<br/>includeIf writer"]
     DOC2["doctor --universal"]
@@ -320,7 +322,7 @@ graph LR
 
 | Wave | In parallel | Gate at its end | Release |
 |---|---|---|---|
-| **W0** | the orchestrator freezes I1–I3; the doctor lane builds plain `doctor`; the forge lane builds the client on a fake server; tutorials write card 06 §1–2 and the M1 pointers | **G1**: plain `doctor` finds §2's four findings, lint, test | **M1** (minor) |
+| **W0** | the orchestrator freezes I1–I3; the doctor lane builds plain `doctor`; the forge lane builds the client on a fake server; tutorials write card 07 §1–2 and the M1 pointers | **G1**: plain `doctor` finds §2's four findings, lint, test | **M1** (minor) |
 | **W1** | identities lane: identities and tokens; config lane: aliases and the `includeIf` writer; doctor lane: `doctor --universal` on the identities API (stubbed until it lands); tutorials §3–6 | **G2**: the §7 loop ends in *nothing to fix* on the §2 state, minus tokens | **M2 + M3** together (minor) |
 | **W2** | identities + forge lanes: `push-key`; config lane: signing; tutorials §7–9 and the §4.2 revisions | **G3**: §7 in full | **M4 + M5** together (minor) |
 
@@ -418,7 +420,7 @@ the release no longer does.
   step, and the token never appears in a process list, an environment, a log or a file
   outside the UniversalKey (S6, tested).
 - After W2, a commit from each identity shows *Verified* under the right account.
-- Card 06 exists from the M1 release; at each release, every command it shows runs as written, and
+- Card 07 exists from the M1 release; at each release, every command it shows runs as written, and
   each tutorial of §4.2 says nothing the release no longer does.
 - No hour-based rule exists anywhere in the code or the docs, except to say why not (§1).
 

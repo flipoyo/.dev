@@ -10,6 +10,8 @@
 
 *Revised: 2026-12-15 — UkeyErgonomics is archived (release 1.2.0): this plan is now rank 1-2, still 1.3.0; its card is a step of `TUTOS/04_servers.md`, written in the card template*
 
+*Revised: 2026-12-16 — LocalMemoryCleanUp (rank 1-1) is implemented first (owner): this plan stays rank 1-2 and its release becomes 1.4.0*
+
 > **The request — 2026-12-13** (short ticket `host-level-keys`, from atCGS's plan
 > RolesClarification, now closed as `archive/.closedUserTicket/20261213_host-level-keys.md`):
 > *`genkey --server` already writes one key per host. Name it per (host, level), with the
@@ -177,7 +179,7 @@ graph LR
     G0 --> L1["L1 core<br/>keygen.py"]
     G0 --> L2["L2 cli<br/>cli.py, stub on I2"]
     G0 --> L3["L3 docs<br/>card 04 step"]
-    L1 --> G1["G1 · merge, quote<br/>release 1.3.0"]
+    L1 --> G1["G1 · merge, quote<br/>release 1.4.0"]
     L2 --> G1
     L3 --> G1
     G1 --> GI["then: implement GitIdentities"]
@@ -219,7 +221,7 @@ graph LR
 
 ## 6. Release
 
-`MINOR`: 1.2.0 → **1.3.0** (GitCryptKeys ships 1.1.0, UkeyErgonomics 1.2.0). An option, a name form and an alias form are added, and a refusal
+`MINOR`: 1.3.0 → **1.4.0** (GitCryptKeys ships 1.1.0, UkeyErgonomics 1.2.0, LocalMemoryCleanUp 1.3.0). An option, a name form and an alias form are added, and a refusal
 (2.4) that a key held twice never needed; nothing removed, no name 1.0.0 writes changes. The
 orchestrator quotes `MAJOR` instead, and says why, if D1 or D5 changes what an existing file or
 command does.
