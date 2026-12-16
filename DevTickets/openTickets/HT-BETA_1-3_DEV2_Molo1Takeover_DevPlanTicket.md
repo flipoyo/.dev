@@ -104,6 +104,32 @@ graph TD
 blocked (secrets still locked on the owner's machine, the `molo1` Host entry has an unresolvable
 HostName); M1, C1 and H0 are not started.
 
+2026-12-16, release 0.6.2: **lane M1 started on MOLO1** (Debian 13), the owner running every root
+step. Decisions of the session: `smazzarelli`, an undeclared person account on MOLO1, is accepted;
+MOLO1 stays free to break; the install is a plain root `git clone` over https of the public repo
+(branch HT-BETA) with a pinned root pixi 0.65.0 at `/usr/local/bin/pixi`, no cgitsync on the host
+(row 2 below rewritten); the D8 test persons are `apoub-devx` and `apoub-usrx` (`apoub-` marks
+throwaway logins). The owner lifted section 6 for one fix: containers are opt-in in `asys`
+(apptainer has no Debian 13 candidate, and a missing package stops the apply). Done so far: the
+survey and one root plan, no apply.
+
+**Findings of the first root plan on MOLO1, for Htb1Takeover** (57 to add, 3 to change, 31
+unchanged, no refusal; never quote the host name the plan printed, nor an address):
+1. `apptainer` has no candidate: fixed, `containers` is out of the default package groups.
+2. The pixi resource is `+` although a pinned `/usr/local/bin/pixi` 0.65.0 exists, because
+   `/etc/profile.d/pixi.sh` is absent; it would install pixi latest over the pinned binary (short
+   ticket `pixi-pin`).
+3. `~` the existing login `nflipo`: `usermod -a -G as-orx`, the one change to a hand-made state.
+4. `~` members of `devx-` and `usrx-` groups show as a change although the groups are made in the
+   same run (cosmetic, short ticket `group-members-same-run`).
+5. sshd: a cloud-init drop-in already sets `PasswordAuthentication no` and
+   `KbdInteractiveAuthentication no`; asys adds `01-adminsys-hardening.conf` with
+   `PermitRootLogin no`.
+6. No firewall was installed by hand: ufw is installed and enabled with ssh only.
+7. `/data` empty, `root:root`, `0755`, already matches. RAID 1 md on every partition, XFS mounted
+   `noquota`: relevant to `backup-class-raid1`, and quotas would fail.
+8. `acl` is absent until `base` installs it, and `gate` uses `setfacl` after `base`.
+
 ## 1. What adminSys owns on MOLO1, and does on HTB1
 
 | Host | Family | Today | After this plan |
@@ -160,7 +186,7 @@ and by its family, never by its address.
 | # | Line | Evidence | Wave |
 |---|---|---|---|
 | 1 | MOLO1 is surveyed before any apply | `lsblk -f` and `findmnt` of `/var`, `/data`, `/home`; `stat` and `getfacl` of those three and of anything under `/data`; the human accounts and groups (`getent`); `sshd -T` for the settings `ssh-harden` writes; the firewall's state; quoted before the first `apply` | A |
-| 2 | `asys` runs on MOLO1 only from the root-owned `/opt/adminSys`, installed from `asys-dev-beta.cgs` | the install steps quoted; a group-writable folder of the path gives the refusal of AdditionalSpecs §5 | A |
+| 2 | `asys` runs on MOLO1 only from the root-owned `/opt/adminSys`, installed by a root `git clone` over https of the public repository (branch HT-BETA) and a pinned root pixi at `/usr/local/bin/pixi`, no cgitsync on the host (README, *Getting ready for host installation*) | the install steps quoted; a group-writable folder of the path gives the refusal of AdditionalSpecs §5 | A |
 | 3 | What was done by hand is known | the first `asys plan` on MOLO1, quoted in full; each `~` line listed with the state it changes, and the lines the survey shows already satisfied; the list is handed to Htb1Takeover | A |
 | 4 | MOLO1 is administered | two `asys apply` runs, the second `0 to add, 0 to change`; `stat` of the three places of the twin; the ORX login logs in by key after `ssh-harden` | A |
 | 5 | The data plan holds on MOLO1 | `docs/06` MOLO1 column; `ls -l` and `getfacl` of each place match it; with the test logins of D8: a DEVX writes in `/data/twin/<account>` and is refused a read of `/var/twin/<account>`, a USRX is refused a read of `/data/twin/<account>` | A |
@@ -296,6 +322,7 @@ The interface of the places is frozen in AdditionalSpecs §8.6, §8.13.2, §8.13
 - The laptops.
 - Persons read from atCGS, signed ORX, the operator's `sudo -iu`, keys per level: GateLevels.
 - Containers, quotas, a third host.
-- Any change to `src/adminsys/` other than lane GK's (owner, 2026-12-15): a defect found on MOLO1
+- Any change to `src/adminsys/` other than lane GK's and one more (owner, 2026-12-15; lifted once on
+  2026-12-16 for containers opt-in in `os/packages.py`): a defect found on MOLO1
   becomes a short ticket.
 - Anything in sshKeyGen: genkey is used as released (1.2.0).
