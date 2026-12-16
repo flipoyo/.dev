@@ -2,11 +2,13 @@
 
 *Created: 2026-12-16*
 
-*Revised: 2026-12-16 — implemented at G1 in 1.3.0 (six lanes merged, orchestrator passed); pending G2 (fresh agent on throwaway accounts, then the owner on workstation, laptop, HTB1, MOLO1), then archived (D9)*
+*Revised: 2026-12-16 — implemented at G1 in 1.3.0 (six lanes merged); the owner added a requester check (the master password of the UniversalKey here), and G2 red-team rounds hardened the code (section 9); the owner's runs on the owner's machines are pending (fresh agent on throwaway accounts, then the owner on workstation, laptop, HTB1, MOLO1), then archived (D9)*
 
 *Revised: 2026-12-16 — the owner, after G1: "such a tool should require the requester password". A real clean now asks the master password of the UniversalKey on this machine (`--email`); `--explore` and `--dry-run` ask nothing. First built with the operating-system password checked by `sudo`, then changed the same day because the owner's laptop has no `sudo` (AskUserQuestion). Release 1.3.0 not yet committed, so unchanged. Decision D11 below*
 
 *Branch: HT-BETA*
+
+*Landed: 2026-12-16, release 1.3.0. Closed the same day by the owner's decision ("I don't have time to finish now"), before the owner's runs on the real machines (D9) and before the open points of section 9: what remains is carried by the ticket LocalMemoryCleanUpCheck*
 
 > **The request — 2026-12-16** (short ticket `host-memory-clean-up`, from adminSys, made while
 > unlocking `secrets/` in its plan Molo1Takeover; closed as
@@ -355,3 +357,31 @@ HostLevelKeys then ships 1.4.0.
 - `crypt-run` and `bck-up create`: adminSys's request `genkey-secret-handling`, which will call
   `clean_up` once transferred and planned.
 - macOS and Windows.
+
+## 9. G2 result - 2026-12-16
+
+**Round 1: three fresh agents (hands-on, cold read, red-team).** They found card wording defects and 16
+data-loss or leak defects in the code. All were fixed (a path given with `--file` resolved first, the
+trash and `--repo` confined, links and hard links never followed or overwritten, a re-check against the
+plan, git called with literal pathspecs and failing closed, every printed name made safe, a `HISTFILE`
+kept inside home, new history patterns, `1 entry` and `N entries`).
+
+**Round 2.** The hands-on retest passed. The red-team retest found that every first-pass defect held and
+found four new ones (D1 to D4): a real run's plan named a store file or `.bak`; `--password-fd` accepted a
+number out of range; a repository whose local git config runs a program could be locked by `--repo` and
+`crypt-lock`; the trash was emptied through a path that could be swapped. All four are fixed
+(`GitCrypt.config_refusal`, `safe_env`, trash emptied by held directory descriptors, a range check) and
+were not re-run by a fresh agent.
+
+**Known design risk.** Any file in home that starts with `BEGIN ... PRIVATE KEY` is overwritten and
+deleted by default, and `--dry-run` lists it. The owner was asked whether to narrow this to ssh keys
+and git-crypt keys; the question is carried by LocalMemoryCleanUpCheck.
+
+**Incident of 2026-12-16.** A red-team tester ran in a sandbox that did not hide the rest of the disk and
+locked the owner's real adminSys secrets repository with `--repo /`. Recovery: `genkey crypt-unlock`.
+Fixed by D11 (`--repo` must be a real folder under the real home) and by `config_refusal`; testers now
+run in a mount namespace with their own home.
+
+**Still pending.** The owner's runs on the workstation, the laptop, HTB1 and MOLO1 (D9), including the
+check of the clipboard client arguments from memory (GPaste, CopyQ, cliphist, greenclip, Klipper).
+The ticket was archived on 2026-12-16 anyway, at the owner's request; these runs and the open points are carried by LocalMemoryCleanUpCheck.
