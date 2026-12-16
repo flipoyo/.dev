@@ -98,6 +98,12 @@ graph TD
 
 ---
 
+## Ticket status
+
+2026-12-16, release 0.6.0: D1-D8 answered; lanes GK and DP delivered (fakes only). Open: M1 is
+blocked (secrets still locked on the owner's machine, the `molo1` Host entry has an unresolvable
+HostName); M1, C1 and H0 are not started.
+
 ## 1. What adminSys owns on MOLO1, and does on HTB1
 
 | Host | Family | Today | After this plan |
@@ -211,7 +217,15 @@ Gate A.
 
 Asked with `AskUserQuestion` before the first edit of the lane each one blocks.
 
-- **D1 — Where a host's declaration lives** (AsPackage's D5, left open). It names a host and its
+**ANSWERED 2026-12-16** (owner): D1 (a), with the note that `secrets/hosts/<NAME>.toml` holds the
+declarations of PUBLIC twins' hosts (private-twin repository not built, see short ticket
+private-twin-places); D2 (a); D3 (a) store `dvc-store/` and cache `.dvc-cache/` under
+`/data/twin/<account>`; D4 (a), risk written in docs/06, short ticket backup-class-raid1; D5 (a)
+`ht-synthcase-1`; D6 (a); D7 (b) `.cgs` default mode, only `.cgs/.ukey` `0700` (private-twin
+`.cgs/.private` not built); D8 (a) owner as ORX plus two locked test persons, checks by `sudo -u`.
+The interface of the places is frozen in AdditionalSpecs §8.6, §8.13.2, §8.13.5, §8.15.1.
+
+- **D1 (ANSWERED) — Where a host's declaration lives** (AsPackage's D5, left open). It names a host and its
   twins. Options:
   - (a) `secrets/hosts/<NAME>.toml` in the secrets repository (HostInventory), next to the
     inventory;
@@ -220,12 +234,12 @@ Asked with `AskUserQuestion` before the first edit of the lane each one blocks.
 
   *Recommendation: (a). One encrypted place for everything about the hosts, and no new repository
   before 2027.* **Blocks:** M1.
-- **D2 — What becomes of `.config/asys.cgs`** (the server install, no agentic mount). Options:
+- **D2 (ANSWERED) — What becomes of `.config/asys.cgs`** (the server install, no agentic mount). Options:
   - (a) kept and frozen, unused in step 1, revisited with GateLevels;
   - (b) removed now, `-dev-` being the only install.
 
   *Recommendation: (a). Removing a published install is a step-2 decision.* **Blocks:** M1.
-- **D3 — Where DVC keeps a twin's cache and store on a host.** Options:
+- **D3 (ANSWERED) — Where DVC keeps a twin's cache and store on a host.** Options:
   - (a) the store and the cache under `/data/twin/<account>` (for example `dvc-store/` and
     `.dvc-cache/`);
   - (b) a cache shared by the twins of a host, under `/data/dvc-cache`.
@@ -233,12 +247,12 @@ Asked with `AskUserQuestion` before the first edit of the lane each one blocks.
   *Recommendation: (a). A shared cache crosses twins, and DEVX on one twin gives nothing on
   another.* HTB1, as DEV1 set it, is Htb1Takeover's D4. **Blocks:** DP, and the transfer of
   synthcase-molo1-cgs.
-- **D4 — Backup of `/var/twin/<account>`.** Options:
+- **D4 (ANSWERED) — Backup of `/var/twin/<account>`.** Options:
   - (a) none in step 1, said in `docs/06`;
   - (b) a nightly copy to an encrypted place D4 names.
 
   *Recommendation: (a) for the proof of concept, with the risk written down.* **Blocks:** DP.
-- **D5 — The account of ht-synthcase-1**, the same later on HTB1. At most 27 characters, lower
+- **D5 (ANSWERED) — The account of ht-synthcase-1**, the same later on HTB1. At most 27 characters, lower
   case. Options:
   - (a) `ht-synthcase-1`, the project's name: the groups are `devx-ht-synthcase-1` and
     `usrx-ht-synthcase-1`;
@@ -246,7 +260,7 @@ Asked with `AskUserQuestion` before the first edit of the lane each one blocks.
 
   *Recommendation: (a). The place reads `/data/twin/ht-synthcase-1`, and nobody has to translate.*
   **Blocks:** M1, and the transfer of synthcase-molo1-cgs.
-- **D6 — How `ssh` reaches a host with its login and port** (roadmap, open point 12). `$HTB1` and
+- **D6 (ANSWERED) — How `ssh` reaches a host with its login and port** (roadmap, open point 12). `$HTB1` and
   `$MOLO1` carry the address only, so `ssh $MOLO1` uses the local login and port 22 and ignores the
   `login` and `port` of `hosts.toml`. Options:
   - (a) genkey's `Host` blocks: `genkey create --server molo1 --hosts-file secrets/hosts.toml` on
@@ -256,14 +270,14 @@ Asked with `AskUserQuestion` before the first edit of the lane each one blocks.
 
   *Recommendation: (a). adminSys writes no `Host` block (AdditionalSpecs §8.15), genkey does, and
   nothing in `src/adminsys/` changes.* **Blocks:** GK.
-- **D7 — The mode of `/home/<account>/.cgs`**, the parent of the UniversalKey place, when the
+- **D7 (ANSWERED) — The mode of `/home/<account>/.cgs`**, the parent of the UniversalKey place, when the
   twin-host role makes it. Options:
   - (a) `0700`, `<account>:<account>`, like `.ukey`;
   - (b) made with the account's default mode, only `.ukey` set to `0700`.
 
   *Recommendation: (b). `~/.cgs` also holds the Operating Spaces a person installs, and genkey
   itself only sets `.ukey` to `0700`.* **Blocks:** GK.
-- **D8 — Who holds each level on MOLO1.** Options:
+- **D8 (ANSWERED) — Who holds each level on MOLO1.** Options:
   - (a) the owner as ORX, plus two test logins declared as persons, one DEVX and one USRX of
     ht-synthcase-1, locked as every person `asys` makes is; the checks of rows 5 and 9 run through
     `sudo -u` from the ORX session;

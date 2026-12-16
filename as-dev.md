@@ -52,6 +52,7 @@ pixi run fmt-check                   # ruff format --check src tests
 pixi run asys --help                 # the asys command line (py environment)
 pixi run sys detect                  # smoke test: which os/ layer applies to this machine
 pixi run check-public                # nothing private would be published (scans the files git TRACKS)
+pixi run genkey ...                  # sshKeyGen's genkey, mounted at .genkey (crypt-add, crypt-unlock, crypt-lock, create)
 pixi run cgitsync status             # the tree (cgs environment, ComplexGitSync on HT-BETA)
 cgitsync version diagnose            # how the tree is versioned; reads only
 cgitsync version bump <level>        # orchestrator: runs pixi run bump-version
@@ -91,8 +92,9 @@ done
 **Before the bootstrap, the owner creates the private repository `adminSys-secrets`**
 (same forge and account, with a `main` branch, git-crypt initialised, content from
 `docs/secrets-repository-template/`: `docs/04-secrets-git-crypt.md` §2). The bootstrap mounts it
-at `secrets/` as `private/local`, and it arrives **locked**: unlock it by hand on the admin's own
-machine, never on a host. Without it the bootstrap cannot clone that mount.
+at `secrets/` as `private/local`, and it arrives **locked**: unlock it on the admin's own machine, never
+on a host, with sshKeyGen's genkey (`pixi run genkey crypt-add secrets` once, then `pixi run genkey crypt-unlock
+secrets` and `pixi run genkey crypt-lock`; `git-crypt unlock <keyfile>` is only the way back). Without it the bootstrap cannot clone that mount.
 
 The last loop installs the integrity guard as a `pre-commit` hook in the
 project and in each private/local spec mount, once per clone: hooks are not
@@ -204,7 +206,7 @@ rules.
   holds a whole private-key armor line (`check-public` blocks it): a fixture builds it from
   two strings. The guards allow exactly two things: the module path
   `adminsys.resources.service` in the OS-name guard, and the one string `.ukey` in
-  `roles/twin_host.py` (the empty key directory) in the secret guard, plus the refusal
+  `roles/twin_host.py` (the empty key directory, `.cgs/.ukey`) in the secret guard, plus the refusal
   markers in `resources/omniscience.py` and `resources/authorized_key.py`. The `py`
   environment pins no ruff version; `[tool.ruff.lint] select` in `pyproject.toml` does.
 - A command that changes a machine is tested on a disposable machine or
