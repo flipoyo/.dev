@@ -85,3 +85,20 @@ It is the piece that lets cawaqsviz reach a twin without the outputs leaving the
   (reached 2026-12-14).
 - HostTakeover's acceptance row 2 replays test 9's request on HTB1 before and after the takeover.
   Until the merge it uses `d68ef1a`.
+
+*Closed 2026-12-16 (DEV1): implemented in HTAS 1.3.0 on `HT-BETA`. Never transferred from here;
+dropped from dependencies/HydrologicalTwinAlphaSeries/.*
+- *Points 1 to 5: PR #121 merged `120-poc-server-mask`; PR #122 (`c27a1e7`) did the rest:
+  version 1.3.0, the pixi `server` environment and `pixi run serve`, `[server] temp_directory`
+  (default `<work_root>/cache`, refused inside `out_caw`), and in HTAS's `docs/remote.md` the
+  table of the three places and who may call the server (local access accepted for step 0).*
+- *Test 9's request, replayed on DEV1's laptop on a copy of release H1's outputs, with `d68ef1a`
+  and with `c27a1e7`: every data table of the GeoPackage is identical between the two and with
+  test 9's evidence of 2026-12-14. The SHA-256 cannot be equal: `provenance` records the input
+  path and the time of the request, and `gpkg_contents.last_change` the time of writing. The
+  criterion is read as "the same tables apart from these two".*
+- *`c27a1e7` wrote nothing under `OUTPUTS` (24 files unchanged, its 20 `.npy` in
+  `<work_root>/cache`); `d68ef1a`, run the same way, wrote its 20 `.npy` under `OUTPUTS`.*
+- *Evidence: `TESTING/9.testcase_bin+HTAS_server/evidence_20261216_htas-1.3.0/` on DEV1's laptop.*
+- *Not done here: task 7.5, whether `htas-server.toml` and `htas.toml` share one reader, is left
+  to DEV1 and the owner of `cli/`; nothing in step 0 waits for it.*
