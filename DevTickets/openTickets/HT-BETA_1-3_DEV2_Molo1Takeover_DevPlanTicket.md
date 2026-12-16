@@ -129,6 +129,43 @@ unchanged, no refusal; never quote the host name the plan printed, nor an addres
 7. `/data` empty, `root:root`, `0755`, already matches. RAID 1 md on every partition, XFS mounted
    `noquota`: relevant to `backup-class-raid1`, and quotas would fail.
 8. `acl` is absent until `base` installs it, and `gate` uses `setfacl` after `base`.
+9. fail2ban: Debian 13 ships `banaction` nftables (`jail.d/defaults-debian.conf`), nftables is not
+   installed and `base` installs only fail2ban, so the jail runs and counts bans but a ban may not
+   be enforced (short ticket `fail2ban-nftables`; the owner confirms with the journal and
+   `iptables -S`).
+10. pixi was replaced by 0.87.0 over the pinned 0.65.0 at the first apply (short ticket `pixi-pin`).
+11. The absent pixi `profile.d` snippet was the only reason the `+` stayed in the plan.
+12. The test persons' shells are `/bin/sh` (`useradd` without `-s`): decide whether test persons
+    get `/bin/bash`.
+
+**Gate A evidence, 2026-12-16** (`/opt/adminSys` at commit c3556c2, 0.6.2; owner-run root steps;
+`$MOLO1`, Debian 13).
+- *Row 1.* Survey before any apply: RAID 1 md on every partition, XFS `noquota`; `/var` md4,
+  `/data` md5 (empty, `root:root` `0755`), `/home` md6; human accounts `debian`, `nflipo` (sudo),
+  `smazzarelli` (undeclared, left untouched); password login already off by a cloud-init drop-in;
+  no firewall, no `acl`, pixi 0.65.0 only.
+- *Row 2.* Plain root `git clone` over https (branch HT-BETA), pinned pixi 0.65.0 at
+  `/usr/local/bin/pixi`, `pixi install -e py`, `chown` root, `chmod go-w`; `/opt/adminSys` and
+  `asys` are `root:root` `0755`. **The refusal of a group-writable path (AdditionalSpecs §5) was
+  not shown on the host.**
+- *Row 3.* First plan 57 to add, 3 to change, 31 unchanged (53 to add after the containers fix).
+  The `~` lines: `nflipo` gets `as-orx` (the one change to a hand-made state) and the members of
+  the two twin groups (cosmetic). The pixi line was `+` and replaced 0.65.0 by 0.87.0.
+- *Row 4.* First apply: 56 changes, no failure; a new ssh session by key logged in after
+  `ssh-harden` (two terminals open). Second apply `0 to add, 0 to change, 87 unchanged`, 0 applied.
+  The drop-in `01-adminsys-hardening.conf` holds `PasswordAuthentication no`,
+  `KbdInteractiveAuthentication no`, `PermitRootLogin no`, `PubkeyAuthentication yes`.
+- *Rows 5 and 6.* Places, modes and the level checks are in `docs/06` section 5. `.cgs` is `0755`
+  as found (D7), `.cgs/.ukey` `0700` and empty, no `/home/ht-synthcase-1/.ukey`; the homes of
+  `nflipo` and `smazzarelli` stay `0700`. Services `ufw`, `chrony`, `fail2ban`, `ssh` and
+  `unattended-upgrades` are active. Row 6's `pixi run test` and `lint-py` pass on the workstation
+  (530 passed); `genkey where` as the twin's account was not run.
+- *Row 11.* `check-public` shows only its two old warning kinds on the tracked files.
+
+**Still to do:** Wave B. C1 (rows 9, 11) waits for synthcase-molo1-cgs to be transferred and
+done. H0 (row 10) is one read-only `asys plan` of HTB1, DEV1 told first. Row 12 (the specs no
+longer citing AsPackageFinal) is written at Gate B. Rows 7 and 8 (genkey unlock, `ssh` with login
+and port) are still to be quoted. The ticket stays open.
 
 ## 1. What adminSys owns on MOLO1, and does on HTB1
 
