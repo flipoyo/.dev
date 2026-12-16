@@ -221,9 +221,10 @@ DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
   - **One ticket per project and step**, holding in numbered points all that the project must do in
     that step (owner, 2026-12-14).
   - `<step>` is 0, 1 or 2; `<rank>` is its order within that step, across every project.
-  - `1-<rank>` is kept for work another project must do for step 1 alone. One exists:
-    ht-synthcase-1's `synthcase-molo1-cgs` (2026-12-16). What step 1 needs from sshKeyGen is in
-    its step-0 request.
+  - `1-<rank>` is kept for work another project must do for step 1 alone. Two exist:
+    ht-synthcase-1's `synthcase-molo1-cgs` and sshKeyGen's `genkey-secret-handling` (both
+    2026-12-16). What step 1 needs from sshKeyGen to run is in its step-0 request; the second only
+    records what the first unlock of `secrets/` showed, and nothing waits for it.
   - Like a rank, the prefix is a position, so prose cites the ticket by its `<name>`. From its
     transfer on, its row cites the name it gets there.
 - **A ticket of another project** keeps its own name and is never renamed from here: its role
@@ -253,6 +254,7 @@ DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
 | [HostTakeover](../archive/20261216_HostTakeover_DevPlanTicket.md) | adminSys | DEV2 | split (archived 2026-12-16, never implemented) | — | Molo1Takeover, Htb1Takeover | replaced by them: HTB1 must not be broken, MOLO1 goes first |
 | [Molo1Takeover](../openTickets/HT-BETA_1-3_DEV2_Molo1Takeover_DevPlanTicket.md) | adminSys | DEV2 | ready | — (G2 reached, secrets-first-unlock closed). Wave B: synthcase-molo1-cgs | G4 (its Gate A): synthcase-molo1-cgs, the MOLO1 points of step 0; Htb1Takeover | lane GK first: the `.ukey` place and the unlock follow genkey, D6 the login and port; then MOLO1 surveyed, administered twice, the data plan `docs/06`; then ht-synthcase-1 checked on MOLO1, and one read-only plan of HTB1 |
 | [1-1 synthcase-molo1-cgs](../dependencies/ht-synthcase-1/1-1_synthcase-molo1-cgs.md) | ht-synthcase-1 | DEV2 | waiting | Molo1Takeover's D3 and D5, then transfer. Points 1 to 3: may start after transfer. Points 4, 5: G4 | Molo1Takeover's Gate B | a branch `MOLO1` whose `.cgs` deploys the twin on MOLO1 as its account, in the three places; release H1 restored byte for byte; test 9's answer in the USRX's place if HTAS can run there |
+| [1-4 genkey-secret-handling](../dependencies/sshKeyGen/1-4_genkey-secret-handling.md) | sshKeyGen | DEV4 | ready | transfer | — (nothing waits for it) | found while unlocking `secrets/` with genkey (2026-12-16): 1 no key file on disk, wallet-connect; 2 no master password through the clipboard; 3 relock by default, `--remain`; 4 moved to `host-memory-clean-up`, outside this roadmap; 5 `bck-up create` and `load`, one sealed archive `<pseudo>.ukey`; 6 a help to move between identities |
 | [Htb1Takeover](../openTickets/HT-BETA_1-6_DEV2_Htb1Takeover_DevPlanTicket.md) | adminSys | DEV2 | waiting | Molo1Takeover archived; DEV1's written agreement | G3: the run of record of step 0 (ht-synthcase-1, then HTBS); HostAdminCheck | HTB1 saved, planned with DEV1, each line signed, only the roles D2 keeps, applied twice; test 9's request answers the same before and after |
 | [HostAdminCheck](../openTickets/HT-BETA_1-5_ORX_HostAdminCheck_DevPlanTicket.md) | adminSys | ORX | waiting | HostLevels, HostInventory, Molo1Takeover, Htb1Takeover | G6: step 2 | the check of step 1 |
 
@@ -262,12 +264,13 @@ DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
 |---|---|---|---|---|---|---|
 | RolesClarification | atCGS | DEV3 | ready | — (DevSpecConformity archived there, 2026-12-13) | G7; HostLevelKeys, GateLevels, htbs-on-atcgs | the vocabulary and `roles show` in atCGS 2.1.0; it also rewrites atCGS's note in that vocabulary (its §9.1, which took in the former `road-to-htbs-vocabulary`) |
 | omniscience-identities-main (short ticket there) | atCGS | DEV3 | ready | the owner validating the development | GateLevels (signed ORX) | the published identities and the Owner's public key on `main` of `.omniscience` |
-| [2-3 inclusion-proof-for-verify](../dependencies/ComplexGitSync/2-3_inclusion-proof-for-verify.md) | ComplexGitSync | DEV3 | ready | transfer | htbs-on-atcgs point 3 | the ComplexGitSync side of step 7 of atCGS's note |
+| [2-3 inclusion-proof-for-verify](../dependencies/ComplexGitSync/2-3_inclusion-proof-for-verify.md) | ComplexGitSync | DEV3 | ready | transfer. Point 2: htbs-on-atcgs point 4 | htbs-on-atcgs point 3; identity-profiles | 1 the ComplexGitSync side of step 7 of atCGS's note; 2 an install restricted to the identity profiles it admits |
 | HostLevelKeys | sshKeyGen | DEV4 | waiting (ranked 1-2 in sshKeyGen, 2026-12-15) | G7 | GateLevels | a key per (host, level), never a repository key |
-| [2-4 git-crypt-gpg](../dependencies/sshKeyGen/2-4_git-crypt-gpg.md) | sshKeyGen | DEV4 | ready | transfer | TowardsHtbsCheck | git-crypt in GPG mode, no key left on a host; the heavier management of encrypted repositories |
+| [2-4 git-crypt-gpg](../dependencies/sshKeyGen/2-4_git-crypt-gpg.md) | sshKeyGen | DEV4 | ready | transfer | TowardsHtbsCheck; point 2: htbs-on-atcgs point 4, identity-profiles | 1 git-crypt in GPG mode, no key left on a host; the heavier management of encrypted repositories; 2 an `id` class: each key flagged `pro` or `perso` |
 | [GateLevels](../openTickets/HT-BETA_2-1_DEV2_GateLevels_DevPlanTicket.md) | adminSys | DEV2 | waiting | G6; G7; HostLevelKeys; omniscience-identities-main | G8: htbs-gated-release point 1 on the GATE | persons read from atCGS, ORX signed, the operator's level (steps 1 and 4 of the note) |
 | [2-1 htbs-gated-release](../dependencies/HydrologicalTwinBetaSeries/2-1_htbs-gated-release.md) | HTBS | DEV1 | waiting | transfer. Point 1 on the GATE: G8. Point 2: htbs-on-atcgs point 1. Point 4: htbs-on-atcgs point 3 | htbs-on-atcgs; TowardsHtbsCheck | 1 the atCGS gate; 2 ALIVE on the GATE; 3 the DVC data encrypted on disk; 4 the first release |
-| [2-2 htbs-on-atcgs](../dependencies/atCGS/2-2_htbs-on-atcgs.md) | atCGS | DEV3 | waiting | transfer; RolesClarification; htbs-gated-release points 1 and 2 | G9, G10 | 1 cawaqs on GitLab; 2 a USRX on HTBS; 3 verify before publishing |
+| [2-2 htbs-on-atcgs](../dependencies/atCGS/2-2_htbs-on-atcgs.md) | atCGS | DEV3 | waiting | transfer; RolesClarification; htbs-gated-release points 1 and 2 | G9, G10; point 4: identity-profiles | 1 cawaqs on GitLab; 2 a USRX on HTBS; 3 verify before publishing; 4 identity profiles at the gate: an Operating Space admits `pro`, `perso`, both or a customised set |
+| [identity-profiles](../shortTickets/identity-profiles.md) (short ticket, to be planned) | adminSys | DEV2 | waiting | G6; sshKeyGen's `git-crypt-gpg` point 2; atCGS's `htbs-on-atcgs` point 4 | TowardsHtbsCheck | separate pro and perso (owner, 2026-12-16): a host and each of its twins admit `pro`, `perso`, both or a customised set; `asys` installs only the keys of an admitted profile, and the host checks the profile, not only the key. Part of GateLevels or a plan of its own, decided when it is planned |
 | [TowardsHtbsCheck](../openTickets/HT-BETA_2-2_ORX_TowardsHtbsCheck_DevPlanTicket.md) | adminSys | ORX | waiting | every other row | the goal | the check of the goal |
 
 ## 4. The gates
@@ -327,11 +330,12 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 
 ## 7. Points still open
 
-1. **Nine dependency tickets wait for `transfer ticket`.**
+1. **Ten dependency tickets wait for `transfer ticket`.**
    - Step 0, four, in this order: HTAS (`0-1`), cawaqsviz (`0-2`, whose Operating Space the owner
      names at transfer), ht-synthcase-1 (`0-3`) and HTBS (`0-4`). Transfer them first: DEV1 needs
      them this week. git-crypt-keys, once `0-2`, is done; the prefixes were re-ranked on 2026-12-15.
-   - Step 1, one: ht-synthcase-1 (`1-1`), once Molo1Takeover's D3 and D5 are answered.
+   - Step 1, two: ht-synthcase-1 (`1-1`), its D3 and D5 now answered; sshKeyGen (`1-4`), the
+     remarks of 2026-12-16 on handling secrets (rank 1-4 is free in sshKeyGen's own pile too).
    - Step 2, four: HTBS, atCGS, ComplexGitSync, sshKeyGen.
 2. **RolesClarification's D2** (atCGS) asks the spelling ORX, DEVX, USRX. The owner used it for
    step 1 on 2026-12-14. Answer it the same way in atCGS's W0, or HostLevels's names change.
@@ -355,7 +359,8 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 9. **HtbsPixiRebalance** is done: archived in HTBS on 2026-12-14 with HTBS 0.3.0. ORX reads its
    result in HTBS at PocCheck (a fresh install of `htbs-dev-beta.cgs`, `status` READY).
 10. **The HTBS release version** is HTBS's choice (htbs-gated-release, point 4).
-11. **Not on this road**: sshKeyGen's GitIdentities, atCGS's papers, the laptops (never
+11. **Not on this road**: sshKeyGen's `host-memory-clean-up` (2026-12-16; first in sshKeyGen's
+    order of work, the owner implements it before Molo1Takeover goes on), sshKeyGen's GitIdentities, atCGS's papers, the laptops (never
     administered by adminSys).
 12. **`$HTB1` and `$MOLO1` carry the address only.** `asys hosts env` exports the address, so
     `ssh $HTB1` uses the local login and port 22, and ignores the `login` and `port` of
@@ -391,3 +396,13 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
     answer: ht-synthcase-1's branch `MOLO1` steps up step 0, for example the run of record on
     MOLO1 while HTB1 waits; or it stays a conformity check between steps 0 and 1. Decided with DEV1,
     then written into step 0 by its owner.
+17. **Pro and perso, separated across the infrastructure** (owner, 2026-12-16). One person's
+    UniversalKey may hold pro and perso keys. Hosts and Operating Spaces must be able to admit one
+    profile, the other, both or a customised set. Added to step 2 as the short ticket
+    `identity-profiles` (DEV2) and as a point of three step-2 requests: sshKeyGen (`git-crypt-gpg`
+    point 2, the `id` class), atCGS (`htbs-on-atcgs` point 4, the profile at the gate, which also
+    decides how a profile is checked without trusting the user's word), ComplexGitSync
+    (`inclusion-proof-for-verify` point 2, the profile of an install). The name is
+    `identity_profile`, and the work is done in step 2, not before (owner, 2026-12-16). Open: what *customised*
+    holds (named keys, other profile names), and whether TowardsHtbsCheck waits for it or it is
+    only on the road.

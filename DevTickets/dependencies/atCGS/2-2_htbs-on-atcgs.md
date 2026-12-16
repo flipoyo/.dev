@@ -30,6 +30,15 @@ with a release root, so that the gate HTBS mounts is pinned. The ComplexGitSync 
 ComplexGitSync separately (`inclusion-proof-for-verify`). *Done when* `omniscience verify` on an
 HTBS State answers through atCGS, and HTBS mounts a tagged atCGS release.
 
+**4. Identity profiles at the gate (added 2026-12-16).** Owner, 2026-12-16: strengthen the separation of pro and perso across the infrastructure. A person's
+keys carry a profile, `pro` or `perso` (sshKeyGen's `id` class, its request `git-crypt-gpg`,
+point 2), and one person may hold both. An Operating Space must be able to admit one profile, the
+other, both, or a customised set. atCGS defines it: the vocabulary, where an Operating Space
+declares what it admits, how the gate checks a key's profile without trusting the user's word (an
+ssh certificate, or the profile published with the key in the register, decided with sshKeyGen),
+and the JSON adminSys reads, as for `roles show`. *Done when* a gate admitting `pro` only refuses
+a `perso` key of the same person, and adminSys can read what a twin admits.
+
 ## Why
 
 These are steps 3, 5 and 7 of atCGS's own note Road to HTBS. The goal TowardsHTBS needs cawaqs
@@ -37,6 +46,9 @@ reachable, readers of a released HTBS who cannot write to it, and States that ve
 are cited.
 
 ## Which adminSys ticket needs it, and whether it waits
+
+- Point 4 is needed by adminSys's short ticket `identity-profiles` (step 2), which restricts a host to
+  the profiles of its twins.
 
 - adminSys's TowardsHtbsCheck waits for every point.
 - Point 1 starts after HTBS has its atCGS gate and after RolesClarification has merged, since both
