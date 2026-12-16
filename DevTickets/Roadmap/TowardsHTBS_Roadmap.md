@@ -198,8 +198,8 @@ graph TD
     classDef done fill:#2E7D32,color:#fff,stroke:#111,stroke-width:2px;
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
-    class PR,HL,HI,SU,D02,HM done;
-    class MT,D01,RC,OIM,IP,GPG ready;
+    class PR,HL,HI,SU,D02,HM,MT done;
+    class D01,RC,OIM,IP,GPG ready;
     class SC,D03,PC,SM,HB,HC,HLK,GL,HR,AT,CK waiting;
 ```
 
