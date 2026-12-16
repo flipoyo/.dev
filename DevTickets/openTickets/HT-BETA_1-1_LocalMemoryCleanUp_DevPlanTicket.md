@@ -2,6 +2,10 @@
 
 *Created: 2026-12-16*
 
+*Revised: 2026-12-16 — implemented at G1 in 1.3.0 (six lanes merged, orchestrator passed); pending G2 (fresh agent on throwaway accounts, then the owner on workstation, laptop, HTB1, MOLO1), then archived (D9)*
+
+*Revised: 2026-12-16 — the owner, after G1: "such a tool should require the requester password". A real clean now asks the operating-system password of the user running it, checked by `sudo`; `--explore` and `--dry-run` ask nothing (AskUserQuestion, same day). Release 1.3.0 not yet committed, so unchanged. Decision D11 below*
+
 *Branch: HT-BETA*
 
 > **The request — 2026-12-16** (short ticket `host-memory-clean-up`, from adminSys, made while
@@ -37,6 +41,31 @@
 > - **`--full` cleans the whole clipboard history and the whole trash** (same day). Without it, only
 >   what looks like a secret goes. **`--dry-run` shows the paths of the key files**, so the user can
 >   check them; the real run shows counts only (D10 answered).
+
+> **Owner answers — 2026-12-16 (implementation run)**, asked before the first edit; each is in §4:
+> - **D1** one confirmation, `Clean these N items? [y/N]`, plus `--yes`; no terminal and no `--yes`:
+>   refused, nothing changed.
+> - **D2** the whole home (skipping `~/.cache`, `node_modules`, `.pixi`, `.git/objects`, files over
+>   1 MiB, symbolic links) **plus** the user's own files in `/tmp` and `$XDG_RUNTIME_DIR`.
+> - **D3** the store's `.bak` files are cleaned by default; the store itself stays.
+> - **D4, changed from the proposal.** Default: only the history lines that carry a secret (patterns
+>   of 2.5), shown masked, one yes or no for all, only those lines removed. **With `--full`: every
+>   history file (bash, zsh, fish, python) is emptied**; the confirmation names the number of files,
+>   never their content. The proposal's rule *never a whole history* becomes *never a whole history
+>   except with `--full`* (2.1, 2.5, 2.7 and the digest line follow).
+> - **D5** overwrite once, then unlink; the report says SSD and copy-on-write blocks may survive.
+> - **D6** exit 0 when nothing *could not clean*, else 1.
+> - **D7** wallet data never touched, listed as *kept*: KeePassXC `*.kdbx`, `~/.password-store`,
+>   GNOME keyrings (`~/.local/share/keyrings`), the data folders of Bitwarden, 1Password, Proton Pass.
+> - **D8** a manager's history file when it is not running: without `--full` reported (*on disk only,
+>   N entries: use --full*); with `--full` removed.
+> - **D9** archived after G2: a fresh-agent G2 on throwaway accounts, then the owner runs it locally on
+>   the workstation, the laptop, HTB1 and MOLO1 and reads each report.
+> - **D10** (earlier) `--dry-run` shows the paths of the key files; the real run and its confirmation
+>   give counts only.
+> - Fixed earlier: `--os debian|rhel`, `debian` by default, never guessed; the run **always** ends with
+>   exactly the two count lines of 2.6; `--full` also covers the whole clipboard history and the whole
+>   trash; nothing is installed.
 
 ## Abstract — read this first
 
@@ -98,13 +127,13 @@ user running it. Options:
 |---|---|
 | `--explore` | prints what it finds (2.2); changes nothing; asks no secret |
 | `--dry-run` | prints the full list of what would be cleaned, place by place; changes nothing |
-| `--full` | cleans the **whole** clipboard history of every manager and the **whole** trash, instead of the entries that look like a secret and the key files only |
+| `--full` | cleans the **whole** clipboard history of every manager, the **whole** trash and **every shell history file** (emptied: bash, zsh, fish, python), instead of the entries and lines that look like a secret and the key files only |
 | `--file PATH` (repeatable) | a file to clean even if genkey does not recognise it as key material |
 | `--repo DIR` (repeatable) | runs `crypt-lock` on `DIR`, as `genkey crypt-lock DIR` does |
 | `--os debian` \| `--os rhel` | the system family, `debian` by default: it chooses the tool names and the install hints (2.2) |
 | `--yes` | no confirmation (for scripts; D1) |
 
-It asks no master password: nothing it does needs the store opened. Without `--dry-run` or
+It asks no master password: nothing it does needs the store opened. A real clean asks the operating-system password of the user running it first (D11). Without `--dry-run` or
 `--explore` it shows the list, asks one confirmation (D1), then cleans, in the order of 2.3.
 
 **2.2 The exploring function.** `explore() -> LocalEnv`, read-only, used by every other part, and
@@ -137,7 +166,7 @@ The hint is printed, never run: genkey installs nothing.
 | 5 | **The store's `.bak`** | the `.bak` files of `~/.cgs/.ukey/` (D3) | D3 |
 | 6 | **Unlocked repositories** | `--repo DIR`: `GitCrypt.lock_all(DIR)`, its report kept | only with `--repo` |
 | 7 | **The agent** | `ssh-add -D` | yes |
-| 8 | **Shell history lines** | 2.5 | lines shown, asked |
+| 8 | **Shell history** | 2.5 | the secret lines, shown masked; `--full`: every history file emptied |
 
 **2.4 Key files out of place.** genkey walks the user's home (D2 for the limits), never following a
 symbolic link, never inside a proper place (2.1 of §1) or a `.git/` object store, never in a wallet's
@@ -147,17 +176,20 @@ data (D7), and lists each file that is:
   **anywhere but** its proper place: a key whose twin sits in `~/.ssh` is still a copy;
 - named with `--file`.
 
-The list shows the path, the kind and the size, never the content. A file is removed by overwriting
+A file that git tracks (`git ls-files --error-unmatch` succeeds, run through the runner seam) is never removed, with or without `--full`: it is reported `kept`, detail `tracked by git`, and not counted as a hidden key; an untracked key file inside a work tree stays in scope (owner, 2026-12-16). The list shows the path, the kind and the size, never the content. A file is removed by overwriting
 it once and unlinking it (D5); the report says that on an SSD or a copy-on-write filesystem the old
 blocks may survive.
 
-**2.5 The shell history.** In each history file of 2.2, the lines that carry a secret on the command
-line (D4: `--password`, `password=`, `-p<word>` after `mysql`/`sshpass`, tokens such as
-`ghp_`, `glpat-`, `AKIA`, a line holding `PRIVATE KEY`, a `git-crypt` key path given as an argument).
-Each line is shown **masked** (`--password=****`), the user answers for all of them at once (D4),
-and only those lines are removed, the file rewritten atomically with its mode kept. A whole history is
-never removed. The running shells keep their own memory: the report says to type `history -c` in each
-open terminal.
+**2.5 The shell history.** By default, in each history file of 2.2, the lines that carry a secret
+on the command line (D4: `--password`, `password=`, `-p<word>` after `mysql`/`sshpass`, tokens such as
+`ghp_`, `glpat-`, `AKIA`, a line holding `PRIVATE KEY`, a `git-crypt` key path given as an argument;
+the exact patterns are frozen in AdditionalSpecs §2.3). Each line is shown **masked**
+(`--password=****`) in the list before the one confirmation, the user answers for all of them at once
+(D1, D4), and only those lines are removed, the file rewritten atomically with its mode kept. **With
+`--full`, every history file of 2.2 (bash, zsh, fish, python) is emptied** (size 0, mode kept): the
+confirmation names the number of files, never their content, and no line is listed. Without `--full`
+a whole history is never removed. The running shells keep their own memory: the report says to type
+`history -c` in each open terminal.
 
 **2.6 The report.** One line per place: `cleaned`, `not found`, `could not clean: <why>`, or
 `kept: in its proper place` (for the list of `--explore`). Then the **never-promised** lines, always
@@ -180,8 +212,8 @@ name, key name, clipboard text or password (S11); `--dry-run` ends with the same
 (D10); the real run and its confirmation give counts only.
 
 **2.7 A rule added: S11.** `local-memory-clean-up` removes nothing outside the places of 2.3; never
-follows a symbolic link; never touches a proper place, the wallet's data or a whole history; prints no
-secret (key content, a history line unmasked, a clipboard's text); asks no secret; and with
+follows a symbolic link; never touches a proper place or the wallet's data; empties a whole history file only with `--full`; prints no
+secret (key content, a history line unmasked, a clipboard's text); asks no master password and, for a real clean only, the operating-system password (D11); and with
 `--dry-run` or `--explore` changes nothing (tested by comparing the tree before and after).
 
 **2.8 The modules.** A new package `src/sshKeyGen/cleanup/` that imports `keygen` and `gitcrypt`,
@@ -205,7 +237,7 @@ never the reverse, so atCGS can still vendor `keygen.py` whole:
 
 | Interface | Frozen | Who needs it |
 |---|---|---|
-| **C1 — the report** | `CleanItem(place: str, target: str, status: "cleaned" \| "not-found" \| "could-not" \| "kept" \| "would-clean", detail: str)`; `CleanReport(items: list[CleanItem], never_promised: list[str], hidden_keys: int, clipboard_entries: int)` with `.exit_code` and `.summary() -> list[str]` (the two last lines of 2.6); `LocalEnv` (frozen dataclass: `os_family` ("debian" \| "rhel", from `--os`), `session` ("x11" \| "wayland" \| "tty" \| "ssh"), `desktop`, `clipboard_tools: list[str]`, `managers_running: list[str]`, `managers_on_disk: dict[str, Path]`, `trashes: list[Path]`, `histories: list[Path]`, `agent: bool`) | every lane |
+| **C1 — the report** (frozen text: AdditionalSpecs §2.3, named LC1 there, since §3 already holds atCGS's C1–C6) | `CleanItem(place: str, target: str, status: "cleaned" \| "not-found" \| "could-not" \| "kept" \| "would-clean", detail: str)`; `CleanReport(items: list[CleanItem], never_promised: list[str], hidden_keys: int, clipboard_entries: int)` with `.exit_code` and `.summary() -> list[str]` (the two last lines of 2.6); `LocalEnv` (frozen dataclass: `os_family` ("debian" \| "rhel", from `--os`), `session` ("x11" \| "wayland" \| "tty" \| "ssh"), `desktop`, `clipboard_tools: list[str]`, `managers_running: list[str]`, `managers_on_disk: dict[str, Path]`, `trashes: list[Path]`, `histories: list[Path]`, `agent: bool`) | every lane |
 | **C2 — the place functions** | `clipboard.clean(env, dry_run, full) -> tuple[list[CleanItem], int]` (the items, the entries removed); `files.trash(env, dry_run, full) -> list[CleanItem]`; `files.out_of_place(env, extra: list[Path], dry_run) -> list[CleanItem]`; `files.store_backups(dry_run) -> list[CleanItem]`; `history.find(env) -> list[HistoryHit]` and `history.remove(hits) -> list[CleanItem]`; `HistoryHit(path, line_no, masked)`; each takes a replaceable runner (`run(argv) -> CompletedProcess`) and a `proc_root`/`home` so tests use fakes | L2–L5 |
 | **C3 — the command** | the options of 2.1; the confirmation text; the output lines of `--explore`, `--dry-run` and the report (2.6); the exit codes | L5 writes it; L6 shows it |
 
@@ -214,8 +246,10 @@ the digest lines, and the proper places as a list in §2.
 
 ### 3.2 The lanes
 
-Each lane is one worker in its own worktree, which it first brings to the tip of `HT-BETA`
-(`git merge --ff-only HT-BETA`: on 2026-12-15 five worktrees started from an old commit). It alone
+**Lane brief rule.** Each lane's first command, before it reads or writes anything, is
+`git merge --ff-only HT-BETA` in its own worktree (on 2026-12-15 five worktrees started from an old
+commit); the lead writes it at the top of every lane brief, and a lane that cannot fast-forward stops
+and reports. Each lane is one worker in its own worktree, brought to the tip of `HT-BETA` that way. It alone
 owns its files. No lane touches the version files, the CHANGELOG's version heading, this ticket or
 the specs. Every test runs in a temporary `$HOME`, with fake tools on `PATH` and a fake `/proc`; none
 touches the real clipboard, trash, home, history or agent.
@@ -264,18 +298,19 @@ graph LR
 
 ## 4. Decisions for the owner (asked before the first edit)
 
-| # | Question | Proposed |
-|---|---|---|
-| D1 | Without `--dry-run`: one confirmation listing everything, then clean; or clean with no question | one confirmation (`Clean these N items? [y/N]`); `--yes` for scripts; no terminal and no `--yes`: refuse, nothing changed |
-| D2 | How far the search for key files out of place goes | the whole home, skipping hidden caches (`~/.cache`, `~/.local/share/Trash` handled apart, `node_modules`, `.pixi`, `.git/objects`), files over 1 MiB, and symbolic links; plus `/tmp` and `$XDG_RUNTIME_DIR` files the user owns |
-| D3 | The `.bak` files of `~/.cgs/.ukey/` | cleaned: they are an older copy of the store, and card 03 already says never to keep them in the wallet. The store itself stays |
-| D4 | Shell history: which lines, and how to confirm | the patterns of 2.5, shown masked, one answer for all the lines found; never the whole file |
-| D5 | Removing a key file: overwrite once then unlink, or unlink only | overwrite once then unlink, and say in the report that SSD and copy-on-write blocks may survive |
-| D6 | The exit code | 0 when nothing *could not clean*, 1 otherwise, so a script can tell |
-| D7 | The wallet's data, never touched: which paths | KeePassXC databases (`*.kdbx`), `~/.password-store`, the data folders of Bitwarden, 1Password, Proton Pass and GNOME Keyring (`~/.local/share/keyrings`): listed as *kept* |
-| D8 | A clipboard manager's history file when the manager is not running | without `--full`: reported (*on disk only, N entries: use --full*), since its entries cannot be removed one by one safely; with `--full`: removed |
-| D10 | Paths of the key files found | **answered (owner, 2026-12-16):** shown by `--dry-run`, for checking; the real run and its confirmation give counts only (`4 key files out of place, 1 in the trash. Clean them? [y/N]`) |
-| D9 | When the ticket is archived | after G2: the command run by the owner on the workstation, the laptop, HTB1 and MOLO1 (locally on each), each report read |
+| # | Question | Proposed | Owner's answer (2026-12-16) |
+|---|---|---|---|
+| D1 | Without `--dry-run`: one confirmation listing everything, then clean; or clean with no question | one confirmation (`Clean these N items? [y/N]`); `--yes` for scripts; no terminal and no `--yes`: refuse, nothing changed | **Answered:** one confirmation + `--yes`; no terminal and no `--yes`: refuse, nothing changed |
+| D2 | How far the search for key files out of place goes | the whole home, skipping hidden caches (`~/.cache`, `~/.local/share/Trash` handled apart, `node_modules`, `.pixi`, `.git/objects`), files over 1 MiB, and symbolic links; plus `/tmp` and `$XDG_RUNTIME_DIR` files the user owns | **Answered:** whole home (skips as proposed) plus the user's own files in `/tmp` and `$XDG_RUNTIME_DIR` |
+| D3 | The `.bak` files of `~/.cgs/.ukey/` | cleaned: they are an older copy of the store, and card 03 already says never to keep them in the wallet. The store itself stays | **Answered:** cleaned by default; the store stays |
+| D4 | Shell history: which lines, and how to confirm | the patterns of 2.5, shown masked, one answer for all the lines found; never the whole file | **Answered, changed from the proposal:** the secret patterns, shown masked, one answer for all, only those lines; **and `--full` empties every history file** (bash, zsh, fish, python; the confirmation names the number of files). The proposal said *never the whole file* |
+| D5 | Removing a key file: overwrite once then unlink, or unlink only | overwrite once then unlink, and say in the report that SSD and copy-on-write blocks may survive | **Answered:** overwrite once, then unlink; the report says SSD and copy-on-write blocks may survive |
+| D6 | The exit code | 0 when nothing *could not clean*, 1 otherwise, so a script can tell | **Answered:** 1 if anything *could not clean*, else 0 |
+| D7 | The wallet's data, never touched: which paths | KeePassXC databases (`*.kdbx`), `~/.password-store`, the data folders of Bitwarden, 1Password, Proton Pass and GNOME Keyring (`~/.local/share/keyrings`): listed as *kept* | **Answered:** the known list, listed as *kept* |
+| D8 | A clipboard manager's history file when the manager is not running | without `--full`: reported (*on disk only, N entries: use --full*), since its entries cannot be removed one by one safely; with `--full`: removed | **Answered:** reported without `--full`; removed with `--full` |
+| D10 | Paths of the key files found | **answered (owner, 2026-12-16):** shown by `--dry-run`, for checking; the real run and its confirmation give counts only (`4 key files out of place, 1 in the trash. Clean them? [y/N]`) | **Answered earlier** (see D10 in the proposal column) |
+| D9 | When the ticket is archived | after G2: the command run by the owner on the workstation, the laptop, HTB1 and MOLO1 (locally on each), each report read | **Answered:** after G2: a fresh-agent G2 on throwaway accounts, then the owner runs it locally on workstation, laptop, HTB1 and MOLO1 and reads each report |
+| D11 | **Added after G1 (owner, 2026-12-16): the requester's password.** Which password, and for which runs | **answered:** the operating-system password of the user running it, checked by `sudo` (`sudo -k`, then `sudo -S -v` with the password on stdin, then `sudo -k`), read with `getpass` or `--password-fd N`; asked only for a real clean, before the plan; `--explore` and `--dry-run` ask nothing; root is not asked; an account that may not use `sudo` cannot run a real clean (cost accepted) |
 
 ## 5. Acceptance
 
