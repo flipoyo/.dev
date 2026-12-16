@@ -5,12 +5,12 @@
 *Branch: HT-BETA*
 
 > **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), step 1, role ORX, its last ticket.
-> It waits for HostLevels, HostInventory and HostTakeover. Its archiving is the gate G6, which
-> opens step 2.
+> It waits for HostLevels, HostInventory, Molo1Takeover and Htb1Takeover. Its archiving is the gate
+> G6, which opens step 2. HostTakeover was split into Molo1Takeover and Htb1Takeover on 2026-12-16.
 
 ## Abstract — read this first
 
-**The one-line version.** ORX checks step 1 as a whole, on the two hosts, after the three DEV2 plans
+**The one-line version.** ORX checks step 1 as a whole, on the two hosts, after the four DEV2 plans
 are archived:
 - each host takes a fresh `asys plan` with nothing to do;
 - each twin's levels reach that twin only;
@@ -26,14 +26,14 @@ can start on administered hosts.
 
 **Who it is for.** The owner, who holds ORX.
 
-**What you need to do with it.** Pile 1, rank 5. At each review, mark G2, G3 and G4 in the roadmap.
-Run §2 once HostTakeover is archived.
+**What you need to do with it.** Pile 1, rank 5. At each review, mark G2, G4 and G3 in the roadmap,
+in that order. Run §2 once Htb1Takeover is archived.
 
 ```mermaid
 graph LR
-    G2["G2 levels released<br/>HostLevels"] --> G3["G3 HTB1 administered"] --> G4["G4 MOLO1 administered<br/>HostTakeover"]
-    INV["HostInventory"] --> G3
-    G4 --> C["§2 the check<br/>G6: step 2 opens"]
+    G2["G2 levels released<br/>HostLevels"] --> G4["G4 MOLO1 administered<br/>Molo1Takeover, Gate A"] --> G3["G3 HTB1 administered<br/>Htb1Takeover"]
+    INV["HostInventory"] --> G4
+    G3 --> C["§2 the check<br/>G6: step 2 opens"]
 
     classDef gate fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     class C gate;
@@ -46,9 +46,9 @@ graph LR
 | Gate | Reached when | Opens |
 |---|---|---|
 | **G1** data places frozen | HostLevels's F0 committed: AdditionalSpecs §8.13 | HTBS's `htbs-poc-on-htb1` point 1, HostLevels wave A |
-| **G2** levels released | HostLevels archived | HostTakeover |
-| **G3** HTB1 administered | HostTakeover's Gate A | the proof of concept in the final layout on HTB1 |
-| **G4** MOLO1 administered | HostTakeover archived | HTBS's `htbs-poc-on-htb1` point 3 on MOLO1, §2 |
+| **G2** levels released | HostLevels archived | Molo1Takeover |
+| **G4** MOLO1 administered | Molo1Takeover's Gate A | ht-synthcase-1's `synthcase-molo1-cgs`; HTBS's `htbs-poc-on-htb1` point 3 on MOLO1 |
+| **G3** HTB1 administered | Htb1Takeover archived, after Molo1Takeover | the proof of concept in the final layout on HTB1; §2 |
 | **G6** hosts administered | this ticket archived | step 2: GateLevels |
 
 ## 2. The check of step 1
@@ -59,9 +59,9 @@ graph LR
 | 2 | Levels per twin | on HTB1, with HTAS, ht-synthcase-1 and HTBS declared, a DEVX of one twin is refused a write in the other's `/data/twin/<account>`; a USRX is refused a read of either |
 | 3 | Data in place | `docs/06-data-on-a-host.md` matches `ls -l` and `getfacl` of every place on both hosts |
 | 4 | Addresses hidden | in the secrets repository, `git-crypt status -e` lists `hosts.toml` and the declarations; `cgitsync status` shows it `unlocked` on the admin's machine only; `bin/sys check-public` clean |
-| 5 | DEV1's work runs | DEV1 confirms that HTAS on HTB1 answers as before the takeover: ht-synthcase-1's test 9 request gives the same GeoPackage SHA-256 (HostTakeover row 2) |
+| 5 | DEV1's work runs | DEV1 confirms that HTAS on HTB1 answers as before the takeover: ht-synthcase-1's test 9 request gives the same GeoPackage SHA-256 (Htb1Takeover row 2) |
 | 6 | One install path | both hosts were reached from `asys-dev-beta.cgs` only, as the CHANGELOG's *Ran on* says |
-| 7 | genkey's places | on both hosts, each twin account has `/home/<account>/.cgs/.ukey`, `0700`, and no `/home/<account>/.ukey`; the secrets repository is unlocked by `genkey crypt-unlock` on the admin's machine; `ssh` reaches both hosts with their login and port as HostTakeover's D6 decided |
+| 7 | genkey's places | on both hosts, each twin account has `/home/<account>/.cgs/.ukey`, `0700`, and no `/home/<account>/.ukey`; the secrets repository is unlocked by `genkey crypt-unlock` on the admin's machine; `ssh` reaches both hosts with their login and port as Molo1Takeover's D6 decided |
 
 ## 3. The lane
 
@@ -69,7 +69,7 @@ graph LR
 
 | Lane | Waits for | Owns | Delivers |
 |---|---|---|---|
-| **C1** check | HostLevels, HostInventory and HostTakeover archived | `DevTickets/Roadmap/TowardsHTBS_Roadmap.md`, this ticket | §2 quoted, G6 marked, this ticket archived |
+| **C1** check | HostLevels, HostInventory, Molo1Takeover and Htb1Takeover archived | `DevTickets/Roadmap/TowardsHTBS_Roadmap.md`, this ticket | §2 quoted, G6 marked, this ticket archived |
 
 ## 4. Decisions for the owner
 

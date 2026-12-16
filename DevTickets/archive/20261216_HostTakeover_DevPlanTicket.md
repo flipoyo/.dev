@@ -1,3 +1,17 @@
+> **Split — 2026-12-16, owner's decision** (short ticket
+> [molo1-first-deployment](.closedUserTicket/20261216_molo1-first-deployment.md)). Never implemented.
+> HTB1 must not be broken: it is partitioned and DEV1 built a twin there. MOLO1 is free to break,
+> so it becomes the first deployment test. The plan is split in two:
+> - [Molo1Takeover](../openTickets/HT-BETA_1-3_DEV2_Molo1Takeover_DevPlanTicket.md) takes lane GK,
+>   the run on MOLO1 (surveyed first, it was partitioned by hand), the data plan, and a check that
+>   ht-synthcase-1, deployed on MOLO1 from its branch `MOLO1`, conforms to the levels. Its Gate A is
+>   G4. It plans HTB1 read-only, and never applies there.
+> - [Htb1Takeover](../openTickets/HT-BETA_1-6_DEV2_Htb1Takeover_DevPlanTicket.md) takes wave A's
+>   HTB1 run, after Molo1Takeover and with DEV1's written agreement. Its archiving is G3.
+>
+> The `.cgs` of ht-synthcase-1 on MOLO1 is the dependency ticket
+> [synthcase-molo1-cgs](../dependencies/ht-synthcase-1/1-1_synthcase-molo1-cgs.md).
+
 # HostTakeover — asys takes over HTB1 (AlmaLinux) without breaking it, installs MOLO1 (Debian), and places every twin's data
 
 *Created: 2026-12-14*
