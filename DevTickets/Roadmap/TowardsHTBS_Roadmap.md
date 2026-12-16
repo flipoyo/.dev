@@ -359,8 +359,8 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 9. **HtbsPixiRebalance** is done: archived in HTBS on 2026-12-14 with HTBS 0.3.0. ORX reads its
    result in HTBS at PocCheck (a fresh install of `htbs-dev-beta.cgs`, `status` READY).
 10. **The HTBS release version** is HTBS's choice (htbs-gated-release, point 4).
-11. **Not on this road**: sshKeyGen's `host-memory-clean-up` (2026-12-16; first in sshKeyGen's
-    order of work, the owner implements it before Molo1Takeover goes on), sshKeyGen's GitIdentities, atCGS's papers, the laptops (never
+11. **Not on this road**: sshKeyGen's `host-memory-clean-up` (2026-12-16, transferred the same day to
+    sshKeyGen's `shortTickets/`; first in its order of work, the owner implements it before Molo1Takeover goes on), sshKeyGen's GitIdentities, atCGS's papers, the laptops (never
     administered by adminSys).
 12. **`$HTB1` and `$MOLO1` carry the address only.** `asys hosts env` exports the address, so
     `ssh $HTB1` uses the local login and port 22, and ignores the `login` and `port` of

@@ -61,3 +61,5 @@ these sessions may have left.
 
 None waits for it. Molo1Takeover goes on once the owner has run it on the machines used. adminSys's
 `docs/06-data-on-a-host.md` may cite it for the sealed files that stay on a host after `crypt-lock`.
+
+> **Transferred — 2026-12-16** to sshKeyGen, `~/.cgs/sshKeyGen-20261214165330/.agent/.local/.dev/DevTickets/shortTickets/host-memory-clean-up.md`.

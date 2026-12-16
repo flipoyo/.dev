@@ -58,7 +58,7 @@ points.
   The wrapping command of this point is the way for them to open it, read it and close it.
 
 **4. Moved out (owner, 2026-12-16): `host-memory-clean-up`** is its own request,
-[host-memory-clean-up](host-memory-clean-up.md), outside the roadmap and first in sshKeyGen's order
+`host-memory-clean-up` (transferred to sshKeyGen on 2026-12-16), outside the roadmap and first in sshKeyGen's order
 of work. Points 3 and 5 call it.
 
 **5. A backup of the sealed files for the wallet: `genkey bck-up create` and `genkey bck-up load`.**
