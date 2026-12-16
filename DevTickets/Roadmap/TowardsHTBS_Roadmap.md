@@ -269,11 +269,11 @@ DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
 | [HostInventory](../archive/20261214_HostInventory_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.5.0, 2026-12-14; adminSys-secrets created by the owner the same day) | — (unlocked by hand; the switch to genkey is Molo1Takeover's lane GK) | Molo1Takeover | the secrets repository, git-crypt, mounted at `secrets/`; HTB1 and MOLO1 in it, reached as `$HTB1`, `$MOLO1` |
 | [secrets-first-unlock](../archive/.closedUserTicket/20261214_secrets-first-unlock.md) (short ticket) | adminSys | DEV2 | done (closed 2026-12-14) | — | Molo1Takeover | HTB1 and MOLO1 in `adminSys-secrets`, encrypted on the remote; the mount unlocked; `$HTB1` and `$MOLO1` reach their hosts by key; proved HostInventory's rows 1 and 3 |
 | [HostTakeover](../archive/20261216_HostTakeover_DevPlanTicket.md) | adminSys | DEV2 | split (archived 2026-12-16, never implemented) | — | Molo1Takeover, Htb1Takeover | replaced by them: HTB1 must not be broken, MOLO1 goes first |
-| [Molo1Takeover](../archive/20261216_Molo1Takeover_DevPlanTicket.md) | adminSys | DEV2 | done (archived 2026-12-16, adminSys 0.6.4; G4 reached 2026-12-16) | — | G4: the MOLO1 points of step 0; Htb1Takeover; HostAdminCheck | lane GK (the `.cgs/.ukey` place, the unlock by genkey, `ssh molo1`), MOLO1 surveyed and administered twice, the data plan `docs/06`; `fail2ban-nftables` fixed in 0.6.5; the `/bin/sh` shell of the test logins accepted |
+| [Molo1Takeover](../archive/20261216_Molo1Takeover_DevPlanTicket.md) | adminSys | DEV2 | done (archived 2026-12-16, adminSys 0.6.4; G4 reached 2026-12-16; its last finding fixed in 0.6.5 and the proof written in 0.6.6) | — | G4: the MOLO1 points of step 0; Htb1Takeover (its section *Proved on MOLO1*); HostAdminCheck | lane GK (the `.cgs/.ukey` place, the unlock by genkey, `ssh molo1`), MOLO1 surveyed and administered, then applied three times on three versions (56 changes, then 0, then 0), the data plan `docs/06`, the levels tested with locked test logins; `fail2ban-nftables` fixed in 0.6.5; the `/bin/sh` shell of the test logins accepted |
 | [synthcase-readiness](../shortTickets/synthcase-readiness.md) (a task of this roadmap, short ticket, **to allocate**: no role yet, the owner suggested DEV1) | ht-synthcase-1 | to allocate | waiting | the allocation by the owner; G4 (reached) | 1-1 synthcase-molo1-cgs: its transfer | owner, 2026-12-16: ht-synthcase-1 is not ready to receive a ticket; make it able to, then transfer synthcase-molo1-cgs; with it the adminSys half of the former lane C1 (`docs/06` worked example, `TUTOS` *Step 6* on a real twin, `genkey where` as the twin's account) |
 | [1-1 synthcase-molo1-cgs](../dependencies/ht-synthcase-1/1-1_synthcase-molo1-cgs.md) | ht-synthcase-1 | DEV2 | waiting | synthcase-readiness, then transfer (Molo1Takeover's D3 and D5 answered 2026-12-16). Points 1 to 3: may start after transfer. Points 4, 5: G4 (reached) | nothing of step 1 (Molo1Takeover is archived without it) | a branch `MOLO1` whose `.cgs` deploys the twin on MOLO1 as its account, in the three places; release H1 restored byte for byte; test 9's answer in the USRX's place if HTAS can run there |
 | [1-4 genkey-secret-handling](../dependencies/sshKeyGen/1-4_genkey-secret-handling.md) | sshKeyGen | DEV4 | ready | transfer | — (nothing waits for it) | found while unlocking `secrets/` with genkey (2026-12-16): 1 no key file on disk, wallet-connect; 2 no master password through the clipboard; 3 relock by default, `--remain`; 4 moved to `host-memory-clean-up`, outside this roadmap; 5 `bck-up create` and `load`, one sealed archive `<pseudo>.ukey`; 6 a help to move between identities |
-| [Htb1Takeover](../openTickets/HT-BETA_1-6_DEV2_Htb1Takeover_DevPlanTicket.md) | adminSys | DEV2 | ready, after DEV1's written agreement | Molo1Takeover archived (2026-12-16); DEV1's written agreement | G3: the run of record of step 0 (ht-synthcase-1, then HTBS); HostAdminCheck | HTB1 saved, planned with DEV1, each line signed, only the roles D2 keeps, applied twice; test 9's request answers the same before and after |
+| [Htb1Takeover](../openTickets/HT-BETA_1-6_DEV2_Htb1Takeover_DevPlanTicket.md) | adminSys | DEV2 | ready, after DEV1's written agreement | Molo1Takeover archived (2026-12-16); DEV1's written agreement | G3: the run of record of step 0 (ht-synthcase-1, then HTBS); HostAdminCheck | first the read-only plan of HTB1 (lane H0), then HTB1 saved, planned with DEV1, each line signed, only the roles D2 keeps, applied twice; test 9's request answers the same before and after. Read its *Proved on MOLO1* first; the short tickets `pixi-pin` and `group-members-same-run` come from MOLO1; nothing ran on AlmaLinux yet |
 | [HostAdminCheck](../openTickets/HT-BETA_1-5_ORX_HostAdminCheck_DevPlanTicket.md) | adminSys | ORX | waiting | HostLevels, HostInventory, Molo1Takeover, Htb1Takeover | G6: step 2 | the check of step 1 |
 
 ### Step 2 — HTBS gated by atCGS (2027)
@@ -380,19 +380,20 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
    result in HTBS at PocCheck (a fresh install of `htbs-dev-beta.cgs`, `status` READY).
 10. **The HTBS release version** is HTBS's choice (htbs-gated-release, point 4).
 11. **Not on this road**: sshKeyGen's `host-memory-clean-up` (2026-12-16, transferred the same day to
-    sshKeyGen's `shortTickets/`; first in its order of work, the owner implements it before Molo1Takeover goes on), sshKeyGen's GitIdentities, atCGS's papers, the laptops (never
+    sshKeyGen's `shortTickets/`; first in its order of work; the owner builds it there for the hosts he uses, outside this road), sshKeyGen's GitIdentities, atCGS's papers, the laptops (never
     administered by adminSys).
 12. **`$HTB1` and `$MOLO1` carry the address only.** `asys hosts env` exports the address, so
     `ssh $HTB1` uses the local login and port 22, and ignores the `login` and `port` of
     `hosts.toml`. It works today because the local login is accepted on both hosts (or set by
     `~/.ssh/config`). Found while closing secrets-first-unlock (2026-12-14). genkey 1.1.0 now writes
     `Host htb1` with the address, port and login of `hosts.toml` (`genkey create --server htb1
-    --hosts-file secrets/hosts.toml`). Molo1Takeover decides, as its D6 (owner, 2026-12-15; carried
-    from HostTakeover on 2026-12-16).
+    --hosts-file secrets/hosts.toml`). **Settled** by Molo1Takeover's D6 (owner, 2026-12-16): genkey's `Host` blocks, `ssh molo1`, and `$MOLO1` stays the
+    bare address. On the owner's machine the `molo1` block had no address (`HostName molo1`): it was filled from
+    `secrets/hosts.toml` by hand, with a backup, on 2026-12-16. A new `genkey create --server` does it.
 13. **The UniversalKey place differed.** adminSys's twin-host role makes `/home/<account>/.ukey`
     (AdditionalSpecs §8.6), but genkey reads `~/.cgs/.ukey` since sshKeyGen 1.0.0. No host was
-    applied yet. Molo1Takeover's lane GK moves the place before the first `apply`, now on MOLO1
-    (owner, 2026-12-15 and 2026-12-16).
+    applied yet. **Settled** in 0.6.0 (Molo1Takeover's lane GK): the role makes `/home/<account>/.cgs/.ukey`,
+    and MOLO1 was applied with it (2026-12-16); no migration was ever needed.
 14. **Who may call the HTAS server.** It binds `127.0.0.1` without authentication. On a host shared
     by several twins and levels, any local account can reach it. htas-remote-merge point 5
     decided (HTAS 1.3.0, `docs/remote.md`, 2026-12-16): **accepted for step 0**; before a host serves
@@ -437,3 +438,9 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
     `MOLO1` (open point 15), and whether it is a plan or stays a short ticket.
 19. **The read-only plan of HTB1 moves to Htb1Takeover** (owner, 2026-12-16): it is the first step
     (lane H0) of that ticket, no longer a lane of Molo1Takeover. DEV1 is told before it runs.
+20. **What MOLO1 leaves to HTB1** (2026-12-16, from the three applies). Written once, in Htb1Takeover's
+    section *Proved on MOLO1*, and cited here by name: the recipe and its order; pixi is replaced by the
+    latest (`pixi-pin`); the members of groups made in the same run show as `~` (`group-members-same-run`);
+    `containers` is opt-in; `nftables` comes with fail2ban on Debian; the one real `~` on a hand-made state
+    was the ORX login joining `as-orx`. **Not proven on a real host:** AlmaLinux and RHEL (dnf, firewalld,
+    EPEL, SELinux), and the refusal of a group-writable `/opt/adminSys`. Htb1Takeover plans those, with DEV1.
