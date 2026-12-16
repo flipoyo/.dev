@@ -49,8 +49,8 @@
 > must not be broken: it is partitioned, and DEV1 built a twin there. MOLO1 is free to break, so
 > step 1 starts there. HostTakeover is split and archived:
 > - **Molo1Takeover** (1-3, DEV2): lane GK, then MOLO1 surveyed (it was partitioned by hand),
->   administered and given its data plan. Its Gate A is now G4. ht-synthcase-1 is then deployed on
->   MOLO1 from a new branch `MOLO1` and checked against the levels. HTB1 is only planned, read-only.
+>   administered and given its data plan. Its Gate A was G4, reached 2026-12-16; archived the same day.
+>   Deploying ht-synthcase-1 on MOLO1 left it for the task `synthcase-readiness`.
 > - **Htb1Takeover** (1-6, DEV2): HTB1 taken over after MOLO1, with DEV1's written agreement. Its
 >   archiving is now G3.
 > - **synthcase-molo1-cgs** (`1-1`, ht-synthcase-1): the first step-1 request to another project.
@@ -173,8 +173,8 @@ graph TD
     HL -->|"G2"| MT
     HI --> SU
     SU -->|"$HTB1, $MOLO1"| MT
-    MT -->|"G4: account and places"| SM
-    SM -->|"conformity, Gate B"| HB
+    MT -->|"G4: account and places"| RDY["synthcase-readiness<br/>to allocate"]
+    RDY --> SM
     MT --> HB
     HB -->|"G3: HTB1 administered"| D03
     MT -->|"G4: MOLO1 administered"| D03
@@ -269,10 +269,11 @@ DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
 | [HostInventory](../archive/20261214_HostInventory_DevPlanTicket.md) | adminSys | DEV2 | done (archived, adminSys 0.5.0, 2026-12-14; adminSys-secrets created by the owner the same day) | — (unlocked by hand; the switch to genkey is Molo1Takeover's lane GK) | Molo1Takeover | the secrets repository, git-crypt, mounted at `secrets/`; HTB1 and MOLO1 in it, reached as `$HTB1`, `$MOLO1` |
 | [secrets-first-unlock](../archive/.closedUserTicket/20261214_secrets-first-unlock.md) (short ticket) | adminSys | DEV2 | done (closed 2026-12-14) | — | Molo1Takeover | HTB1 and MOLO1 in `adminSys-secrets`, encrypted on the remote; the mount unlocked; `$HTB1` and `$MOLO1` reach their hosts by key; proved HostInventory's rows 1 and 3 |
 | [HostTakeover](../archive/20261216_HostTakeover_DevPlanTicket.md) | adminSys | DEV2 | split (archived 2026-12-16, never implemented) | — | Molo1Takeover, Htb1Takeover | replaced by them: HTB1 must not be broken, MOLO1 goes first |
-| [Molo1Takeover](../openTickets/HT-BETA_1-3_DEV2_Molo1Takeover_DevPlanTicket.md) | adminSys | DEV2 | ready | — (G2 reached, secrets-first-unlock closed). Wave B: synthcase-molo1-cgs | G4 (its Gate A): synthcase-molo1-cgs, the MOLO1 points of step 0; Htb1Takeover | lane GK first: the `.ukey` place and the unlock follow genkey, D6 the login and port; then MOLO1 surveyed, administered twice, the data plan `docs/06`; then ht-synthcase-1 checked on MOLO1, and one read-only plan of HTB1 |
-| [1-1 synthcase-molo1-cgs](../dependencies/ht-synthcase-1/1-1_synthcase-molo1-cgs.md) | ht-synthcase-1 | DEV2 | waiting | Molo1Takeover's D3 and D5, then transfer. Points 1 to 3: may start after transfer. Points 4, 5: G4 | Molo1Takeover's Gate B | a branch `MOLO1` whose `.cgs` deploys the twin on MOLO1 as its account, in the three places; release H1 restored byte for byte; test 9's answer in the USRX's place if HTAS can run there |
+| [Molo1Takeover](../archive/20261216_Molo1Takeover_DevPlanTicket.md) | adminSys | DEV2 | done (archived 2026-12-16, adminSys 0.6.4; G4 reached 2026-12-16) | — | G4: the MOLO1 points of step 0; Htb1Takeover; HostAdminCheck | lane GK (the `.cgs/.ukey` place, the unlock by genkey, `ssh molo1`), MOLO1 surveyed and administered twice, the data plan `docs/06`; open, accepted: `fail2ban-nftables`, the `/bin/sh` shell of the test logins |
+| [synthcase-readiness](../shortTickets/synthcase-readiness.md) (a task of this roadmap, short ticket, **to allocate**: no role yet, the owner suggested DEV1) | ht-synthcase-1 | to allocate | waiting | the allocation by the owner; G4 (reached) | 1-1 synthcase-molo1-cgs: its transfer | owner, 2026-12-16: ht-synthcase-1 is not ready to receive a ticket; make it able to, then transfer synthcase-molo1-cgs; with it the adminSys half of the former lane C1 (`docs/06` worked example, `TUTOS` *Step 6* on a real twin, `genkey where` as the twin's account) |
+| [1-1 synthcase-molo1-cgs](../dependencies/ht-synthcase-1/1-1_synthcase-molo1-cgs.md) | ht-synthcase-1 | DEV2 | waiting | synthcase-readiness, then transfer (Molo1Takeover's D3 and D5 answered 2026-12-16). Points 1 to 3: may start after transfer. Points 4, 5: G4 (reached) | nothing of step 1 (Molo1Takeover is archived without it) | a branch `MOLO1` whose `.cgs` deploys the twin on MOLO1 as its account, in the three places; release H1 restored byte for byte; test 9's answer in the USRX's place if HTAS can run there |
 | [1-4 genkey-secret-handling](../dependencies/sshKeyGen/1-4_genkey-secret-handling.md) | sshKeyGen | DEV4 | ready | transfer | — (nothing waits for it) | found while unlocking `secrets/` with genkey (2026-12-16): 1 no key file on disk, wallet-connect; 2 no master password through the clipboard; 3 relock by default, `--remain`; 4 moved to `host-memory-clean-up`, outside this roadmap; 5 `bck-up create` and `load`, one sealed archive `<pseudo>.ukey`; 6 a help to move between identities |
-| [Htb1Takeover](../openTickets/HT-BETA_1-6_DEV2_Htb1Takeover_DevPlanTicket.md) | adminSys | DEV2 | waiting | Molo1Takeover archived; DEV1's written agreement | G3: the run of record of step 0 (ht-synthcase-1, then HTBS); HostAdminCheck | HTB1 saved, planned with DEV1, each line signed, only the roles D2 keeps, applied twice; test 9's request answers the same before and after |
+| [Htb1Takeover](../openTickets/HT-BETA_1-6_DEV2_Htb1Takeover_DevPlanTicket.md) | adminSys | DEV2 | ready, after DEV1's written agreement | Molo1Takeover archived (2026-12-16); DEV1's written agreement | G3: the run of record of step 0 (ht-synthcase-1, then HTBS); HostAdminCheck | HTB1 saved, planned with DEV1, each line signed, only the roles D2 keeps, applied twice; test 9's request answers the same before and after |
 | [HostAdminCheck](../openTickets/HT-BETA_1-5_ORX_HostAdminCheck_DevPlanTicket.md) | adminSys | ORX | waiting | HostLevels, HostInventory, Molo1Takeover, Htb1Takeover | G6: step 2 | the check of step 1 |
 
 ### Step 2 — HTBS gated by atCGS (2027)
@@ -300,7 +301,7 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 | **G1** data places frozen | 1 → 0 | HostLevels's F0 committed (AdditionalSpecs §8.13) | htbs-poc-on-htb1 point 1; HostLevels wave A | 2026-12-14 |
 | **G2** levels released | 1 | HostLevels archived | Molo1Takeover | 2026-12-14 |
 | **G3** HTB1 administered | 1 → 0 | Htb1Takeover archived (after G4 since 2026-12-16) | synthcase-poc-on-htb1 point 1, then the run of record of htbs-poc-on-htb1, in the final layout | — |
-| **G4** MOLO1 administered | 1 → 0 | Molo1Takeover's Gate A (before G3 since 2026-12-16) | synthcase-poc-on-htb1 point 5 and htbs-poc-on-htb1 point 3 on MOLO1; HostAdminCheck | — |
+| **G4** MOLO1 administered | 1 → 0 | Molo1Takeover's Gate A (before G3 since 2026-12-16) | synthcase-poc-on-htb1 point 5 and htbs-poc-on-htb1 point 3 on MOLO1; HostAdminCheck | 2026-12-16 |
 | **G5** proof of concept graded | 0 | PocCheck archived | step 0 done; htbs-gated-release point 2 builds on its grading | — |
 | **G6** hosts administered | 1 | HostAdminCheck archived | GateLevels | — |
 | **G7** roles readable | 2 | atCGS 2.1.0 released | GateLevels, HostLevelKeys | — |
@@ -313,9 +314,9 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 | What | Written by | Read by | Rule |
 |---|---|---|---|
 | The data places and the levels (AdditionalSpecs §8.13) | DEV2 (HostLevels F0) | DEV1, through htbs-poc-on-htb1, which restates the rule in HTBS's words | frozen at G1; a change after G1 is added to HTBS's request, or a new one once transferred |
-| HTB1 itself | DEV1 (HTAS, ht-synthcase-1's tests 8 and 9, HTBS, DVC data), DEV2 (`asys`, from Htb1Takeover only) | ORX | no `asys apply` on HTB1 before Htb1Takeover; Molo1Takeover only plans there, read-only, DEV1 told first; DEV1 signs every line of a plan before an `apply` (Htb1Takeover D1); test 9's request answers the same before and after (Htb1Takeover row 2) |
-| MOLO1 itself | DEV2 (`asys`, Molo1Takeover; ht-synthcase-1's branch `MOLO1`) | ORX, DEV1 (step 0's points on MOLO1, from G4) | free to break until step 0 runs there; from G4, a change of its places is told to DEV1 |
-| ht-synthcase-1's branch `MOLO1` | DEV2, in ht-synthcase-1's Operating Space (synthcase-molo1-cgs) | DEV1, adminSys (Molo1Takeover C1) | never written from this tree; merged into a branch of step 0 only with DEV1 |
+| HTB1 itself | DEV1 (HTAS, ht-synthcase-1's tests 8 and 9, HTBS, DVC data), DEV2 (`asys`, from Htb1Takeover only) | ORX | no `asys apply` on HTB1 before Htb1Takeover; Htb1Takeover starts with one read-only plan there, DEV1 told first; DEV1 signs every line of a plan before an `apply` (Htb1Takeover D1); test 9's request answers the same before and after (Htb1Takeover row 2) |
+| MOLO1 itself | DEV2 (`asys`, Molo1Takeover, archived); ht-synthcase-1's branch `MOLO1` after `synthcase-readiness` | ORX, DEV1 (step 0's points on MOLO1, from G4) | free to break until step 0 runs there; from G4, a change of its places is told to DEV1 |
+| ht-synthcase-1's branch `MOLO1` | DEV2, in ht-synthcase-1's Operating Space (synthcase-molo1-cgs) | DEV1, adminSys (the task `synthcase-readiness`) | never written from this tree; merged into a branch of step 0 only with DEV1 |
 | The HTAS server on a host (`htas-server.toml`, `work_root`, the port) | DEV1 (htas-remote-merge) | DEV1 (cawaqsviz, ht-synthcase-1, HTBS), DEV2 (the places) | its files go in the three places of AdditionalSpecs §8.13, as HTAS's `docs/remote.md` lists them since 1.3.0 (`work_root` in `/home/<login>/twin/<account>`, the `.npy` cache in `temp_directory`, never under `OUTPUTS`); bound to `127.0.0.1` behind SSH, local access accepted for step 0 (htas-remote-merge point 5) |
 | HTBS's `.cgs` files | DEV1: htbs-poc-on-htb1, then htbs-gated-release (HtbsPixiRebalance is done) | DEV2 (Molo1Takeover and Htb1Takeover read where they mount) | one ticket at a time, in that order |
 | The secrets repository (`secrets/hosts.toml`, `secrets/hosts/<NAME>.toml`) and its format (AdditionalSpecs §8.15) | DEV2 (HostInventory) | DEV4 (genkey reads the addresses), ORX | git-crypt; an address never in clear in a tracked file, a CHANGELOG or a ticket; adminSys writes no SSH `Host` block, genkey does |
@@ -372,8 +373,8 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
    htbs-poc-on-htb1 point 4). The first measure is test 8: about 1e-4 median relative difference,
    AlmaLinux against Ubuntu, in the first simulated year, with the same code and inputs. HTB1
    against itself is bit for bit, and the HTAS extraction is bit for bit across the two (test 9).
-7. **Four spec lines still name AsPackageFinal**: CLAUDE.md, `.localSpec/AGENT.md`, AdditionalSpecs
-   §1 and audit.md row 2. Molo1Takeover's Gate B rewrites them (its §3 row 12).
+7. **The four spec lines that named AsPackageFinal** (CLAUDE.md, `.localSpec/AGENT.md`, AdditionalSpecs
+   §1, audit.md row 2) were rewritten at Molo1Takeover's Gate B, 2026-12-16 (its §3 row 12).
 8. **Containers** come back later, in a plan of their own, not on this road (owner, 2026-12-14).
 9. **HtbsPixiRebalance** is done: archived in HTBS on 2026-12-14 with HTBS 0.3.0. ORX reads its
    result in HTBS at PocCheck (a fresh install of `htbs-dev-beta.cgs`, `status` READY).
@@ -427,3 +428,12 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
     `identity_profile`, and the work is done in step 2, not before (owner, 2026-12-16). Open: what *customised*
     holds (named keys, other profile names), and whether TowardsHtbsCheck waits for it or it is
     only on the road.
+18. **ht-synthcase-1 is not ready to receive a ticket** (owner, 2026-12-16, at Gate A of
+    Molo1Takeover). The owner took it out of Molo1Takeover altogether, which closed without it.
+    `synthcase-readiness` is a task of this roadmap **to allocate** (no role yet; the owner
+    suggested DEV1): make ht-synthcase-1 able to receive a request, then transfer the dependency
+    ticket synthcase-molo1-cgs, which stays in `dependencies/` until then. The adminSys half of the
+    former lane C1 goes with it. Open: who holds it, whether it needs DEV1's agreement to a branch
+    `MOLO1` (open point 15), and whether it is a plan or stays a short ticket.
+19. **The read-only plan of HTB1 moves to Htb1Takeover** (owner, 2026-12-16): it is the first step
+    (lane H0) of that ticket, no longer a lane of Molo1Takeover. DEV1 is told before it runs.

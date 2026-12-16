@@ -2,7 +2,7 @@
 > [molo1-first-deployment](.closedUserTicket/20261216_molo1-first-deployment.md)). Never implemented.
 > HTB1 must not be broken: it is partitioned and DEV1 built a twin there. MOLO1 is free to break,
 > so it becomes the first deployment test. The plan is split in two:
-> - [Molo1Takeover](../openTickets/HT-BETA_1-3_DEV2_Molo1Takeover_DevPlanTicket.md) takes lane GK,
+> - [Molo1Takeover](20261216_Molo1Takeover_DevPlanTicket.md) takes lane GK,
 >   the run on MOLO1 (surveyed first, it was partitioned by hand), the data plan, and a check that
 >   ht-synthcase-1, deployed on MOLO1 from its branch `MOLO1`, conforms to the levels. Its Gate A is
 >   G4. It plans HTB1 read-only, and never applies there.

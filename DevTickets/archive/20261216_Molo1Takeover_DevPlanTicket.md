@@ -1,12 +1,18 @@
-# Molo1Takeover — the first deployment of asys, on MOLO1 (Debian): a host partitioned by hand, surveyed, then administered, with ht-synthcase-1 deployed in its places as a conformity check
+# Molo1Takeover — the first deployment of asys, on MOLO1 (Debian): a host partitioned by hand, surveyed, then administered, with its places and levels checked
 
 *Created: 2026-12-16*
 
 *Branch: HT-BETA*
 
+> **Done — 2026-12-16 (archived, adminSys 0.6.4).** G4 was reached the same day (Gate A, 0.6.3).
+> Owner decision at closing: `synthcase-readiness` leaves this plan and is a new roadmap task to
+> allocate; lane C1, row 9 and the `genkey where` check of row 6 go with it. Open findings accepted
+> at closing: fail2ban enforcement (finding 9, short ticket `fail2ban-nftables`) and the `/bin/sh`
+> shell of the test logins (finding 12, kept). Gate B is the closing gate.
+
 > **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), step 1, role DEV2. It waits for G2
 > (HostLevels released) and HostInventory, both reached. Its Gate A is G4 (MOLO1 administered). Its
-> archiving lets [Htb1Takeover](HT-BETA_1-6_DEV2_Htb1Takeover_DevPlanTicket.md) start.
+> archiving lets [Htb1Takeover](../openTickets/HT-BETA_1-6_DEV2_Htb1Takeover_DevPlanTicket.md) start.
 
 > **Replaces** [HostTakeover](../archive/20261216_HostTakeover_DevPlanTicket.md), split on
 > 2026-12-16 (short ticket
@@ -29,6 +35,19 @@
 >   it is the dependency ticket
 >   [synthcase-molo1-cgs](../dependencies/ht-synthcase-1/1-1_synthcase-molo1-cgs.md).
 
+> **Changed — 2026-12-16 (owner, after Gate A).** Three changes, which win over the text below where
+> it differs:
+> - **Lane H0 (row 10) moves to the start of [Htb1Takeover](../openTickets/HT-BETA_1-6_DEV2_Htb1Takeover_DevPlanTicket.md).**
+>   The one read-only `asys plan` of HTB1, DEV1 told first, is that ticket's first step. This plan
+>   no longer touches HTB1 at all, and Gate B no longer waits for it.
+> - **ht-synthcase-1 is not ready to receive a ticket.** The roadmap task `synthcase-readiness`
+>   (to allocate, short ticket `synthcase-readiness`) takes it out of this plan altogether. The
+>   dependency ticket synthcase-molo1-cgs stays in `dependencies/` and is transferred only when
+>   that task is done. Lane C1 is removed from this plan.
+> - **Row 7 holds:** the owner validated the lock and unlock cycle of `secrets/` with genkey (said,
+>   2026-12-16; the output was not quoted). Row 8 holds: `ssh molo1` reaches MOLO1 by key with its
+>   login and port, since the `Host` block was given its address.
+
 > **Carried from HostTakeover** (owner, 2026-12-14 and 2026-12-15):
 > - One kind of install only: `<project>-dev-<branch>.cgs`, with its three kinds of mount:
 >   `private/distant`, `private/local` and the project.
@@ -47,26 +66,24 @@ host free to break, partitioned by hand. Steps:
 - lane GK first brings the twin-host role and the documents in line with genkey;
 - MOLO1 is surveyed, then planned, applied, and applied again;
 - the data plan is written for MOLO1;
-- ht-synthcase-1 is deployed there from its branch `MOLO1`, and checked against the levels: it is
-  the first twin installed in the places `asys` made.
+- the places and levels are checked with two test logins.
 
-HTB1 is planned once, read-only, and never applied here.
+HTB1 is not touched by this plan. Deploying ht-synthcase-1 on MOLO1 is the later roadmap task
+`synthcase-readiness`, not this plan's.
 
-**What this document is.** What adminSys owns on MOLO1 and does on HTB1 (§1), the data plan (§2),
+**What this document is.** What adminSys owns on MOLO1 (§1), the data plan (§2),
 the acceptance (§3), the lanes and waves (§4), the decisions for the owner (§5), what stays out
 (§6).
 
 **Why it exists.** HostTakeover's first `apply` was planned on HTB1, a machine in use. The code reads
 what an apply would change there (§1): a person's home mode, the owner of an existing `/data`, the
 firewall, automatic updates, password login. A first run on a disposable host finds those surprises
-where they cost nothing. Running a real twin there then shows whether the places hold real data.
+where they cost nothing.
 
-**Who it is for.** The owner, who holds MOLO1 and answers §5. DEV1, who is told before H0 runs on
-HTB1 and reads its output. The agents of the `implement Molo1Takeover` run.
+**Who it is for.** The owner, who holds MOLO1 and answers §5. The agents of the `implement Molo1Takeover` run.
 
 **What you need to do with it.** Pile 1, rank 3. Answer D6 and D7 before GK, D1, D2, D5 and D8
-before M1, D3 and D4 before DP. Answer D3 and D5 before `transfer ticket` moves
-synthcase-molo1-cgs: its `.cgs` is written against them.
+before M1, D3 and D4 before DP.
 
 ```mermaid
 graph TD
@@ -81,15 +98,7 @@ graph TD
     GK --> M1
     M1 --> GA["Gate A = G4<br/>MOLO1 administered"]
     DP --> GA
-    GA -->|"account and places on MOLO1"| SM["synthcase-molo1-cgs<br/>ht-synthcase-1, branch MOLO1<br/>(dependency ticket)"]
-    subgraph WB["Wave B: conformity, and HTB1 read-only"]
-        C1["C1 conformity: ht-synthcase-1<br/>deployed on MOLO1, checked<br/>against the levels"]
-        H0["H0 HTB1: one asys plan,<br/>read-only, DEV1 told first"]
-    end
-    SM --> C1
-    GA --> H0
-    C1 --> GB["Gate B<br/>this plan archived"]
-    H0 --> GB
+    GA --> GB["Gate B, closing:<br/>rows 1 to 8 and 12,<br/>this plan archived"]
     GB --> HT["Htb1Takeover"]
 
     classDef gate fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
@@ -162,17 +171,23 @@ unchanged, no refusal; never quote the host name the plan printed, nor an addres
   (530 passed); `genkey where` as the twin's account was not run.
 - *Row 11.* `check-public` shows only its two old warning kinds on the tracked files.
 
-**Still to do:** Wave B. C1 (rows 9, 11) waits for synthcase-molo1-cgs to be transferred and
-done. H0 (row 10) is one read-only `asys plan` of HTB1, DEV1 told first. Row 12 (the specs no
-longer citing AsPackageFinal) is written at Gate B. Rows 7 and 8 (genkey unlock, `ssh` with login
-and port) are still to be quoted. The ticket stays open.
+**Closed — 2026-12-16, release 0.6.4 (Gate B).** The owner took ht-synthcase-1 out of this plan:
+`synthcase-readiness` is a roadmap task to allocate, and the dependency ticket synthcase-molo1-cgs
+stays in `dependencies/` until it is done. Moved with it: lane C1, row 9, and row 6's `genkey where`
+as the twin's account (it needs an installed twin), with `docs/06`'s worked example and `TUTOS`
+*Step 6* checked on a real twin. Row 10 is Htb1Takeover's first step. Row 7 holds: the owner
+validated the lock and unlock cycle of `secrets/` (said, not quoted), and `asys hosts list` answers
+*locked* after a relock, as expected. Row 8 holds: `ssh molo1` reached MOLO1 (Debian 13) by key with
+its login and port. Row 12 is done: CLAUDE.md, `.localSpec/AGENT.md` (*Dev*), AdditionalSpecs §1
+and `audit.md` row 2 now cite this plan (archived) and not AsPackageFinal. Open, accepted by the
+owner: finding 9 (`fail2ban-nftables`) and finding 12 (the test logins keep `/bin/sh`).
 
 ## 1. What adminSys owns on MOLO1, and does on HTB1
 
 | Host | Family | Today | After this plan |
 |---|---|---|---|
-| MOLO1 | Debian | partitioned by hand: `/var`, `/data`, `/home` in place; some of what `base`, `ssh-harden` or `gate` would make may exist (the survey says) | administered by `asys` from its declaration: the first run of `os/debian` on a real machine (audit.md row 2); ht-synthcase-1 declared as a twin, with its account, groups and three places; test logins at each level (D8); ht-synthcase-1 deployed there from its branch `MOLO1` and checked |
-| HTB1 | RHEL (AlmaLinux) | installed by hand and in use: HTAS and ht-synthcase-1's tests 8 and 9 by DEV1, with DVC data | **unchanged**: `/opt/adminSys` installed and one `asys plan` read, nothing applied. The takeover is Htb1Takeover's |
+| MOLO1 | Debian | partitioned by hand: `/var`, `/data`, `/home` in place; some of what `base`, `ssh-harden` or `gate` would make may exist (the survey says) | administered by `asys` from its declaration: the first run of `os/debian` on a real machine (audit.md row 2); ht-synthcase-1 declared as a twin, with its account, groups and three places; test logins at each level (D8). Deploying the twin itself is `synthcase-readiness`'s |
+| HTB1 | RHEL (AlmaLinux) | installed by hand and in use: HTAS and ht-synthcase-1's tests 8 and 9 by DEV1, with DVC data | **not touched by this plan**. Its read-only plan and its takeover are Htb1Takeover's |
 
 **What an apply would change on a host prepared by hand.** Read in the code on 2026-12-16. On
 MOLO1, each one is accepted. On HTB1, each one is a reason for Htb1Takeover's safety rules:
@@ -184,7 +199,7 @@ MOLO1, each one is accepted. On HTB1, each one is a reason for Htb1Takeover's sa
 | `ssh-harden` | writes an sshd drop-in that turns off password and keyboard-interactive login and root login; refused only when an account has no authorized key |
 
 `asys plan` only queries: only `apply` runs a command (`src/adminsys/engine/apply.py`). That is
-what makes H0 safe.
+what makes Htb1Takeover's H0 safe.
 
 **One install path.** adminSys reaches each host from `.config/asys-dev-beta.cgs`: the project,
 `private/distant` (read-only tools and shared specs) and `private/local` (`.memory`,
@@ -200,7 +215,7 @@ HTB1 added by Htb1Takeover. For each kind of data it says:
 - where its backup goes;
 - how it moves to another host.
 
-Wave B adds the worked example of ht-synthcase-1 on MOLO1.
+The worked example of ht-synthcase-1 on MOLO1 goes with the roadmap task `synthcase-readiness`.
 
 | Data | Place (HostLevels §8.13) | Read and written by | Backup and move (as D3, D4 decide) |
 |---|---|---|---|
@@ -227,13 +242,13 @@ and by its family, never by its address.
 | 3 | What was done by hand is known | the first `asys plan` on MOLO1, quoted in full; each `~` line listed with the state it changes, and the lines the survey shows already satisfied; the list is handed to Htb1Takeover | A |
 | 4 | MOLO1 is administered | two `asys apply` runs, the second `0 to add, 0 to change`; `stat` of the three places of the twin; the ORX login logs in by key after `ssh-harden` | A |
 | 5 | The data plan holds on MOLO1 | `docs/06` MOLO1 column; `ls -l` and `getfacl` of each place match it; with the test logins of D8: a DEVX writes in `/data/twin/<account>` and is refused a read of `/var/twin/<account>`, a USRX is refused a read of `/data/twin/<account>` | A |
-| 6 | The UniversalKey place is genkey's | `asys plan` of the twin-host role makes `/home/<account>/.cgs/.ukey`, empty, `<account>:<account>`, `0700`, and no `/home/<account>/.ukey`; `pixi run test` and `pixi run lint-py` pass, the secret guard allowing that one string; on MOLO1, `genkey where` as the twin's account finds the place | A |
+| 6 | The UniversalKey place is genkey's | `asys plan` of the twin-host role makes `/home/<account>/.cgs/.ukey`, empty, `<account>:<account>`, `0700`, and no `/home/<account>/.ukey`; `pixi run test` and `pixi run lint-py` pass, the secret guard allowing that one string; *`genkey where` as the twin's account, on MOLO1, moved to `synthcase-readiness`: it needs an installed twin* | A |
 | 7 | The secrets repository is unlocked by genkey | `docs/04-secrets-git-crypt.md`, the header of `.config/asys-dev-beta.cgs`, `docs/secrets-repository-template/README.md`, `as-dev.md` and CLAUDE.md say `genkey crypt-add` once, then `genkey crypt-unlock secrets` and `genkey crypt-lock`; the owner's machine shows `secrets` `unlocked` in `cgitsync status` after `genkey crypt-unlock`; `git-crypt unlock` with a key file stays only as the way back | A |
 | 8 | `ssh` reaches a host with its login and port | as D6 decides; quoted with `ssh` to `$MOLO1` or `molo1`, never the address | A |
-| 9 | ht-synthcase-1 conforms on MOLO1 | synthcase-molo1-cgs reported done. Installed from branch `MOLO1` as the twin's account, its `.cgs` puts each mount where AdditionalSpecs §8.13.2 says (`findmnt` or `realpath` of each); release H1 restored byte for byte (the SHA-256 of its 24 files equal to test 9's); nothing in a person's home but `/home/<login>/twin/<account>`; the checks of row 5 hold with the real files; a fresh `asys plan` after the twin's install still ends `0 to add, 0 to change` | B |
-| 10 | HTB1 is untouched | DEV1 told before H0; on HTB1 only `/opt/adminSys` was written; one `asys plan` quoted in full and handed to Htb1Takeover; no `asys apply` run on `$HTB1` (the shell history of the session quoted) | B |
+| 9 | *(moved to the roadmap task `synthcase-readiness`, 2026-12-16)* ht-synthcase-1 conforms on MOLO1 | synthcase-molo1-cgs reported done. Installed from branch `MOLO1` as the twin's account, its `.cgs` puts each mount where AdditionalSpecs §8.13.2 says (`findmnt` or `realpath` of each); release H1 restored byte for byte (the SHA-256 of its 24 files equal to test 9's); nothing in a person's home but `/home/<login>/twin/<account>`; the checks of row 5 hold with the real files; a fresh `asys plan` after the twin's install still ends `0 to add, 0 to change` | B |
+| 10 | *(moved to Htb1Takeover, 2026-12-16: its first step)* | HTB1 is untouched by this plan: no command is run on `$HTB1` here | — |
 | 11 | Nothing private is published | `bin/sys check-public` clean on the committed tree at each gate | A, B |
-| 12 | The specs no longer cite AsPackageFinal | CLAUDE.md (*adminSys*), `.localSpec/AGENT.md` (*Dev*), AdditionalSpecs §1 and audit.md row 2 cite this plan instead; the orchestrator writes them at Gate B | B |
+| 12 | The specs no longer cite AsPackageFinal | CLAUDE.md (*adminSys*), `.localSpec/AGENT.md` (*Dev*), AdditionalSpecs §1 and audit.md row 2 cite this plan (archived) instead; done at Gate B, 2026-12-16 | B |
 
 ## 4. The lanes
 
@@ -254,8 +269,8 @@ as a short ticket here and fixed by its own plan.
 | A | **GK** genkey alignment | sshKeyGen 1.1.0 (released), D6, D7 | `src/adminsys/roles/twin_host.py` (`HIDDEN_DIR`), `tests/test_role_twin_host.py`, `tests/guards/guardlib.py` (the one allowed string), AdditionalSpecs §8.6, §8.11 row 18, §8.13 and the twin-host example, `digest.md` (the guard line), `docs/04-secrets-git-crypt.md`, `docs/secrets-repository-template/README.md`, `as-dev.md` (the secrets mount), CLAUDE.md (*Layout*), and, before M1, `TUTOS/Install-a-GATE.md` and the header of `.config/asys-dev-beta.cgs`; `src/adminsys/hosts.py` only if D6 is (b) | rows 6 to 8 |
 | A | **M1** MOLO1 | G2, HostInventory, GK merged, D1, D2, D5, D8 | the declaration of MOLO1 (where D1 says), `TUTOS/Install-a-GATE.md` (a section *A host prepared by hand*, from the survey), the header of `.config/asys-dev-beta.cgs` (only if the run shows a wrong step), the line of AdditionalSpecs §8.15 that says where a declaration lives (D1) | rows 1 to 4, 11 |
 | A | **DP** data plan | G2, D3, D4 | new `docs/06-data-on-a-host.md`, `docs/02-accounts-and-access.md` | §2, row 5 with M1's output |
-| B | **C1** conformity | Gate A, synthcase-molo1-cgs reported done | `docs/06-data-on-a-host.md` (the worked example of ht-synthcase-1 on MOLO1), `TUTOS/Install-a-GATE.md` (*Step 6. The TWINs*, checked on a real twin) | rows 9, 11 |
-| B | **H0** HTB1, read-only | Gate A, DEV1 told | no file of the tree: its output, the plan of HTB1, is written into Htb1Takeover by the orchestrator at Gate B | row 10 |
+| — | ~~C1~~ conformity | removed 2026-12-16: it goes with the roadmap task `synthcase-readiness` | — | — |
+| — | ~~H0~~ HTB1, read-only | moved to the start of Htb1Takeover (2026-12-16) | — | — |
 
 **Interfaces shared.** One changes, frozen by the orchestrator before GK starts: the UniversalKey
 place of AdditionalSpecs §8.6 and §8.13, from `/home/<account>/.ukey` to
@@ -264,17 +279,17 @@ nothing migrates. If D6 is (b), the output of `asys hosts env` (AdditionalSpecs 
 Towards ht-synthcase-1, the interface is the rule of AdditionalSpecs §8.13.2 (frozen at G1), the
 twin's account (D5) and the place of its DVC store (D3). They are written into synthcase-molo1-cgs
 before its transfer, and changed afterwards only by a new request. DP reads M1's output for row 5:
-the lead hands it over, and DP edits no file of M1. C1 owns `docs/06` only after DP is merged at
-Gate A.
+the lead hands it over, and DP edits no file of M1.
 
 **Gates.**
 - *Gate GK*: rows 6 to 8 quoted, before M1 starts. Release proposed minor: the place the twin-host
   role makes changes.
 - *Gate A (G4)*: rows 1 to 5 and 11 quoted by the orchestrator. Release proposed patch: documents
-  and install header. MOLO1 is administered. ht-synthcase-1 may be deployed there, and step 0's
+  and install header. MOLO1 is administered, and step 0's
   points on MOLO1 are open.
-- *Gate B*: rows 9 to 12 quoted. Release proposed patch. This plan is archived, the plan of HTB1 is
-  written into Htb1Takeover, and the roadmap is updated, all in the same change.
+- *Gate B* (the closing gate): rows 1 to 8 and 12 quoted; rows 9 and 10 moved, row 6's one check
+  moved. Release patch (0.6.4). This plan is archived and the roadmap updated, all in the same
+  change. G4 was reached on 2026-12-16.
 
 ## 5. Decisions for the owner
 

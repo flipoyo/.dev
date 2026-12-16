@@ -2,7 +2,7 @@
 
 *Created: 2026-12-16*
 
-*From: adminSys, roadmap TowardsHTBS, step 1, plan Molo1Takeover (wave B, lane C1), short ticket
+*From: adminSys, roadmap TowardsHTBS, step 1, plan Molo1Takeover (wave B, lane C1, since removed: now the roadmap task `synthcase-readiness`), short ticket
 `molo1-first-deployment` (closed 2026-12-16)*
 
 *Repository: `gitlab.com:htas1/ht-synthcase-1`, a new branch `MOLO1`.*
@@ -75,7 +75,7 @@ anything moves on HTB1 (owner, 2026-12-16).
 
 ## Which adminSys ticket needs it, and whether it waits
 
-- Molo1Takeover's lane C1 checks it (its §3 row 9). Molo1Takeover is archived only once it is done.
+- It is checked by adminSys under the roadmap task `synthcase-readiness`, which also decides when it is transferred. Molo1Takeover is archived and no longer waits for it.
 - It waits for G4 (Molo1Takeover's Gate A: the account and the places on MOLO1). Points 1 to 3 may
   be written before.
 - It waits for Molo1Takeover's D3 and D5, answered before its transfer.

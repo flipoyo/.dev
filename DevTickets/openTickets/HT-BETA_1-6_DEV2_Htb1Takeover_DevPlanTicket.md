@@ -5,7 +5,7 @@
 *Branch: HT-BETA*
 
 > **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), step 1, role DEV2. It waits for
-> [Molo1Takeover](HT-BETA_1-3_DEV2_Molo1Takeover_DevPlanTicket.md) archived and for DEV1's written
+> [Molo1Takeover](../archive/20261216_Molo1Takeover_DevPlanTicket.md) archived and for DEV1's written
 > agreement. Its archiving is G3 (HTB1 administered), which lets the proof of concept run in the
 > final layout on HTB1.
 
@@ -37,8 +37,9 @@
 ## Abstract — read this first
 
 **The one-line version.** After MOLO1, `asys` takes over HTB1:
-- it starts from the read-only plan of HTB1 that Molo1Takeover's lane H0 recorded, and from the
-  findings of MOLO1's first plan;
+- it starts with lane H0 (moved here from Molo1Takeover on 2026-12-16): DEV1 told, `/opt/adminSys`
+  installed on HTB1 and nothing else, then one read-only `asys plan`, read with the findings of
+  MOLO1's first plan;
 - the state of HTB1 is saved, so that every change can be undone by hand;
 - DEV1 reads the plan and signs each line, and a line DEV1 refuses leaves the declaration;
 - only then is it applied, twice;
@@ -58,7 +59,7 @@ D1 to D4 before H1. Nothing is applied on HTB1 before DEV1 has signed its plan.
 
 ```mermaid
 graph TD
-    MT["Molo1Takeover archived<br/>recipe proved on MOLO1,<br/>plan of HTB1 recorded (H0)"] --> S
+    MT["Molo1Takeover archived<br/>recipe proved on MOLO1"] --> H0["H0: DEV1 told, /opt/adminSys,<br/>one read-only asys plan"] --> S
     AG["DEV1's written agreement"] --> AP
     subgraph WA["One wave: HTB1, AlmaLinux"]
         S["H1 save: state of HTB1,<br/>test 9 request before"] --> P["H1 plan, read with DEV1,<br/>each line signed or removed"]
@@ -126,7 +127,8 @@ found on HTB1 is written as a short ticket here and fixed by its own plan.
 
 | Wave | Lane | Waits for | Owns | Delivers |
 |---|---|---|---|---|
-| A | **H1** HTB1 | Molo1Takeover archived, DEV1's agreement, D1, D2, D3 | the declaration of HTB1 (where Molo1Takeover's D1 says), `TUTOS/Install-a-GATE.md` (only if the run shows a wrong step) | rows 1 to 3, 5 to 7 |
+| A | **H0** HTB1, read-only | Molo1Takeover archived, DEV1 told | no file of the tree: `/opt/adminSys` installed on HTB1 (README, *Getting ready for host installation*), one `asys plan` quoted in full, no `asys apply`; its output opens H1's save and plan. Acceptance: on HTB1 only `/opt/adminSys` was written, and the shell history of the session shows no `asys apply` | H1's inputs |
+| A | **H1** HTB1 | H0, Molo1Takeover archived, DEV1's agreement, D1, D2, D3 | the declaration of HTB1 (where Molo1Takeover's D1 says), `TUTOS/Install-a-GATE.md` (only if the run shows a wrong step) | rows 1 to 3, 5 to 7 |
 | A | **DPH** data plan, HTB1 | Molo1Takeover archived, D4 | `docs/06-data-on-a-host.md` (its HTB1 column) | row 4 with H1's output |
 
 **Interfaces shared.** None changes. H1 uses `asys` as Molo1Takeover leaves it. DPH reads H1's
