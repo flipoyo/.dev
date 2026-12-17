@@ -7,7 +7,7 @@ remarks of 2026-12-16). Not part of Molo1Takeover: nothing here blocks it.*
 
 *Rank 1-4, chosen so that the number is taken neither in adminSys's step 1 (`1-1`) nor in
 sshKeyGen's own pile (`1-2` HostLevelKeys, `1-3` GitIdentities, `2-1` WalletConnector) on
-2026-12-16. Points 1 and 5 extend sshKeyGen's WalletConnector plan (`genkey wallet push` and
+2026-12-16; still free after its re-rank of 2026-12-17 (`1-1` HostLevelKeys, `1-2` GitIdentities). Points 1 and 5 extend sshKeyGen's WalletConnector plan (`genkey wallet push` and
 `pull`); they are not a second design of it.*
 
 ## What happened
@@ -58,7 +58,8 @@ points.
   The wrapping command of this point is the way for them to open it, read it and close it.
 
 **4. Moved out (owner, 2026-12-16): `host-memory-clean-up`** is its own request,
-`host-memory-clean-up` (transferred to sshKeyGen on 2026-12-16), outside the roadmap and first in sshKeyGen's order
+`host-memory-clean-up` (transferred to sshKeyGen on 2026-12-16; delivered there in 1.3.0 and 1.3.1 as
+`genkey local-memory-clean-up`), outside the roadmap and first in sshKeyGen's order
 of work. Points 3 and 5 call it.
 
 **5. A backup of the sealed files for the wallet: `genkey bck-up create` and `genkey bck-up load`.**

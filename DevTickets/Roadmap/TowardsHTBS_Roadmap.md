@@ -58,6 +58,10 @@
 > Step 0 is unchanged. Its tickets still say G3 is HostTakeover's Gate A, and G3 now comes after
 > MOLO1: open point 16, to discuss with DEV1.
 >
+> **Updated 2026-12-17 (owner), after sshKeyGen 1.3.0 and 1.3.1.** The request `host-memory-clean-up`
+> is delivered there as `genkey local-memory-clean-up` (open point 11). sshKeyGen re-ranked its pile:
+> HostLevelKeys 1-1, GitIdentities 1-2 (open point 3). Molo1Takeover is shown done in the graph.
+>
 > **Updated 2026-12-16 (DEV1).** htas-remote-merge is implemented in HTAS 1.3.0, on `HT-BETA`:
 > - PR #121 merged `120-poc-server-mask`; PR #122 (`c27a1e7`) did the merge-time tasks: version
 >   1.3.0, a pixi `server` environment started by `pixi run serve`, `[server] temp_directory` so
@@ -283,7 +287,7 @@ DEV1 exist; DEV2 is made by HostLevels's declaration (its D5).
 | RolesClarification | atCGS | DEV3 | ready | — (DevSpecConformity archived there, 2026-12-13) | G7; HostLevelKeys, GateLevels, htbs-on-atcgs | the vocabulary and `roles show` in atCGS 2.1.0; it also rewrites atCGS's note in that vocabulary (its §9.1, which took in the former `road-to-htbs-vocabulary`) |
 | omniscience-identities-main (short ticket there) | atCGS | DEV3 | ready | the owner validating the development | GateLevels (signed ORX) | the published identities and the Owner's public key on `main` of `.omniscience` |
 | [2-3 inclusion-proof-for-verify](../dependencies/ComplexGitSync/2-3_inclusion-proof-for-verify.md) | ComplexGitSync | DEV3 | ready | transfer. Point 2: htbs-on-atcgs point 4 | htbs-on-atcgs point 3; identity-profiles | 1 the ComplexGitSync side of step 7 of atCGS's note; 2 an install restricted to the identity profiles it admits |
-| HostLevelKeys | sshKeyGen | DEV4 | waiting (ranked 1-2 in sshKeyGen, 2026-12-15) | G7 | GateLevels | a key per (host, level), never a repository key |
+| HostLevelKeys | sshKeyGen | DEV4 | waiting (ranked 1-1 in sshKeyGen since 2026-12-17; 1-2 before) | G7 | GateLevels | a key per (host, level), never a repository key |
 | [2-4 git-crypt-gpg](../dependencies/sshKeyGen/2-4_git-crypt-gpg.md) | sshKeyGen | DEV4 | ready | transfer | TowardsHtbsCheck; point 2: htbs-on-atcgs point 4, identity-profiles | 1 git-crypt in GPG mode, no key left on a host; the heavier management of encrypted repositories; 2 an `id` class: each key flagged `pro` or `perso` |
 | [GateLevels](../openTickets/HT-BETA_2-1_DEV2_GateLevels_DevPlanTicket.md) | adminSys | DEV2 | waiting | G6; G7; HostLevelKeys; omniscience-identities-main | G8: htbs-gated-release point 1 on the GATE | persons read from atCGS, ORX signed, the operator's level (steps 1 and 4 of the note) |
 | [2-1 htbs-gated-release](../dependencies/HydrologicalTwinBetaSeries/2-1_htbs-gated-release.md) | HTBS | DEV1 | waiting | transfer. Point 1 on the GATE: G8. Point 2: htbs-on-atcgs point 1. Point 4: htbs-on-atcgs point 3 | htbs-on-atcgs; TowardsHtbsCheck | 1 the atCGS gate; 2 ALIVE on the GATE; 3 the DVC data encrypted on disk; 4 the first release |
@@ -359,8 +363,9 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
    - Step 2, four: HTBS, atCGS, ComplexGitSync, sshKeyGen.
 2. **RolesClarification's D2** (atCGS) asks the spelling ORX, DEVX, USRX. The owner used it for
    step 1 on 2026-12-14. Answer it the same way in atCGS's W0, or HostLevels's names change.
-3. **sshKeyGen's order of work.** sshKeyGen re-ranked on 2026-12-15 (1.2.0, after UkeyErgonomics):
-   HostLevelKeys 1-2, then GitIdentities 1-3, which still waits for it. Here HostLevelKeys stays in
+3. **sshKeyGen's order of work.** sshKeyGen re-ranked on 2026-12-17 (1.3.1, after LocalMemoryCleanUp
+   and its check): HostLevelKeys 1-1, then GitIdentities 1-2, which still waits for it (they were 1-2
+   and 1-3 on 2026-12-15). Here HostLevelKeys stays in
    step 2 and waits for G7: ORX reads at each review whether sshKeyGen starts it before atCGS 2.1.0.
 4. **cawaqs on AlmaLinux** builds and runs (ht-synthcase-1's test 8, AlmaLinux 10.3, gcc 14.4.1).
    One workaround was needed: a `gcc` wrapper adds `-fpermissive` for `libgc`'s `spTest.c`, a test
@@ -379,8 +384,14 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 9. **HtbsPixiRebalance** is done: archived in HTBS on 2026-12-14 with HTBS 0.3.0. ORX reads its
    result in HTBS at PocCheck (a fresh install of `htbs-dev-beta.cgs`, `status` READY).
 10. **The HTBS release version** is HTBS's choice (htbs-gated-release, point 4).
-11. **Not on this road**: sshKeyGen's `host-memory-clean-up` (2026-12-16, transferred the same day to
-    sshKeyGen's `shortTickets/`; first in its order of work; the owner builds it there for the hosts he uses, outside this road), sshKeyGen's GitIdentities, atCGS's papers, the laptops (never
+11. **Not on this road**: sshKeyGen's `host-memory-clean-up` (transferred 2026-12-16), **delivered** in
+    sshKeyGen 1.3.0 and 1.3.1 (2026-12-17, tickets LocalMemoryCleanUp and LocalMemoryCleanUpCheck,
+    archived there) as `genkey local-memory-clean-up`. By default a real clean removes only ssh keys,
+    git-crypt keys and sealed-file copies; `--explore` changes nothing. Its final check ran on the
+    laptop only (`--explore`); the owner dropped MOLO1 and HTB1 from it. The clipboard calls are
+    untested on a real desktop. 1.3.1 is on sshKeyGen's `HT-BETA`, not yet on `main`, which adminSys's
+    `.genkey` mount follows: `pixi run genkey local-memory-clean-up` works here only after the owner
+    merges it. Nothing on this road waits for it. Also off the road: sshKeyGen's GitIdentities, atCGS's papers, the laptops (never
     administered by adminSys).
 12. **`$HTB1` and `$MOLO1` carry the address only.** `asys hosts env` exports the address, so
     `ssh $HTB1` uses the local login and port 22, and ignores the `login` and `port` of
