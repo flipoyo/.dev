@@ -12,6 +12,8 @@
 
 *Revised: 2026-12-16 — LocalMemoryCleanUp (rank 1-1) is implemented first (owner): this plan stays rank 1-2 and its release becomes 1.4.0*
 
+*Revised: 2026-12-17 — LocalMemoryCleanUpCheck is archived (release 1.3.1): this plan is now rank 1-1, its release still 1.4.0*
+
 > **The request — 2026-12-13** (short ticket `host-level-keys`, from atCGS's plan
 > RolesClarification, now closed as `archive/.closedUserTicket/20261213_host-level-keys.md`):
 > *`genkey --server` already writes one key per host. Name it per (host, level), with the

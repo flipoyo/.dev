@@ -14,6 +14,8 @@
 
 *Revised: 2026-12-16 — LocalMemoryCleanUp (rank 1-1) takes card 06 (`TUTOS/06_clean_a_machine.md`); this plan's card becomes `TUTOS/07_get_organised.md`, and HostLevelKeys ships 1.4.0 (owner)*
 
+*Revised: 2026-12-17 — LocalMemoryCleanUpCheck is archived (release 1.3.1): this plan is now rank 1-2, after HostLevelKeys (now rank 1-1)*
+
 *Branch: HT-BETA*
 
 ## Abstract — read this first
@@ -40,7 +42,7 @@ them.
 
 **Who it is for.** The owner, and the agent who implements it.
 
-**What you need to do with it.** Pile 1, rank 3. All ten decisions (§6) are answered. The next step is `implement GitIdentities`, which starts at G0, once GitCryptKeys, UkeyErgonomics (1.2.0, archived) and HostLevelKeys (rank 1-2) have landed (owner, 2026-12-13, 2026-12-14 and 2026-12-15). Plain `doctor`, the forge client and the tutorial's first sections can start
+**What you need to do with it.** Pile 1, rank 2. All ten decisions (§6) are answered. The next step is `implement GitIdentities`, which starts at G0, once GitCryptKeys, UkeyErgonomics (1.2.0, archived) and HostLevelKeys (rank 1-1) have landed (owner, 2026-12-13, 2026-12-14 and 2026-12-15). Plain `doctor`, the forge client and the tutorial's first sections can start
 before them. The M1–M5 labels below name pieces of work; §5.3 says which release ships each.
 
 ```mermaid
