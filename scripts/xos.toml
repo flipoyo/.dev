@@ -1,0 +1,26 @@
+# xos — the Operating Spaces the project MetaDevSpace (repository protoTw, branch HT-BETA) transfers tickets between.
+# Read by scripts/xos.py. A target is never guessed from a folder name (AgentConduct §4.4, step 2):
+# a dependencies/<folder> that is in neither table below is refused, and asked of the owner.
+
+# The line every Operating Space works on. A space's planning branch, in .dev, .localSpec and
+# .claude alike, is <project>_<line> (cgitsync's private_local_branch).
+line = "HT-BETA"
+
+# MetaDevSpace's own planning branch, in .dev, .localSpec and .claude: <project>_<line>.
+self_branch = "MetaDevSpace_HT-BETA"
+
+# dependencies/<folder>  ->  the project name of the receiving Operating Space, as its .cgs declares it.
+[spaces]
+adminSys = "adminSys"
+sshKeyGen = "sshKeyGen"
+HydrologicalTwinAlphaSeries = "HydrologicalTwinAlphaSeries"
+HydrologicalTwinBetaSeries = "HydrologicalTwinBetaSeries"
+ComplexGitSync = "ComplexGitSync"
+atCGS = "cgs"            # atCGS's .config/cgs-dev-beta.cgs: project = { name = "cgs" }
+cawaqs = "cawaqs"
+
+# Members with no Operating Space of their own yet (no <project>_HT-BETA planning branch): their
+# tickets are received in MetaDevSpace's own .dev, under this path, until they get one.
+[hosted]
+ht-synthcase-1 = "DevTickets/hosted/ht-synthcase-1"
+cawaqsviz = "DevTickets/hosted/cawaqsviz"
