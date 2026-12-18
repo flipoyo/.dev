@@ -61,3 +61,21 @@ the host.
 - Point 1 waits for HTAS's `htas-remote-merge`. Points 2 to 4 can run now against `d68ef1a`.
 - It waits for nothing in adminSys: SSH access to HTB1 already works for the accounts of the proof
   of concept.
+
+*Closed 2026-12-18 (DEV1): done in cawaqsviz, never transferred; dropped from
+dependencies/cawaqsviz/.*
+- *Point 1: merge request !102 merged `139-poc-server-mask` into `main` (`3fd819c`, closes issue
+  #139, version 004.15, 2026-12-16). The HTAS submodule is pinned at 1.3.0 (`c27a1e7`) and tracks
+  `HT-BETA`. The owner's question about the target branch is answered by the merge: `main`.*
+- *Point 2: the rehearsal ran on HTB1 in ht-synthcase-1's test 10 (branch `10-synthcase-poc-htb1`,
+  `20261217_Report_PocHTB1.md`, steps 8 and 9). HTAS 1.3.0 on HTB1 answered test 9's request
+  (`CHECKS/mask_request.json`) through an SSH tunnel with a 5 169 152-byte GeoPackage. Every data
+  table equals the one a local HTAS `c27a1e7` gave on the restored release T10. Only `provenance`
+  and `gpkg_contents` differ (paths, times).*
+- *Point 4: the steps from a laptop are in cawaqsviz's `interface/notebooks/README.md`, *Case C,
+  remote mask extraction*, with the notebook `remote_mask_template.ipynb`.*
+- *Point 3, the level a person needs, is not written in cawaqsviz. For step 0 the connection uses
+  one person's SSH login, as in tests 9 and 10. The question moves to the roadmap's open point 14
+  (who may call the HTAS server), which GateLevels reads.*
+- *HTBS's own run through cawaqsviz is checked by PocCheck §1 line 1 and asked of HTBS in
+  `htbs-poc-on-htb1`. Nothing of cawaqsviz waits for it.*
