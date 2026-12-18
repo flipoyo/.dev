@@ -1,0 +1,65 @@
+# taki2026-essd — the Operating Space of the paper "Hydrological pathways" (Taki, Flipo, Goetz;
+# target journal ESSD). One product repository, the LaTeX sources (main.tex, the .bib, Figures/),
+# kept in step with Overleaf through github:mrmtaki/Hydrological-pathways.
+#
+# NAMES. The project is taki2026-essd, the repository Hydrological-pathways (hence relative_path = "."
+# on the root), the branch main.
+#
+# ANONYMOUS PROJECT (owner, 2026-12-18), as PATRIMOINE's compta-dev.cgs. The real name never appears in
+# the shared private repositories: `anonymous = "sequence"` makes cgitsync compute the alias they see,
+# the first free anonymous-<i> (anonymous-1 is security-space's): anonymous-2. The project works on
+# main, so the branch is the alias itself, never typed:
+#   .agent/.local      .dev, .localSpec, .claude   anonymous-2
+#   .omniscience       the ledger                  anonymous-2
+#   .cgitsync/.memory  the memory                  ComplexGitSync_anonymous-2   (git-crypt, below)
+# The workspace directory is named after the alias: ~/.cgs/anonymous-2-<timestamp>.
+#
+# ENCRYPTED MEMORY (owner, 2026-12-18). ComplexGitSync_anonymous-2 is git-crypt: its .gitattributes
+# encrypts every file but itself. cgitsync never runs git-crypt nor handles a key (EncryptedRepos);
+# it refuses a commit or a push that would send a file in clear there. The symmetric key is the
+# owner's, kept outside every repository: a new machine unlocks the memory before any cgitsync
+# command that writes it.
+#
+# THE SOURCES ARE WRITTEN THROUGH `changes` ONLY. An agent never edits the text of the paper directly:
+# every change is an \added / \deleted / \replaced / \comment carrying [id=flipoyo]. The rule, and
+# the ban on any agent name in the sources or in a commit, are .agent/.local/.localSpec/PaperSpec.md.
+#
+# WHERE THIS FILE LIVES. Here, in .dev on branch anonymous-2, and NOT in the paper repository: no
+# agentic reference may be traceable from the sources of the paper (owner, 2026-12-18; PaperSpec R3).
+# The paper repository tracks only the LaTeX sources, pixi.toml, pixi.lock and a LaTeX/pixi .gitignore.
+#
+# Install (standalone, CGSHOME = ~/.cgs/anonymous-2-<timestamp>), from any clone of the paper that has
+# the cgs pixi environment (pixi install -e cgs):
+#     git clone -b anonymous-2 --depth 1 git@github.com:flipoyo/.dev.git /tmp/a2-dev
+#     pixi run cgitsync bootstrap /tmp/a2-dev/config/taki2026-essd.cgs anonymous-2
+#     export CGSHOME=...                          # the line bootstrap prints
+#     pixi run cgitsync checkout main --private   # anonymous-2 in the writable mounts
+#     (cd .cgitsync/.memory && git-crypt unlock <the owner's key file>)
+# Then in CGSHOME: restore the session links and keep every mount out of the tracked .gitignore:
+#     ln -s .agent/.local/.claude/CLAUDE.md CLAUDE.md && ln -s .agent/.local/.claude/AGENT.md AGENT.md
+#     cat .agent/.local/.dev/config/exclude >> .git/info/exclude && git checkout -- .gitignore
+#
+# Minimum tool versions: `cgitsync env check` fails, and install warns, below them.
+environment = { tools = { python = "3.11", git = "2.30", pixi = "0.65" } }
+
+project = { name = "taki2026-essd", default_branch = "main", anonymous = "sequence" }
+
+repos = [
+    # the product — the LaTeX sources of the paper
+    { repository = "github:mrmtaki/Hydrological-pathways", relative_path = ".", fallback_branch = "main", nested_config = "disabled" },
+
+    # Memory, Knowledge
+    { repository = "github:flipoyo/omniscience", relative_path = ".omniscience", fallback_branch = "main", private = true, writable = true, nested_config = "disabled" },
+    { repository = "github:flipoyo/.memory", relative_path = ".cgitsync/.memory", fallback_branch = "main", private = true, writable = true, nested_config = "disabled" },
+
+    # .distant — shared, read-only. DevSpec is deliberately not mounted (a paper, not code): the two
+    # rules kept from it (no agent credited; worker + orchestrator) are restated in .localSpec/PaperSpec.md.
+    # DocSpec is mounted for its LaTeX and prose conventions only (PaperSpec.md says which sections bind).
+    { repository = "github:flipoyo/.ticketing", relative_path = ".agent/.distant/ticket", default_branch = "main", fallback_branch = "main", private = true },
+    { repository = "github:flipoyo/DocSpec", relative_path = ".agent/.distant/documentation", default_branch = "main", fallback_branch = "main", nested_config = "disabled", private = true },
+
+    # .local — this project's own, writable, on anonymous-2 (seeded from the bare main)
+    { repository = "github:flipoyo/.dev", relative_path = ".agent/.local/.dev", fallback_branch = "main", private = true, writable = true },
+    { repository = "github:flipoyo/.localSpec", relative_path = ".agent/.local/.localSpec", fallback_branch = "main", private = true, writable = true },
+    { repository = "github:flipoyo/.claude", relative_path = ".agent/.local/.claude", fallback_branch = "main", private = true, writable = true },
+]

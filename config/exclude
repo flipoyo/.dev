@@ -1,0 +1,9 @@
+
+# Operating Space: every mount, cgitsync state and session link, kept OUT of the tracked .gitignore
+# (no agentic reference traceable from the sources: PaperSpec R3)
+/.agent/
+/.omniscience/
+/.cgitsync/
+*.lgr
+/CLAUDE.md
+/AGENT.md
