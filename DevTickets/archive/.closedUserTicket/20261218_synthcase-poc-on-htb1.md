@@ -142,3 +142,5 @@ there.
   - a key limited to `127.0.0.1`.
 - Htb1Takeover's row 2 (test 9's request answers the same before and after) needs a server to ask:
   restart `htas10` from test 10, or reinstall H1 from the laptop.
+
+*Transferred 2026-12-18 to ht-synthcase-1: `MetaDevSpace_HT-BETA`, `DevTickets/hosted/ht-synthcase-1/shortTickets/synthcase-poc-on-htb1.md` (`transfer ticket`, from MetaDevSpace).*

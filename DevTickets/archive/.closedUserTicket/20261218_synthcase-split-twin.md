@@ -124,3 +124,5 @@ same recipe.
 - It reaches GD. adminSys's PocCheck checks it in its line 0, and `0-4 htbs-poc-on-htb1` follows its
   recipe after GD.
 - adminSys's `split-twin-hosts` (DEV2) writes the rule it runs under.
+
+*Transferred 2026-12-18 to ht-synthcase-1: `MetaDevSpace_HT-BETA`, `DevTickets/hosted/ht-synthcase-1/shortTickets/synthcase-split-twin.md` (`transfer ticket`, from MetaDevSpace).*

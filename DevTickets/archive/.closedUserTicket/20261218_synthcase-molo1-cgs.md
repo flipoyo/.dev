@@ -137,3 +137,5 @@ same layout and receive the same deployment, before the demonstration (owner, 20
 - It waits for nothing: G4 is reached, and Molo1Takeover's D3 and D5 are answered. The task
   `synthcase-readiness` closed on 2026-12-18 (owner's answer D6).
 - It does not change synthcase-poc-on-htb1, except that point 4 above gives it T10 on MOLO1.
+
+*Transferred 2026-12-18 to ht-synthcase-1: `MetaDevSpace_HT-BETA`, `DevTickets/hosted/ht-synthcase-1/shortTickets/synthcase-molo1-cgs.md` (`transfer ticket`, from MetaDevSpace).*
