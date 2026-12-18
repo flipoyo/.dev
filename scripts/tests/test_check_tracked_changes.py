@@ -152,6 +152,17 @@ class TestR1(CheckerCase):
         r.edit("\\added[id=mtaki]{0.8}", "\\added[id=mtaki]{0.7}")
         self.assertDefect("R1", r.defects())
 
+    def test_the_agents_own_markup_may_be_revised(self):
+        r = self.repo
+        r.edit("of basins.", "of basins\\comment[id=flipoyo]{first wording}.")
+        r.git("commit", "-q", "-am", "own comment")
+        r.edit("first wording", "second wording, longer")
+        self.assertClean(r.defects())
+        r.edit("KGE of 0.8", "KGE of \\deleted[id=flipoyo]{0.8}")
+        r.git("commit", "-q", "-am", "own deletion")
+        r.edit("\\deleted[id=flipoyo]{0.8}", "\\deleted[id=flipoyo]{0.9}")
+        self.assertDefect("R1", r.defects())
+
     def test_new_tex_file_fails(self):
         self.repo.write("extra.tex", "hello\n")
         self.assertDefect("R1", self.repo.defects(), "extra.tex")

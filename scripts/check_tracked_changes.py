@@ -8,8 +8,8 @@ It compares the working tree with ``HEAD`` and exits 1 on any defect, 0 otherwis
 
 R1  Every changed ``.tex`` file, once the markup *added since HEAD* is rejected, is byte for byte the file at HEAD.
     Rejecting means: ``\\added{x}`` gives nothing, ``\\deleted{x}`` gives ``x``, ``\\replaced{a}{b}`` gives ``b``,
-    ``\\comment{..}`` gives nothing and ``\\highlight{x}`` gives ``x``. Macros already at HEAD (the co-authors' own) stay
-    as they are. Braces are parsed, not matched with a regular expression. A macro never spans a paragraph break. The
+    ``\\comment{..}`` gives nothing and ``\\highlight{x}`` gives ``x``. Macros already at HEAD with another id than ``flipoyo``
+    (the co-authors' own) stay as they are; the agent's own markup may be revised, and is rejected on both sides. Braces are parsed, not matched with a regular expression. A macro never spans a paragraph break. The
     ``.bib`` may only grow at its end. ``Figures/`` and new or removed ``.tex`` files are never touched. The package
     option ``final`` is never set.
 R2  Every new macro carries ``[id=flipoyo]`` and no other id. A new ``\\definechangesauthor`` is refused.
@@ -163,7 +163,9 @@ def _walk(text: str, old: Counter, new_macros: list[Macro] | None, reject: bool)
     return "".join(out)
 
 
-def _top_level_sources(text: str) -> list[str]:
+def _top_level_sources(text: str, agent_markup_is_revisable: bool = True) -> list[str]:
+    """Sources of the top-level macros. With ``agent_markup_is_revisable`` the macros of id ``flipoyo`` are left out: the
+    agent may revise its own markup before the authors accept it, so it is rejected on both sides of the comparison."""
     sources = []
     i, n = 0, len(text)
     while i < n:
@@ -180,7 +182,8 @@ def _top_level_sources(text: str) -> list[str]:
             m = CONTROL_WORD_RE.match(text, i)
             i = m.end() if m else min(i + 2, n)
             continue
-        sources.append(macro.src)
+        if macro_id(macro.options) != AGENT_ID or not agent_markup_is_revisable:
+            sources.append(macro.src)
         i = macro.end
     return sources
 
@@ -193,6 +196,14 @@ def reject_new_markup(new_text: str, head_text: str) -> tuple[str, list[Macro]]:
         old = Counter()
     found: list[Macro] = []
     return _walk(new_text, old, found, reject=True), found
+
+
+def reject_agent_markup(head_text: str) -> str:
+    """HEAD with the agent's own markup rejected too. The co-authors' macros stay as they are."""
+    try:
+        return _walk(head_text, Counter(_top_level_sources(head_text)), None, reject=True)
+    except ParseError:
+        return head_text
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -272,8 +283,9 @@ def check_tex(path: str, head_text: str, new_text: str, allow_preamble: bool = F
             if PARAGRAPH_BREAK_RE.search(arg):
                 defects.append(f"R1 {path}:{line}: \\{macro.name} spans a paragraph break; split it, one macro per paragraph")
                 break
-    if rejected != head_text:
-        defects.append(f"R1 {path}: rejecting the new markup does not give back HEAD (something changed outside the macros):\n{_first_difference(head_text, rejected)}")
+    expected = reject_agent_markup(head_text)
+    if rejected != expected:
+        defects.append(f"R1 {path}: rejecting the new markup does not give back HEAD (something changed outside the macros):\n{_first_difference(expected, rejected)}")
     return defects
 
 
