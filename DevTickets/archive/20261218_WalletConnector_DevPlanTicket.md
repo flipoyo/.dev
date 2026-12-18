@@ -4,6 +4,8 @@
 
 *Branch: HT-BETA*
 
+*Revised: 2026-12-18 — implemented (lanes L1 adapters, L2 cli, L3 docs) and passed by the orchestrator, release 1.4.0: Bitwarden (bw) only (D1), one entry holding every sealed file (D2), push only when asked (D3), pull may replace after the check and keeps the old one as .bak (D4). Rule S12 and AdditionalSpecs 2.4 hold it. Only a fake bw was tested: a real push and pull with bw is the owner's check*
+
 > **The request — 2026-12-15** (said in the session; closed as
 > `archive/.closedUserTicket/20261215_tutos-pedagogy.md`): *how to store it in your own secured
 > wallet (external, not part of the system for security reason, maybe later connected with wallets
