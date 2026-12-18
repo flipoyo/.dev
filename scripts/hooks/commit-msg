@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""commit-msg hook — PaperSpec R3 for a commit message.
+
+Git calls it with the path of the message file. It refuses (exit 1) a message that holds:
+  - a ``Co-Authored-By`` trailer, or the words "Generated with";
+  - a ``Signed-off-by`` line that names a word of the deny list;
+  - in the paper repository (the default), any word of the deny list. With ``--trailers-only`` (the private mounts,
+    whose messages may speak of the agentic layer) only the first two checks run.
+
+Install it with ``install_hooks.py``; the installed file is a one-line shim that calls this one. Standard library only.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+import sys
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parents[1]
+
+
+def _load_checker():
+    spec = importlib.util.spec_from_file_location("check_tracked_changes", SCRIPTS / "check_tracked_changes.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["check_tracked_changes"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def check_message(message: str, patterns, trailers_only: bool, deny_hits) -> list[str]:
+    lines = [ln for ln in message.splitlines() if not ln.startswith("#")]  # git strips these comment lines too
+    text = "\n".join(lines)
+    problems = []
+    if re.search(r"co-authored-by", text, re.IGNORECASE):
+        problems.append("a Co-Authored-By trailer")
+    if re.search(r"generated\s+with", text, re.IGNORECASE):
+        problems.append("a 'Generated with' line")
+    for ln in lines:
+        if re.match(r"\s*signed-off-by\s*:", ln, re.IGNORECASE):
+            hits = deny_hits(ln, patterns)
+            if hits:
+                problems.append(f"a Signed-off-by line naming '{hits[0]}'")
+    if not trailers_only:
+        for term in deny_hits(text, patterns):
+            problems.append(f"the word '{term}'")
+    return problems
+
+
+def main(argv: list[str]) -> int:
+    trailers_only = "--trailers-only" in argv
+    files = [a for a in argv if not a.startswith("--")]
+    if len(files) != 1:
+        print("usage: commit-msg [--trailers-only] <message-file>", file=sys.stderr)
+        return 2
+    checker = _load_checker()
+    patterns = checker.load_deny_patterns(checker.DEFAULT_DENY_LIST)
+    message = Path(files[0]).read_text(encoding="utf-8", errors="replace")
+    problems = check_message(message, patterns, trailers_only, checker.deny_hits)
+    if problems:
+        print("commit refused (PaperSpec R3): the message holds " + "; ".join(problems) + ".", file=sys.stderr)
+        print("Write a plain message: no trailer, no tool or model name.", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

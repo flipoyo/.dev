@@ -1,0 +1,13 @@
+# Words that must not appear in any tracked file of the paper repository, nor in a commit message
+# of it (PaperSpec R3). One per line, case-insensitive. A term that starts with "." is matched as
+# a substring; any other term is matched as a whole word (so "agent" does not hit "reagent").
+Claude
+Anthropic
+GPT
+OpenAI
+Copilot
+Gemini
+Mistral
+agent
+agentic
+.agent

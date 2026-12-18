@@ -28,7 +28,7 @@ implement in one lane.
 
 ```mermaid
 graph TD
-    P["main.tex preamble<br/>\usepackage{changes}<br/>\definechangesauthor{flipoyo}"] --> B["pixi run build-paper<br/>(draft, changes shown)"]
+    P["main.tex preamble<br/>\usepackage{changes}<br/>\definechangesauthor: flipoyo, mtaki, dgoetz"] --> B["pixi run build-paper<br/>(draft, changes shown)"]
     P --> F["pixi run build-final<br/>(changes accepted, view only)"]
     K["check_tracked_changes.py<br/>R1: reject markup = HEAD<br/>R2: id=flipoyo only<br/>R3: no agent name"] --> T["check_tracked_changes.py"]
     H["commit-msg hook<br/>R3: no trailer, no name"] --> T
@@ -42,19 +42,25 @@ graph TD
 
 ## 1. Deliverables
 
-1. **The preamble of `main.tex`** loads the package and defines one author:
+1. **The preamble of `main.tex`** loads the package and defines the authors:
 
    ```latex
-   \usepackage[ulem={normalem}]{changes}  % after xcolor and hyperref
+   \usepackage[markup=bfit,commentmarkup=margin,ulem={normalem}]{changes}
    \definechangesauthor[name={flipoyo}, color=orange]{flipoyo}
+   \definechangesauthor[name={mtaki}, color=violet]{mtaki}
+   \definechangesauthor[name={dgoetz}, color=olive]{dgoetz}
    ```
 
    `ulem={normalem}` keeps `\emph` in italics. Without it `ulem` turns every
-   `\emph` of the paper into an underline.
+   `\emph` of the paper into an underline. `commentmarkup=margin` keeps the
+   paper's own `\todo`: the default loads `todonotes`, which defines `\todo`
+   too (found at the first build). The owner's answers (section 4) set the
+   other options, the extra authors and `\listofchanges`, which sits before
+   `\end{document}`.
 
 2. **`pixi.toml`** gains `build-final`, a PDF with every change accepted,
    for viewing only:
-   `latexmk -pdf -jobname=main-final -usepretex='\PassOptionsToPackage{final}{changes}' main.tex`.
+   `latexmk -pdf -interaction=nonstopmode -halt-on-error -jobname=main-final -usepretex='\PassOptionsToPackage{final}{changes}' main.tex`.
    It never rewrites `main.tex`. The paper's pixi tasks never name the
    checker or the hook (PaperSpec R3: no agentic reference traceable from the
    sources). Both run from `.agent/`:
@@ -96,10 +102,14 @@ graph TD
 
 ## 2. The one direct edit
 
-The two preamble lines of deliverable 1 are the only direct edit to
-`main.tex` this ticket makes. The owner approves this exception by approving
-the ticket. Nothing else in the text changes. The orchestrator checks that
-the diff of `main.tex` has exactly those lines and nothing else.
+The preamble lines of deliverable 1, and the one line `\listofchanges` before
+`\end{document}` (the owner's answer to decision 5), are the only direct edit
+to `main.tex` this ticket makes. The owner approves this exception by
+approving the ticket. Nothing else in the text changes. The orchestrator
+checks that the diff of `main.tex` has exactly those lines and nothing else.
+`--allow-preamble` lets through exactly those lines: the `changes` package
+load without `final`, a `\definechangesauthor` for `flipoyo`, `mtaki` or
+`dgoetz`, and `\listofchanges`.
 
 ## 3. Known traps of `changes` v4.2.1
 
@@ -109,7 +119,7 @@ the diff of `main.tex` has exactly those lines and nothing else.
 | `\deleted` or `\replaced` around `\cite`, math or `\ref` | compile a test sentence of each kind; document what fails in PaperSpec R1 |
 | markup in `\section{}` or `\caption{}` (moving arguments, PDF bookmarks) | the same test; if it breaks, R1 forbids it there and a `\comment` is used beside it |
 | a macro across `\par` | forbidden by R1; the checker flags a blank line inside a macro argument |
-| the existing `\todo` and `\note` macros | `changes` defines neither; check there is no clash once loaded |
+| the existing `\todo` and `\note` macros | `changes` loads `todonotes` by default, whose `\todo` clashes. Fixed by `commentmarkup=margin` (tested) |
 
 ## 4. Decisions for the owner
 
@@ -128,6 +138,24 @@ Ask each with `AskUserQuestion` before the first edit.
    or not?
 6. **Accepting changes.** Do the authors accept on Overleaf by hand, or with
    `pyMergeChanges.py`, run by the owner only?
+
+### Owner's answers (2026-12-18)
+
+| # | Decision | Answer |
+|---|---|---|
+| 1 | Markup style | `markup=bfit` |
+| 2 | Colour of `flipoyo` | orange |
+| 3 | Co-authors | add `mtaki` and `dgoetz`. The worker chose their colours: violet and olive. |
+| 4 | `.bib` | an agent may append a new entry, and never change an existing one |
+| 5 | `\listofchanges` | yes, at the end of the draft PDF |
+| 6 | Accepting changes | by hand on Overleaf. `pyMergeChanges.py` is not used. |
+
+### Results of the tests of section 3
+
+Recorded in [PaperSpec.md](../../../.localSpec/PaperSpec.md) R1, *What was
+tested*. In short: markup around `\cite`, math and `\ref` compiles. Markup in
+a title or caption compiles but prints the author id there. `\todo` clashed
+with `todonotes`, fixed by `commentmarkup=margin`.
 
 ## 5. Lanes
 
