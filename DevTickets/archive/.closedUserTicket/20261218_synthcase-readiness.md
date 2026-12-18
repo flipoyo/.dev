@@ -18,3 +18,7 @@ What it holds:
   TWINs* checked on a real twin, the acceptance row 9 of Molo1Takeover (release H1 restored byte for
   byte, nothing in a person's home but `/home/<login>/twin/<account>`, a fresh `asys plan` still
   `0 to add, 0 to change`), and `genkey where` as the twin's account finding `.cgs/.ukey`.
+
+> **Closed — 2026-12-18** by D6 of Molo1FirstDemo (MetaDevSpace): ht-synthcase-1 now receives its
+> tickets in MetaDevSpace's hosted space, under DEV1's standing agreement. Its adminSys half goes to
+> the short ticket `synthcase-docs`.

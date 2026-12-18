@@ -1,38 +1,52 @@
-# Htb1Takeover — asys takes over HTB1 (AlmaLinux), a machine in use, with nothing of DEV1's work lost
+# Htb1Takeover — asys restructures HTB1 (AlmaLinux) to MOLO1's layout, so that MOLO1's deployment of ht-synthcase-1 replays there by the server's name alone
 
 *Created: 2026-12-16*
 
 *Branch: HT-BETA*
 
-> **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), step 1, role DEV2. It waits for
-> [Molo1Takeover](../archive/20261216_Molo1Takeover_DevPlanTicket.md) archived and for DEV1's written
-> agreement. Its archiving is G3 (HTB1 administered), which lets the proof of concept run in the
-> final layout on HTB1.
+> **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), step 1, role DEV2, held by the
+> owner (`asys`). It runs before the demonstration of 2027-01-06 (GD). It waits for
+> `1-1 synthcase-molo1-cgs` done (DEV1's deployment of ht-synthcase-1 on MOLO1, which this ticket
+> replays) and for G4 (MOLO1 administered,
+> [Molo1Takeover](../archive/20261216_Molo1Takeover_DevPlanTicket.md) archived, reached 2026-12-16).
+> Its archiving is **G3**: DEV2 has restructured HTB1 to MOLO1's layout, and MOLO1's deployment of
+> ht-synthcase-1 (`1-1`) replays there by changing only the server's name; after G4 and `1-1`,
+> before GD.
 
 > **Replaces** the HTB1 run of [HostTakeover](../archive/20261216_HostTakeover_DevPlanTicket.md),
 > split on 2026-12-16 (short ticket
 > [molo1-first-deployment](../archive/.closedUserTicket/20261216_molo1-first-deployment.md)).
 
-> **Owner answers — 2026-12-16:** HTB1 must not be broken. It is partitioned, and DEV1 built a twin
-> there. The takeover comes after MOLO1 has proved the recipe. On HTB1, only additive changes are
-> applied, and DEV1 signs every line of the plan.
+> **Owner answers — 2026-12-18** (Molo1FirstDemo, MetaDevSpace: D5, D8, D9 and *HTB1 rules*):
+> - Htb1Takeover is the owner's (DEV2, `asys`) and is done **before** the demonstration. First,
+>   DEV1 ports to MOLO1 what DEV1 built on HTB1 (`1-1`). Then DEV2 restructures HTB1 to MOLO1's
+>   layout, so that MOLO1's deployment redeploys on HTB1 by changing only the server's name: the SSH
+>   alias `molo1` becomes `htb1`, nothing else.
+> - **The rules of 2026-12-16 are lifted for HTB1.** DEV1 has ported the work to MOLO1, so DEV2
+>   restructures HTB1 freely **after saving it** (rule 1 is kept). DEV1 is told before the first
+>   apply, but no longer signs each line, and a move of DEV1's folders is no longer a line for DEV1
+>   to sign. The answer of 2026-12-16 (only additive changes, DEV1 signs every line of the plan) no
+>   longer holds.
+> - The split infrastructure `.cgs` (public data on MOLO1, private data on HTB1, the `.bin` DEVX
+>   only) is **not** this ticket's: it is DEV1's `0-5 synthcase-split-twin`, which reaches GD.
+> - D9: row 2 asks test 10's server `htas10`, which DEV1 restarts for it.
 
 > **Carried from HostTakeover** (owner, 2026-12-14 and 2026-12-15):
 > - HTB1 is installed (AlmaLinux) and in use. DEV1 deployed HTAS on it and runs hydrologicalTwin
 >   there with its data under DVC. The ORX and DEV1 accounts exist and log in by SSH; DEV2 (the
 >   owner) is to be made.
-> - DEV1's work on HTB1 includes ht-synthcase-1's tests 8 and 9. In DEV1's home
->   (`~/Programmes/TwinSync/TESTING/…`) DEV1 left:
->   - a DVC store and a served workspace (release `ht-synthcase-1-H1`);
->   - an HTAS server in a `tmux` session on `127.0.0.1:8000` (HTAS `120-poc-server-mask`,
->     `d68ef1a`);
->   - symlinks in `~` (`~/TWIN9_DATASTORE`, `~/twin9-serve`, `~/twin9-htas-work`) that the release
->     still names;
+> - DEV1's work on HTB1 is ht-synthcase-1's tests 8 to 10. HTB1's `~/Programmes` was deleted on
+>   2026-12-18 (roadmap, open point 21): test 9's server `htas9` and release H1's store are gone,
+>   and the links `~/8.*`, `~/9.*`, `~/TWIN9_DATASTORE`, `~/twin9-*` and
+>   `~/TEST_POC_TWIN_12.2026_APOUB` point nowhere. What is there now, in DEV1's home:
+>   - test 10's folder `~/10.testcase_synthcase_poc_htb1`: the twin, its DVC store
+>     `TWIN10_DATASTORE` (release `ht-synthcase-1-T10`), `htas-work`, `logs`, `tools/gcc`;
+>   - test 10's HTAS server `htas10` (HTAS 1.3.0, port 8010), stopped since test 10;
 >   - an SSH key limited to `127.0.0.1`.
 > - ht-synthcase-1 is a twin of HTB1 like HTAS and HTBS: it gets its account, groups and three
->   places. Moving its run into them is step 0's (synthcase-poc-on-htb1, point 1), after G3.
->   Row 2's *same request* is test 9's: `CHECKS/mask_request.json`, the GeoPackage's SHA-256
->   compared before and after.
+>   places. Moving test 10's run into them is step 0's (synthcase-poc-on-htb1, point 1), after G3.
+>   Row 2's *same request* is `CHECKS/mask_request.json` (tests 9 and 10), sent to `htas10`, which
+>   DEV1 restarts for row 2; the GeoPackage's SHA-256 is compared before and after.
 
 ## Proved on MOLO1 (read before starting)
 
@@ -59,42 +73,46 @@ group (RHEL's firewalld pulls it, unverified); the apoub-* test logins use `/bin
 fail2ban and git-crypt, SELinux, sshd and its drop-in; the refusal of a group-writable
 `/opt/adminSys` path (fakes only); the safety rules of §1 on a machine in use.
 
-**Acceptance that remains:** the read-only plan of HTB1 read with DEV1, each line signed, then the
-rows of §3 below. Nothing is applied before DEV1 has signed.
+**Acceptance that remains:** the read-only plan of HTB1 (lane H0) read by DEV2, HTB1 saved (rule 1),
+DEV1 told, then the rows of §2 below. Nothing is applied before the save.
 
 ## Abstract — read this first
 
-**The one-line version.** After MOLO1, `asys` takes over HTB1:
-- it starts with lane H0 (moved here from Molo1Takeover on 2026-12-16): DEV1 told, `/opt/adminSys`
-  installed on HTB1 and nothing else, then one read-only `asys plan`, read with the findings of
-  MOLO1's first plan;
-- the state of HTB1 is saved, so that every change can be undone by hand;
-- DEV1 reads the plan and signs each line, and a line DEV1 refuses leaves the declaration;
-- only then is it applied, twice;
-- test 9's request answers the same before and after.
+**The one-line version.** Before the demonstration of 2027-01-06, `asys` gives HTB1 the layout of
+MOLO1:
+- it waits until DEV1 has deployed ht-synthcase-1 on MOLO1 (`1-1`), so there is a deployment to
+  replay;
+- it starts with lane H0 (moved here from Molo1Takeover on 2026-12-16): `/opt/adminSys` installed on
+  HTB1 and nothing else, then one read-only `asys plan`, read with the findings of MOLO1's first
+  plan;
+- the state of HTB1 is saved, so that every change can be undone by hand, and DEV1 is told before
+  the first apply;
+- it is applied twice: the twin accounts, their groups and their three places, as on MOLO1;
+- `1-1`'s `.cgs` then replays on HTB1 with only the SSH alias changed, `molo1` to `htb1`;
+- test 10's server `htas10`, restarted by DEV1, answers the same request before and after.
 
-**What this document is.** What changes on HTB1 and what never does (§1), the acceptance (§2), the
+**What this document is.** What changes on HTB1 and what is kept (§1), the acceptance (§2), the
 lanes (§3), the decisions for the owner (§4), what stays out (§5).
 
-**Why it exists.** The proof of concept of step 0 runs on HTB1 in the final layout (G3). That needs
-HTB1 administered, and HTB1 is a machine in use that nobody may break.
+**Why it exists.** The split twin of 2027-01-06 (GD) computes on HTB1. HTB1 must first have MOLO1's
+layout, so that one deployment, proved on MOLO1, serves both hosts by the server's name alone.
 
-**Who it is for.** The owner, who answers §4. DEV1, who reads and signs the plan of HTB1. The
-agents of the `implement Htb1Takeover` run.
+**Who it is for.** The owner, as DEV2, who runs it and answers §4. DEV1, who is told before the
+first apply and restarts `htas10` for row 2. The agents of the `implement Htb1Takeover` run.
 
-**What you need to do with it.** Pile 1, rank 6. Start only after Molo1Takeover is archived. Answer
-D1 to D4 before H1. Nothing is applied on HTB1 before DEV1 has signed its plan.
+**What you need to do with it.** Pile 1, rank 6. Start once `1-1` is done (G4 is reached). Answer
+D1 to D4 before H1, and D5 before row 8. Save HTB1 and tell DEV1 before the first apply.
 
 ```mermaid
 graph TD
-    MT["Molo1Takeover archived<br/>recipe proved on MOLO1"] --> H0["H0: DEV1 told, /opt/adminSys,<br/>one read-only asys plan"] --> S
-    AG["DEV1's written agreement"] --> AP
-    subgraph WA["One wave: HTB1, AlmaLinux"]
-        S["H1 save: state of HTB1,<br/>test 9 request before"] --> P["H1 plan, read with DEV1,<br/>each line signed or removed"]
-        P --> AP["H1 apply, apply again,<br/>test 9 request after"]
+    W["G4 reached, 1-1 done:<br/>ht-synthcase-1 deployed on MOLO1"] --> H0["H0: /opt/adminSys,<br/>one read-only asys plan"] --> S
+    subgraph WA["One wave: HTB1, AlmaLinux, in MOLO1's layout"]
+        S["H1 save: state of HTB1,<br/>htas10 request before"] --> P["H1 plan read by DEV2,<br/>DEV1 told"]
+        P --> AP["H1 apply, apply again,<br/>htas10 request after"]
+        AP --> RP["1-1's .cgs replayed:<br/>molo1 becomes htb1"]
         DPH["DPH docs/06, the HTB1 column"]
     end
-    AP --> G3["Gate = G3<br/>HTB1 administered"]
+    RP --> G3["Gate = G3<br/>HTB1 in MOLO1's layout, before GD"]
     DPH --> G3
 
     classDef gate fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
@@ -103,7 +121,12 @@ graph TD
 
 ---
 
-## 1. What changes on HTB1, and what never does
+## 1. What changes on HTB1, and what is kept
+
+**What it delivers.** HTB1 declared in the layout of MOLO1: the same twin accounts, groups and
+three places of AdditionalSpecs §8.13.2. Then `1-1`'s `.cgs` redeploys ht-synthcase-1 on HTB1 by
+changing only the server's name: the SSH alias `molo1` becomes `htb1`, nothing else. What differs
+between Debian and AlmaLinux stays in `asys`, never in the twin's `.cgs`.
 
 **What an apply of the current `asys` would do to HTB1**, read in the code on 2026-12-16
 (Molo1Takeover §1). Each line is a reason for the rules below:
@@ -121,14 +144,17 @@ graph TD
    - the firewall's state;
    - `stat` and `getfacl` of `/var`, `/data` (if it exists), `/home` and each declared person's
      home;
-   - the list of DEV1's running processes (`tmux` sessions, the HTAS server).
+   - the list of DEV1's folders in `~` (`ls -la`), so that a moved folder can be put back;
+   - the list of DEV1's running processes (`tmux` sessions, test 10's server `htas10`).
 
    Every change can then be undone by hand.
 2. **Only what D2 allows.** The roles on HTB1 are those D2 keeps, never more.
-3. **Nothing DEV1 made is removed, moved or reowned** without DEV1's written agreement, line by line
-   (D1). `asys` never touches DEV1's files under `~/Programmes/`, the symlinks of test 9, the DVC
-   store, the HTAS server or its key: moving them is step 0's (synthcase-poc-on-htb1, points 1 and
-   2).
+3. **DEV1 is told, not asked** (owner, 2026-12-18: the rules of 2026-12-16 are lifted for HTB1).
+   After rule 1's save, DEV2 may change, move or reown what DEV1 left on HTB1: test 10's folder
+   `~/10.testcase_synthcase_poc_htb1`, its DVC store `TWIN10_DATASTORE`, its server `htas10` and
+   its key, and the dead links of tests 8 and 9. DEV1 is told before the first apply, with the plan;
+   no line waits for DEV1's signature. A change that would stop `htas10` waits until row 2's *after*
+   is quoted.
 4. **One session open while applying**, as `docs/02` says, so that a refused login can be fixed.
 
 ## 2. Acceptance
@@ -138,13 +164,14 @@ never by its address.
 
 | # | Line | Evidence |
 |---|---|---|
-| 1 | `asys` runs on HTB1 only from the root-owned `/opt/adminSys`, installed from `asys-dev-beta.cgs` | the install steps quoted (done by Molo1Takeover's H0, checked again) |
-| 2 | Nothing of DEV1's work is lost | the plan of HTB1 quoted in full; each `-` or `~` line signed by DEV1 in writing, or removed from the declaration before `apply`; HTAS answers the same request before and after: test 9's `CHECKS/mask_request.json` sent to the HTAS server, the GeoPackage's SHA-256 identical; DEV1's `tmux` sessions still running |
-| 3 | HTB1 is administered | two `asys apply` runs, the second `0 to add, 0 to change`; `stat` of the three places of each twin; DEV2 logs in; ORX and DEV1 still log in as before |
+| 1 | `asys` runs on HTB1 only from the root-owned `/opt/adminSys`, installed from `asys-dev-beta.cgs` | the install steps quoted (done by H0, checked again) |
+| 2 | Nothing of DEV1's work is lost | the plan of HTB1 quoted in full, with the date DEV1 was told, before the first apply; HTAS answers the same request before and after: `CHECKS/mask_request.json` sent to test 10's server `htas10` (port 8010), restarted by DEV1 for this row, the GeoPackage's SHA-256 identical; `htas10` still running |
+| 3 | HTB1 is administered in MOLO1's layout | two `asys apply` runs, the second `0 to add, 0 to change`; `stat` of the three places of each twin, the same as on MOLO1; DEV2 logs in; ORX and DEV1 still log in as before |
 | 4 | The data plan holds on HTB1 | `docs/06` HTB1 column; `ls -l` and `getfacl` of each place match it; a USRX is refused a read of `/data/twin/<account>` |
 | 5 | The state was saved | rule 1's record, quoted before the first apply |
 | 6 | genkey's place | `genkey where` as each twin's account finds `/home/<account>/.cgs/.ukey` |
 | 7 | Nothing private is published | `bin/sys check-public` clean on the committed tree |
+| 8 | MOLO1's deployment replays on HTB1 by the server's name alone | `1-1`'s `.cgs`, with only the SSH alias `molo1` changed to `htb1` (the diff quoted), installs ht-synthcase-1 on HTB1 as the twin's account; `findmnt` or `realpath` of each mount puts it in the same place as on MOLO1; a fresh `asys plan` after it still ends `0 to add, 0 to change`. Run by whoever D5 names |
 
 ## 3. The lanes
 
@@ -155,37 +182,36 @@ found on HTB1 is written as a short ticket here and fixed by its own plan.
 
 | Wave | Lane | Waits for | Owns | Delivers |
 |---|---|---|---|---|
-| A | **H0** HTB1, read-only | Molo1Takeover archived, DEV1 told | no file of the tree: `/opt/adminSys` installed on HTB1 (README, *Getting ready for host installation*), one `asys plan` quoted in full, no `asys apply`; its output opens H1's save and plan. Acceptance: on HTB1 only `/opt/adminSys` was written, and the shell history of the session shows no `asys apply` | H1's inputs |
-| A | **H1** HTB1 | H0, Molo1Takeover archived, DEV1's agreement, D1, D2, D3 | the declaration of HTB1 (where Molo1Takeover's D1 says), `TUTOS/Install-a-GATE.md` (only if the run shows a wrong step) | rows 1 to 3, 5 to 7 |
+| A | **H0** HTB1, read-only | `1-1` done, G4 (reached) | no file of the tree: `/opt/adminSys` installed on HTB1 (README, *Getting ready for host installation*), one `asys plan` quoted in full, no `asys apply`; its output opens H1's save and plan. Acceptance: on HTB1 only `/opt/adminSys` was written, and the shell history of the session shows no `asys apply` | H1's inputs |
+| A | **H1** HTB1 | H0, D1, D2, D3; rule 1's save and DEV1 told, before the first apply; D5 before row 8 | the declaration of HTB1 (where Molo1Takeover's D1 says), `TUTOS/Install-a-GATE.md` (only if the run shows a wrong step) | rows 1 to 3, 5 to 8; row 8's replay edits no file of this tree |
 | A | **DPH** data plan, HTB1 | Molo1Takeover archived, D4 | `docs/06-data-on-a-host.md` (its HTB1 column) | row 4 with H1's output |
 
 **Interfaces shared.** None changes. H1 uses `asys` as Molo1Takeover leaves it. DPH reads H1's
-output for row 4: the lead hands it over.
+output for row 4: the lead hands it over. Row 8 uses `1-1`'s `.cgs` as DEV1 leaves it on MOLO1.
 
-**Gate (G3).** Rows 1 to 7 quoted by the orchestrator. Release proposed patch. This plan is
+**Gate (G3).** Rows 1 to 8 quoted by the orchestrator. Release proposed patch. This plan is
 archived and the roadmap updated in the same change.
 
 ## 4. Decisions for the owner
 
 Asked with `AskUserQuestion` before the first edit of the lane each one blocks.
 
-- **D1 — The plan of HTB1 proposes to change or remove something DEV1 set up.** Options:
-  - (a) stop, and either change the declaration or get DEV1's written agreement line by line;
-  - (b) apply what only touches groups and modes, ask for the rest.
-
-  *Recommendation: (a).* **Blocks:** H1.
+- **D1 (answered, owner, 2026-12-18) — The plan of HTB1 proposes to change or remove something DEV1
+  set up**: test 10's folder `~/10.testcase_synthcase_poc_htb1`, its store, its server `htas10`, or
+  DEV1's home. *Answer: the rules of 2026-12-16 are lifted for HTB1. DEV2 applies it after rule 1's
+  save; DEV1 is told before the first apply and signs no line. A change that would stop `htas10`
+  waits until row 2's after is quoted (rule 3).*
 - **D2 — Which roles run on HTB1.** Options:
   - (a) `gate` only: the twin accounts, their groups and places, the persons. No firewall,
     automatic update, intrusion guard or sshd change on a machine in use;
-  - (b) `gate`, then `base` and `ssh-harden` in a second apply, each after DEV1 has read its own
-    plan;
+  - (b) `gate`, then `base` and `ssh-harden` in a second apply, DEV1 told of each;
   - (c) all three at once.
 
-  *Recommendation: (a), and (b) later if DEV1 asks for it. Only `gate` is needed for G3.*
-  **Blocks:** H1.
+  *Recommendation: (a), and (b) later if DEV1 asks for it. Only `gate` is needed for G3: MOLO1's
+  layout is its accounts, groups and places.* **Blocks:** H1.
 - **D3 — DEV1 as a declared person on HTB1.** Declaring DEV1 as DEVX of a twin sets DEV1's home to
   `0710` with an ACL and makes `~/twin`. Options:
-  - (a) declared, after DEV1 has agreed to that change of home;
+  - (a) declared, DEV1 told of that change of home;
   - (b) not declared in this plan, so DEV1 gets DEVX later, by hand or with GateLevels.
 
   *Recommendation: (a). DEV1 needs DEVX on the twins of HTB1, and `0710` only adds a traverse right
@@ -195,11 +221,18 @@ Asked with `AskUserQuestion` before the first edit of the lane each one blocks.
     point 2);
   - (b) as Molo1Takeover's D3 decided for MOLO1, moved now.
 
-  *Recommendation: (a). Moving DEV1's data is DEV1's work.* **Blocks:** DPH.
+  *Recommendation: (a), keeping test 10's store as DEV1 set it; rule 3 allows a move, after the
+  save.* **Blocks:** DPH.
+- **D5 (open) — Who runs the replay of `1-1` on HTB1** (row 8): DEV2 alone, or DEV1 with DEV2. The
+  owner's answers of 2026-12-18 do not say. **Blocks:** row 8.
 
 ## 5. Out of scope
 
-- Moving ht-synthcase-1, HTAS or HTBS into the places: step 0, after G3, by DEV1.
+- Moving test 10's run and data into the places (synthcase-poc-on-htb1, point 1, after G3), and
+  HTAS's or HTBS's: step 0, by DEV1.
+- `1-1`'s `.cgs` itself: DEV1's, in ht-synthcase-1.
+- The split infrastructure `.cgs` (public data on MOLO1, private data on HTB1, the `.bin` DEVX only)
+  and the run of the demonstration: DEV1's `0-5 synthcase-split-twin`, which reaches GD.
 - `base` and `ssh-harden` on HTB1, unless D2 says otherwise.
 - Persons read from atCGS, signed ORX, the operator's `sudo -iu`, keys per level: GateLevels.
 - Any change to `src/adminsys/`: a defect becomes a short ticket.

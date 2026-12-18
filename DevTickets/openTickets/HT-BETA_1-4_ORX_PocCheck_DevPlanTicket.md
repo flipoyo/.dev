@@ -5,14 +5,27 @@
 *Branch: HT-BETA*
 
 > **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), step 0, role ORX. It waits for
-> the step-0 requests, done in their projects:
-> - HTAS's `htas-remote-merge`;
-> - cawaqsviz's `cawaqsviz-to-htbs`;
-> - ht-synthcase-1's `synthcase-poc-on-htb1` (stage 0a);
-> - HTBS's `htbs-poc-on-htb1`;
-> - sshKeyGen's `git-crypt-keys` (done: sshKeyGen 1.1.0, closed 2026-12-15).
+> the gate GD and for the three step-0 requests still open, done in their projects:
+> - ht-synthcase-1's `0-5 synthcase-split-twin` (DEV1), which reaches GD: the split twin shown on
+>   2027-01-06, rehearsed on 2027-01-05;
+> - ht-synthcase-1's `0-3 synthcase-poc-on-htb1` (stage 0a);
+> - HTBS's `0-4 htbs-poc-on-htb1`, which follows the recipe after GD.
 >
-> It also waits for G3 (HTB1 administered). Its archiving is the gate G5.
+> The three others are done:
+> - HTAS's [htas-remote-merge](../archive/.closedUserTicket/20261216_htas-remote-merge.md) (HTAS
+>   1.3.0, closed 2026-12-16);
+> - cawaqsviz's [cawaqsviz-to-htbs](../archive/.closedUserTicket/20261218_cawaqsviz-to-htbs.md)
+>   (cawaqsviz 004.15, closed 2026-12-18);
+> - sshKeyGen's [git-crypt-keys](../archive/.closedUserTicket/20261215_git-crypt-keys.md)
+>   (sshKeyGen 1.1.0, closed 2026-12-15).
+>
+> GD comes after G3 (HTB1 in MOLO1's layout: Htb1Takeover archived). Its archiving is the gate G5.
+
+> **Owner answers — 2026-12-18** (Molo1FirstDemo, MetaDevSpace, D1, D5, D8): the twin computes on
+> HTB1; public data are served by MOLO1, private data sit in `HTB1:/var`, held by ORX; the output
+> `.bin` go to MOLO1's store, DEVX only. G3 is HTB1 in MOLO1's layout and comes before GD. **GD** is
+> the twin split across MOLO1 and HTB1 by an infrastructure `.cgs`, shown on 2027-01-06. Line 0 of
+> §1 is GD.
 
 > **Owner answers — 2026-12-15** (short ticket `ht-synthcase`): step 0 starts with a stage 0a on
 > the synthetic case ht-synthcase-1, the first proof of concept before the twin of a real basin.
@@ -34,7 +47,8 @@
 
 **The one-line version.** ORX checks the proof of concept of a distributed twin for early January
 2027:
-- first on the synthetic case ht-synthcase-1 (stage 0a), then on HTBS;
+- first on the synthetic case ht-synthcase-1 (stage 0a), split across MOLO1 and HTB1 and shown
+  on 2027-01-06 (GD), then on HTBS;
 - cawaqsviz on an Ubuntu laptop reaches the twin on HTB1, through the HTAS server;
 - HTBS drives HTAS there, which runs a cawaqs pipeline as the ORX account and publishes the `.bin`
   on `/data`;
@@ -55,39 +69,39 @@ Step 0 is done in other Operating Spaces, which adminSys reaches only through
 
 **Who it is for.** The owner, who holds ORX. DEV1, whose evidence it quotes.
 
-**What you need to do with it.** Pile 1, rank 4. At each review, mark G1, G3 and G5 in the roadmap.
-Run §1 line 0 once `synthcase-poc-on-htb1` is reported done, and the rest once the other
-open step-0 requests (HTAS, cawaqsviz, HTBS) are.
+**What you need to do with it.** Pile 1, rank 4. At each review, mark G1, G3, GD and G5 in the
+roadmap. Run §1 line 0 at GD, on 2027-01-06, and the rest once `synthcase-poc-on-htb1` and
+`htbs-poc-on-htb1` are reported done.
 
 ```mermaid
 graph LR
-    M["0-1 htas-remote-merge<br/>HTAS serves over HTTP"] --> V
-    M --> S
-    V["0-2 cawaqsviz-to-htbs<br/>laptop to HTB1"] --> C
-    S["0-3 synthcase-poc-on-htb1<br/>stage 0a"] --> H
-    S --> C
-    K["git-crypt-keys<br/>sshKeyGen 1.1.0, done"] --> H
-    H["0-4 htbs-poc-on-htb1<br/>layout, sequences, recompose,<br/>grade, git-crypt data"] --> C["§1 the check<br/>G5"]
-    G3["G3: HTB1 administered"] --> C
+    DN["done: htas-remote-merge,<br/>cawaqsviz-to-htbs, git-crypt-keys"] --> S
+    DN --> H
+    G3["G3: HTB1 in MOLO1's layout<br/>Htb1Takeover archived"] --> F
+    F["0-5 synthcase-split-twin<br/>DEV1"] --> GD["GD: split twin shown<br/>2027-01-06"]
+    GD -->|"line 0"| C["§1 the check<br/>G5"]
+    GD -->|"the recipe"| H
+    S["0-3 synthcase-poc-on-htb1<br/>stage 0a"] --> C
+    H["0-4 htbs-poc-on-htb1<br/>layout, sequences, recompose,<br/>grade, git-crypt data"] --> C
 
     classDef gate fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef done fill:#2E7D32,color:#fff,stroke:#111,stroke-width:2px;
     class C gate;
-    class K done;
+    class DN done;
 ```
 
 ---
 
 ## 1. The check of step 0
 
-On HTB1, administered by HostTakeover (G3), with HTBS installed from `htbs-dev-beta.cgs`. Each line
+On HTB1, in MOLO1's layout since Htb1Takeover (G3), with HTBS installed from `htbs-dev-beta.cgs`. Each line
 is quoted with the command run and its output, the hosts named `$HTB1` and `$MOLO1`. "Point N"
 means point N of HTBS's `htbs-poc-on-htb1`.
 
 | # | Point | Evidence |
 |---|---|---|
-| 0 | Stage 0a: the synthetic case runs in the final layout | ht-synthcase-1's `synthcase-poc-on-htb1` reported done. A release computed on HTB1 by the twin's account is restored byte for byte on a laptop and on MOLO1, and its grades are recorded with the release ids |
-| 1 | cawaqsviz reaches the twin | from an Ubuntu laptop, cawaqsviz (merged) sends test 9's request (`CHECKS/mask_request.json`) to the HTAS server on HTB1 (HTAS `HT-BETA` 1.3.0, `htas-remote-merge`) and shows the result, first for ht-synthcase-1, then for HTBS (`cawaqsviz-to-htbs`) |
+| 0 | **GD**, stage 0a: the split twin shown | On 2027-01-06, a USRX's execution request from a laptop returns an answer computed on HTB1 from `/var`, its `.bin` published to MOLO1's store and served by DEVX's HTAS on MOLO1, by the infrastructure `.cgs` of `0-5`; rehearsed on 2027-01-05. Quoted: the request and the answer's GeoPackage, for the rehearsal and the day; a USRX refused a read of MOLO1's `/data/twin/<account>`; HTB1's `/data/twin/<account>` empty after the run; `/var/twin/<account>` read only by the twin's account |
+| 1 | cawaqsviz reaches the twin | from an Ubuntu laptop, cawaqsviz (merged) sends the request of tests 9 and 10 (`CHECKS/mask_request.json`) to the HTAS server on HTB1 (HTAS `HT-BETA` 1.3.0, `htas-remote-merge`) and shows the result, first for ht-synthcase-1, then for HTBS (`cawaqsviz-to-htbs`) |
 | 2 | The data are where the levels protect them | HTBS's `.cgs` puts each mount on `/var`, `/data` or `/home/<login>/twin` as AdditionalSpecs §8.13 says (point 1); a USRX is refused a read of `/data/twin/<account>` and finds the HTAS answer in `/home/<login>/twin/<account>` |
 | 3 | The pipeline runs as ORX and publishes on `/data` | the sequence `pixi run htas` or `htas-dev`, then `pixi run cgitsync`, run on HTB1; the `.bin` under `/data/twin/<account>`, owned as §8.13 says (point 2) |
 | 4 | Each change of state is a State | the State ids cgitsync recorded, one per sequence (point 2) |
@@ -106,7 +120,7 @@ request while it is still here, or becomes a new request for that project once i
 
 | Lane | Waits for | Owns | Delivers |
 |---|---|---|---|
-| **C0** check | the open step-0 requests reported done (HTAS, cawaqsviz, ht-synthcase-1, HTBS; git-crypt-keys is), G3 | `DevTickets/Roadmap/TowardsHTBS_Roadmap.md`, this ticket | §1 quoted, G5 marked, this ticket archived |
+| **C0** check | line 0: GD (after G3). The rest: the open step-0 requests reported done (ht-synthcase-1's `0-3` and `0-5`, HTBS's `0-4`; HTAS, cawaqsviz and git-crypt-keys are) | `DevTickets/Roadmap/TowardsHTBS_Roadmap.md`, this ticket | §1 quoted, G5 marked, this ticket archived |
 
 ## 3. Decisions for the owner
 
