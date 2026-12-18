@@ -44,8 +44,9 @@ the decisions for the owner (§5) and what stays out (§6).
 The demonstration of 2027-01-06 (GD) computes on HTB1 and serves from MOLO1. The twin must build
 the same way on both hosts.
 
-**Who it is for.** The owner as DEV2, who runs it and answers §5. DEV1, who receives `0-6`. The
-agents of the `implement CawaqsToolchain` run.
+**Who it is for.** The owner as DEV2, who runs it and answers §5, and who also holds `0-6` and
+`0-7` since 2026-12-18 (toolchain work moved from DEV1). DEV1, who is told before `0-6` reaches
+ht-synthcase-1. The agents of the `implement CawaqsToolchain` run.
 
 **What you need to do with it.** Pile 1, rank 7, ready. Answer D1 before wave 0 and D2 before
 lane M. Transfer `0-6` and `0-7` (`transfer ticket`) when the owner chooses: nothing in this plan
@@ -171,7 +172,7 @@ Asked with `AskUserQuestion` before the first edit of the lane or wave each one 
 ## 6. Out of scope
 
 - The `make-cawaqs` task, the move of ht-synthcase-1 to cawaqs `HT-BETA`, and porting its inputs
-  from 3.65: DEV1's, in `0-6`.
+  from 3.65: `0-6`, in ht-synthcase-1, held by DEV2 with DEV1 for the inputs.
 - cawaqs's README: `0-7`.
 - `build` on HTB1: Htb1Takeover adds it to HTB1's declaration (its D2, note of 2026-12-18).
 - `autotools`: cawaqs does not need it.

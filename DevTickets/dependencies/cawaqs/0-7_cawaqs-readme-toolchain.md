@@ -3,7 +3,8 @@
 *Created: 2026-12-18*
 
 *From: adminSys, roadmap TowardsHTBS, step 0. Owner, 2026-12-18, from the short ticket
-`cawaqs-dependencies`, found while adminSys's plan CawaqsToolchain was written.*
+`cawaqs-dependencies`, found while adminSys's plan CawaqsToolchain was written. For DEV2, held by
+the owner (toolchain work, owner, 2026-12-18).*
 
 *Repository: `gitlab.com:cawaqs/cawaqs`, line `HT-BETA` (and `4X`).*
 
