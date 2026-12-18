@@ -55,6 +55,8 @@ pixi run agentic --check                  # the manifest's owner commands and CL
 pixi run bump-version {major,minor,patch} [--dry-run]   # MetaDevSpace's version (Versioning.md)
 python3 .agent/.distant/dev-sync/scripts/tree_integrity.py --repo <repository>   # AgentConduct §4.5
 
+pixi run xos members pull --rebase [member ...]   # unpushed commits replayed on origin's HT-BETA
+
 pixi run -m <member> lint                 # a member's own gates, as its pixi.toml declares them
 pixi run -m <member> test
 ```
@@ -99,8 +101,10 @@ Do all of these as part of the change, not as a follow-up. The shape is
    `src/`, as its own rules say: it is the worker's step and its script is in the member.
 3. **`pixi run cgitsync status`, from protoTw's root, shows `errors=0`**; `pixi run xos members
    status` shows every member on `HT-BETA`; `pixi run xos status` shows no worktree holding work the
-   report does not name. `pixi run xos members pull` comes **before** writing a member: the same
-   `HT-BETA` is checked out in its own OSp and by DEV1.
+   report does not name. `pixi run xos members pull` comes **before** writing a member, and
+   `pixi run xos members pull --rebase <member>` after its commit and before its push: the same
+   `HT-BETA` is checked out in its own OSp and by DEV1 ([MetaDevSpace.md](../.localSpec/MetaDevSpace.md)
+   §2). A conflict it reports is named in the report and left to the owner.
 4. **The version.**
    - MetaDevSpace: `pixi run bump-version {major,minor,patch}` when its public interface moved (the
      tree, `merge request`, `xos`: [Versioning.md](Versioning.md) §1), never otherwise; tickets, rules

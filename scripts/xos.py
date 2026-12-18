@@ -13,6 +13,7 @@ repositories of other OSps) sit on their own ``<line>``, read-only for cgitsync:
     pixi run xos close OSP [--repo .dev]          remove a worktree (refused while it holds changes)
     pixi run xos transfer FROM TO NAME [--apply]  `transfer ticket` (AgentConduct §4.4) of one ticket
     pixi run xos members status|pull|push         every member on <line>: its state, `pull --ff-only`, push
+    pixi run xos members pull --rebase [M ...]    replay the members' unpushed commits on top of origin's <line>
     pixi run xos members commit -m MSG [M ...]    commit what changed in the members named (default: every dirty one)
 
 Apart from `members commit` and `members push`, which the owner runs, it never commits and never pushes. It is the tool the owner
@@ -34,7 +35,7 @@ CONFIG = HERE / "xos.toml"
 REPOS = (".dev", ".localSpec", ".claude")
 RANK_PREFIX = re.compile(r"^\d+-\d+_")
 
-__version__ = "0.2.0"  # MetaDevSpace's release version, mirrored from pixi.toml by `pixi run bump-version`
+__version__ = "0.3.0"  # MetaDevSpace's release version, mirrored from pixi.toml by `pixi run bump-version`
 
 
 def find_root(start: Path) -> Path:
@@ -233,14 +234,54 @@ def checked_members(s: Spaces, names: list[str]) -> list[Path]:
     return chosen
 
 
+def rebase_in_progress(m: Path) -> bool:
+    """Whether *m* is stopped in a rebase or a merge: xos then touches nothing."""
+    gitdir = Path(git(m, "rev-parse", "--absolute-git-dir").strip())
+    return any((gitdir / name).exists() for name in ("rebase-merge", "rebase-apply", "MERGE_HEAD"))
+
+
+def pull_rebase(s: Spaces, m: Path) -> bool:
+    """Replay *m*'s commits not yet on origin's line on top of it; on a conflict, abort and leave *m* as it was.
+
+    Only commits that were never pushed move (``git pull --rebase`` replays what the upstream lacks); uncommitted
+    changes are set aside and put back (``--autostash``). A conflict is never settled here: the rebase is aborted, the
+    member is back where it was, and the files in conflict are named for the owner.
+    """
+    if rebase_in_progress(m):
+        print(f"{m.name}: a rebase or a merge is already in progress: nothing done, settle it by hand")
+        return False
+    git(m, "fetch", "-q", "origin", s.line)
+    local, incoming = git(m, "rev-list", "--left-right", "--count", f"HEAD...origin/{s.line}").split()
+    if incoming == "0":
+        print(f"{m.name}: up to date ({local} commit(s) to push)")
+        return True
+    done = subprocess.run(["git", "-C", str(m), "pull", "--rebase", "--autostash", "-q", "origin", s.line],
+                          capture_output=True, text=True)
+    if done.returncode == 0:
+        print(f"{m.name}: {incoming} commit(s) from origin taken, {local} local commit(s) replayed on top")
+        return True
+    conflicts = git(m, "diff", "--name-only", "--diff-filter=U", check=False).split()
+    if rebase_in_progress(m):
+        git(m, "rebase", "--abort", check=False)
+    named = f" in {', '.join(conflicts)}" if conflicts else f": {done.stderr.strip().splitlines()[-1] if done.stderr.strip() else 'git failed'}"
+    print(f"{m.name}: conflict with origin{named}. Rebase aborted, {m.name} is as it was: settle it by hand")
+    return False
+
+
 def cmd_members(s: Spaces, a: argparse.Namespace) -> None:
     chosen = checked_members(s, a.names)
+    if a.rebase and a.action != "pull":
+        sys.exit("xos: --rebase goes with members pull only")
     if a.action == "status":
         for m in chosen:
             git(m, "fetch", "-q", "origin", s.line)
             ahead, behind = git(m, "rev-list", "--left-right", "--count", f"HEAD...origin/{s.line}").split()
             dirty = len(git(m, "status", "--porcelain").splitlines())
             print(f"  {m.name:30} {s.line}  {dirty} changed file(s), {ahead} to push, {behind} to pull")
+    elif a.action == "pull" and a.rebase:
+        failed = [m.name for m in chosen if not pull_rebase(s, m)]
+        if failed:
+            sys.exit(f"xos: not rebased: {', '.join(failed)}")
     elif a.action == "pull":
         for m in chosen:
             print(f"{m.name}: {git(m, 'pull', '--ff-only', '-q', 'origin', s.line).strip() or 'up to date'}")
@@ -255,11 +296,19 @@ def cmd_members(s: Spaces, a: argparse.Namespace) -> None:
             git(m, "commit", "-q", "-m", a.message)
             print(f"{m.name}: committed {git(m, 'rev-parse', '--short', 'HEAD').strip()} on {s.line}")
     elif a.action == "push":
+        behind_ones = []
         for m in chosen:
-            ahead = git(m, "rev-list", "--count", f"origin/{s.line}..HEAD").strip()
-            if ahead != "0":
+            git(m, "fetch", "-q", "origin", s.line)
+            ahead, behind = git(m, "rev-list", "--left-right", "--count", f"HEAD...origin/{s.line}").split()
+            if behind != "0":
+                behind_ones.append(m.name)
+                print(f"{m.name}: origin has {behind} commit(s) this clone lacks: not pushed, "
+                      f"run pixi run xos members pull --rebase {m.name} first")
+            elif ahead != "0":
                 git(m, "push", "-q", "origin", f"HEAD:refs/heads/{s.line}")
                 print(f"{m.name}: pushed {ahead} commit(s) to {s.line}")
+        if behind_ones:
+            sys.exit(f"xos: not pushed: {', '.join(behind_ones)}")
 
 
 def main(argv: list[str]) -> int:
@@ -282,6 +331,8 @@ def main(argv: list[str]) -> int:
     m.add_argument("action", choices=("status", "pull", "commit", "push"))
     m.add_argument("names", nargs="*", help="members by folder name; default: every member")
     m.add_argument("-m", "--message")
+    m.add_argument("--rebase", action="store_true",
+                   help="with pull: replay unpushed commits on top of origin, abort and change nothing on a conflict")
     m.set_defaults(fn=cmd_members)
     a = p.parse_args(argv)
     a.fn(Spaces(find_root(HERE)), a)
