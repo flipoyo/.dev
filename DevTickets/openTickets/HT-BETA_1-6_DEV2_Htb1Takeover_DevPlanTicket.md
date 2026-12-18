@@ -209,6 +209,10 @@ Asked with `AskUserQuestion` before the first edit of the lane each one blocks.
 
   *Recommendation: (a), and (b) later if DEV1 asks for it. Only `gate` is needed for G3: MOLO1's
   layout is its accounts, groups and places.* **Blocks:** H1.
+
+  *Added 2026-12-18 (owner, plan CawaqsToolchain): whatever D2 answers, HTB1's declaration also
+  lists `build`, the safety net of GD, as on MOLO1. It installs packages only, and the AlmaLinux
+  compilers test 10 used should show as `=`. CawaqsToolchain's D1 says when it is dropped.*
 - **D3 — DEV1 as a declared person on HTB1.** Declaring DEV1 as DEVX of a twin sets DEV1's home to
   `0710` with an ACL and makes `~/twin`. Options:
   - (a) declared, DEV1 told of that change of home;

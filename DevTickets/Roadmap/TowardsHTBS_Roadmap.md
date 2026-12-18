@@ -59,7 +59,10 @@ re-sequencing of the day (§3, *Stage 0a*):
 - **Transfers.** `1-1`, `0-3` and `0-5` were transferred to ht-synthcase-1 on 2026-12-18 and planned there for DEV1; `0-4` goes to HTBS next (open point 1).
 - **Step 1.** HostLevels, HostInventory, secrets-first-unlock and Molo1Takeover are done: MOLO1 is
   administered (G4, 2026-12-16). Htb1Takeover waits for `1-1`; the short ticket split-twin-hosts is
-  ready for DEV2.
+  ready for DEV2, and so is CawaqsToolchain (1-7): the `build` role on MOLO1, the safety net of GD.
+- **cawaqs's compilers** (owner, 2026-12-18). A twin builds cawaqs through cawaqs's own pixi
+  environment, never with the host's compilers. ht-synthcase-1 moves from cawaqs `C365` (3.65) to
+  `HT-BETA` (`0-6`), and cawaqs corrects its README (`0-7`). Both wait for `transfer ticket`.
 - **Step 0's other requests.** git-crypt-keys (sshKeyGen 1.1.0), htas-remote-merge (HTAS 1.3.0) and
   cawaqsviz-to-htbs (cawaqsviz 004.15) are done and closed here.
 
@@ -74,6 +77,8 @@ graph TD
         SP["0-5 synthcase-split-twin<br/>ht-synthcase-1, DEV1<br/>planned 1-3 (hosted)"]
         GD{{"GD: the split twin shown<br/>2027-01-06"}}
         D03["0-4 htbs-poc-on-htb1<br/>HTBS"]
+        D06["0-6 synthcase-cawaqs-ht-beta<br/>ht-synthcase-1, DEV1"]
+        D07["0-7 cawaqs-readme-toolchain<br/>cawaqs"]
         PC["PocCheck<br/>ORX"]
     end
     subgraph S1["Step 1: HostAdmin (DEV2, ORX)"]
@@ -83,6 +88,7 @@ graph TD
         MT["Molo1Takeover<br/>DEV2"]
         SM["1-1 synthcase-molo1-cgs<br/>ht-synthcase-1, DEV1<br/>planned 1-1 (hosted)"]
         HB["Htb1Takeover<br/>DEV2"]
+        CT["CawaqsToolchain<br/>DEV2"]
         STH["split-twin-hosts<br/>DEV2"]
         SD["synthcase-docs<br/>DEV2"]
         HC["HostAdminCheck<br/>ORX"]
@@ -120,6 +126,10 @@ graph TD
     HB -->|"G3: the run on HTB1"| SP
     STH -.->|"two hosts in the spec"| SP
     SP --> GD
+    MT -->|"G4"| CT
+    CT -->|"build on MOLO1:<br/>GD's safety net"| SP
+    D06 -->|"cawaqs HT-BETA,<br/>built by pixi"| SP
+    D06 -.->|"its D1: the safety<br/>net ends"| CT
     GD -->|"line 0"| PC
     GD -->|"after GD"| D03
     SM --> SD
@@ -146,7 +156,7 @@ graph TD
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
     class PR,HL,HI,SU,D02,HM,MT,D01 done;
-    class RC,OIM,IP,GPG,SM,STH ready;
+    class RC,OIM,IP,GPG,SM,STH,CT,D06,D07 ready;
     class SC,SP,GD,D03,PC,HB,SD,HC,HLK,GL,HR,AT,CK waiting;
 ```
 
@@ -155,7 +165,7 @@ archived). Grey: waiting. HtbsPixiRebalance (archived in HTBS), HostLevels (admi
 0.5.0), secrets-first-unlock, git-crypt-keys (sshKeyGen 1.1.0), htas-remote-merge (HTAS 1.3.0), Molo1Takeover
 (adminSys 0.6.4) and cawaqsviz-to-htbs (cawaqsviz 004.15) are done; atCGS's DevSpecConformity, which RolesClarification
 waited for, was archived in atCGS on 2026-12-13, and synthcase-readiness was closed on 2026-12-18
-(not drawn). `1-1` is blue: transferred on 2026-12-18 and planned for DEV1, it waits for nothing. synthcase-poc-on-htb1 is grey for G3 (its
+(not drawn). CawaqsToolchain, `0-6` and `0-7` were added on 2026-12-18 and wait for nothing. `1-1` is blue: transferred on 2026-12-18 and planned for DEV1, it waits for nothing. synthcase-poc-on-htb1 is grey for G3 (its
 point 1); test 11 did its point 5 on MOLO1, and test 10 the rest but the gis keys. GD is a
 gate, drawn as a node because PocCheck and htbs-poc-on-htb1 wait for it. `0-N`, `1-N`, `2-N`: a dependency ticket of adminSys,
 not yet transferred (but `0-3`, `0-5` and `1-1`, transferred on 2026-12-18 and planned in MetaDevSpace's hosted ht-synthcase-1), with its step and its rank. HTBS's and atCGS's step-2 requests depend on each
@@ -239,6 +249,8 @@ inputs sit on MOLO1 (open point 22).
 | [git-crypt-keys](../archive/.closedUserTicket/20261215_git-crypt-keys.md) | sshKeyGen | DEV4 | done (sshKeyGen 1.1.0 GitCryptKeys, closed here 2026-12-15, never transferred) | — | htbs-poc-on-htb1 point 5 (free); Molo1Takeover's lane GK | the git-crypt keys in the UniversalKey (symmetric for now), `genkey crypt-unlock`, a host's address read from `secrets/hosts.toml`; the order HostLevelKeys before GitIdentities may be revisited |
 | 0-3 synthcase-poc-on-htb1 (stage 0a), transferred 2026-12-18: plan HT-BETA_1-2_DEV1_SynthcasePocOnHtb1_DevPlanTicket in MetaDevSpace's hosted/ht-synthcase-1/openTickets | ht-synthcase-1 | DEV1 | waiting, planned for DEV1 (transferred 2026-12-18); test 10 done (2026-12-17, release `ht-synthcase-1-T10`): points 2, 4, 6, 7, point 3 served from HTAS 1.3.0, point 5 on the laptop; test 11 done (2026-12-18, branch `11-synthcase-molo1-restore`): point 5 on MOLO1, T10 restored byte for byte (24/24) and served by HTAS 1.3.0 | Point 1: G3. Point 3's gis keys: the owners of `testcase-coupled-data-gis` | htbs-poc-on-htb1 (its recipe); PocCheck | tests 8 to 10 ran the cycle on HTB1 from DEV1's home. What is left: 1 the final layout and the twin's account (`/data/twin/<account>` for the store), and for GD the places of *Stage 0a* (`0-5`); 3 the `ext*` keys in the gis repository; 5 done for T10 (test 11); a release made in the final layout is restored on MOLO1 with point 1 |
 | 0-5 synthcase-split-twin (stage 0a), transferred 2026-12-18: plan HT-BETA_1-3_DEV1_SynthcaseSplitTwin_DevPlanTicket in MetaDevSpace's hosted/ht-synthcase-1/openTickets | ht-synthcase-1 | DEV1 | waiting, planned for DEV1 (transferred 2026-12-18) | The list of private files (D2), the git-crypt repository, the spool script and the MOLO1 side: with `1-1`. The run on HTB1: G3 | GD; PocCheck line 0 | the infrastructure `.cgs` of the split twin, in the places above: public data on MOLO1, private data in `HTB1:/var` held by ORX (D1, D2); a USRX's request dropped by SSH in a spool on HTB1, run by ORX (D3); DEVX restarts HTAS on MOLO1 on the new release (D4); the twin's account pushes to MOLO1's store with its genkey key, through `molo1` (D7) |
+| [0-6 synthcase-cawaqs-ht-beta](../dependencies/ht-synthcase-1/0-6_synthcase-cawaqs-ht-beta.md) | ht-synthcase-1 | DEV1 | ready | transfer. Point 5's run on HTB1: G3 | `0-5` built the same way on both hosts; CawaqsToolchain's D1 (the end of the safety net) | owner, 2026-12-18: 1 cawaqs on `HT-BETA`, not `C365` (3.65); 2 `pixi run make-cawaqs`, running cawaqs's own `build` with the conda-forge toolchain, and test 10's `-fpermissive` wrapper dropped; 3 the State names the pixi compiler; 4 cawaqs's `.pixi` readable by the account that runs; 5 the inputs ported from 3.65 and a new original for the grades, before 2027-01-05 or GD runs on `C365`; 6 adminSys told |
+| [0-7 cawaqs-readme-toolchain](../dependencies/cawaqs/0-7_cawaqs-readme-toolchain.md) | cawaqs | — | ready | transfer | — | 1 the README names conda-forge gcc 13 where `pixi.toml` says `>=15`; 2 it names 4.4.2 at 4.4.3; 3 the pixi path from a parent tree needs no system compiler |
 | [0-4 htbs-poc-on-htb1](../dependencies/HydrologicalTwinBetaSeries/0-4_htbs-poc-on-htb1.md) | HTBS | DEV1 | waiting | transfer. Point 1: G1 (reached). Points 2 and 4: may start now; the run of record follows the recipe after GD, on HTB1 at G3. Point 3: G4 for MOLO1. Point 5: free (git-crypt-keys done) | PocCheck | 1 the `.cgs` in the layout; 2 `pixi run htas` / `htas-dev` then `pixi run cgitsync`; 3 recomposed on a laptop and MOLO1; 4 the grade of each `.bin`; 5 sensitive data in a git-crypt repository |
 | [PocCheck](../openTickets/HT-BETA_1-4_ORX_PocCheck_DevPlanTicket.md) | adminSys | ORX | waiting | the step-0 requests reported done (HTAS and cawaqsviz are; ht-synthcase-1 and HTBS are not); G3; GD | G5 | the check of step 0, GD as its line 0 |
 
@@ -255,6 +267,7 @@ inputs sit on MOLO1 (open point 22).
 | 1-1 synthcase-molo1-cgs, transferred 2026-12-18: plan HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs_DevPlanTicket in MetaDevSpace's hosted/ht-synthcase-1/openTickets | ht-synthcase-1 | DEV1 | ready, planned for DEV1 (transferred 2026-12-18) | (Molo1Takeover's D3 and D5 answered 2026-12-16). Points 4, 5: G4 (reached) | Htb1Takeover (the deployment it replays); `0-5`'s MOLO1 side; synthcase-docs | rewritten for DEV1 (2026-12-18): DEV1 ports to MOLO1 what DEV1 built on HTB1, a branch `MOLO1` whose `.cgs` deploys the twin as its account in the three places; its `.cgs` and file layout adapted so that Htb1Takeover replays it on HTB1 by changing only the server's name |
 | [1-4 genkey-secret-handling](../dependencies/sshKeyGen/1-4_genkey-secret-handling.md) | sshKeyGen | DEV4 | ready | transfer | — (nothing waits for it) | found while unlocking `secrets/` with genkey (2026-12-16): 1 no key file on disk, wallet-connect; 2 no master password through the clipboard; 3 relock by default, `--remain`; 4 moved to `host-memory-clean-up`, outside this roadmap; 5 `bck-up create` and `load`, one sealed archive `<pseudo>.ukey`; 6 a help to move between identities |
 | [Htb1Takeover](../openTickets/HT-BETA_1-6_DEV2_Htb1Takeover_DevPlanTicket.md) | adminSys | DEV2 | waiting | `1-1` done (DEV1's deployment on MOLO1, to replay); G4 (reached) | G3: `0-5`'s run on HTB1, synthcase-poc-on-htb1 point 1, then the run of record of htbs-poc-on-htb1; HostAdminCheck | before GD: HTB1 saved, then restructured to MOLO1's layout (accounts, groups, the three places of AdditionalSpecs §8.13.2), so that `1-1`'s `.cgs` redeploys there by changing only the server's name. The rules of 2026-12-16 are lifted for HTB1: DEV1 is told before the first apply and no longer signs each line. Row 2 asks test 10's server `htas10`, restarted by DEV1 (D9). Who runs the replay of `1-1` is open in its §4. Read its *Proved on MOLO1* first; the short tickets `pixi-pin` and `group-members-same-run` come from MOLO1; nothing ran on AlmaLinux yet |
+| [CawaqsToolchain](../openTickets/HT-BETA_1-7_DEV2_CawaqsToolchain_DevPlanTicket.md) | adminSys | DEV2 | ready (ranked after Htb1Takeover, which waits for `1-1`) | G4 (reached); its D1, D2 | `0-5`: compilers on MOLO1 even if `0-6` is late | owner, 2026-12-18, short ticket [cawaqs-dependencies](../archive/.closedUserTicket/20261218_cawaqs-dependencies.md): the rule in AdditionalSpecs §8.13.2 (a twin builds from its pixi environment, a GATE needs only `base`); the `build` role on MOLO1 as GD's safety net (Htb1Takeover adds it to HTB1, its D2 note); a test that the `build` group keeps the five tools cawaqs needs |
 | [split-twin-hosts](../shortTickets/split-twin-hosts.md) (short ticket, to be planned) | adminSys | DEV2 | ready | — | `0-5` (adminSys's spec of the split twin) | AdditionalSpecs §8.13 for one twin on two hosts: what runs as whom on MOLO1 and HTB1, and which keys pass between the twin's accounts |
 | [synthcase-docs](../shortTickets/synthcase-docs.md) (short ticket, to be planned) | adminSys | DEV2 | waiting | `1-1` (a real twin on MOLO1) | — | synthcase-readiness's adminSys half, the former lane C1: the worked example of ht-synthcase-1 in `docs/06`, `TUTOS` *Step 6* checked on a real twin, Molo1Takeover's row 9, `genkey where` as the twin's account |
 | [HostAdminCheck](../openTickets/HT-BETA_1-5_ORX_HostAdminCheck_DevPlanTicket.md) | adminSys | ORX | waiting | HostLevels, HostInventory, Molo1Takeover, Htb1Takeover | G6: step 2 | the check of step 1 |
@@ -310,7 +323,8 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 | The JSON of `cgs <LAYER> roles show` | DEV3 (atCGS 2.1.0) | DEV2 (GateLevels) | adminSys cites its keys from atCGS's spec, never writes to atCGS |
 | The UniversalKey file | DEV3 (format), DEV4 (`genkey`) | — | adminSys only makes the empty place genkey reads, `/home/<account>/.cgs/.ukey` (Molo1Takeover's lane GK) |
 | Key names per (host, level) | DEV4 (names), DEV2 (accounts, GateLevels D4) | — | a level key opens one level only, if D4 so decides |
-| `TUTOS/Install-a-GATE.md` (adminSys) | DEV2: HostLevels, Molo1Takeover, Htb1Takeover, GateLevels | — | in rank order, one ticket's lane at a time |
+| cawaqs's compilers on a twin host | DEV1 (`0-6`, the twin's `make-cawaqs`), DEV2 (CawaqsToolchain, the `build` role) | ORX | a twin builds through the pixi environment of the project that declares the code (`pixi run -m <path> <task>`), never with the host's compilers; the `build` role on MOLO1 and HTB1 is the safety net of GD until CawaqsToolchain's D1 |
+| `TUTOS/Install-a-GATE.md` (adminSys) | DEV2: HostLevels, Molo1Takeover, Htb1Takeover, CawaqsToolchain, GateLevels | — | in rank order, one ticket's lane at a time |
 
 ## 6. Working rules
 
@@ -337,12 +351,15 @@ HostAdminCheck §1 (G1 to G4, G6) and TowardsHtbsCheck §1 (G7 to G10).
 A point keeps its number for life. A point settled or answered moves to *Settled*, below, with its
 date, under the same number.
 
-1. **Six dependency tickets wait for `transfer ticket`**, as `pixi run xos list` lists them for
-   adminSys on 2026-12-18, after the transfer of ht-synthcase-1's three:
+1. **Eight dependency tickets wait for `transfer ticket`**, as `pixi run xos list` listed six of
+   them for adminSys on 2026-12-18, after the transfer of ht-synthcase-1's three, plus the two
+   written the same day from `cawaqs-dependencies`:
 
    | Project | Step 0 | Step 1 | Step 2 |
    |---|---|---|---|
    | HTBS | `0-4` htbs-poc-on-htb1 | — | `2-1` htbs-gated-release |
+   | ht-synthcase-1 | `0-6` synthcase-cawaqs-ht-beta | — | — |
+   | cawaqs | `0-7` cawaqs-readme-toolchain | — | — |
    | atCGS | — | — | `2-2` htbs-on-atcgs |
    | ComplexGitSync | — | — | `2-3` inclusion-proof-for-verify |
    | sshKeyGen | — | `1-4` genkey-secret-handling | `2-4` git-crypt-gpg |
@@ -351,7 +368,7 @@ date, under the same number.
      hosted ht-synthcase-1 (D6, settled point 18) and planned there for DEV1 (plans
      HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs, HT-BETA_1-2_DEV1_SynthcasePocOnHtb1 and
      HT-BETA_1-3_DEV1_SynthcaseSplitTwin, in its `openTickets/`); `0-3` landed with its state (test 10).
-     Next is `0-4`.
+     Next is `0-4`, and `0-6` before GD's rehearsal.
    - `1-4` records the remarks of 2026-12-16 on handling secrets; rank 1-4 is free in sshKeyGen's own
      pile too.
 2. **RolesClarification's D2** (atCGS) asks the spelling ORX, DEVX, USRX. The owner used it for
@@ -360,11 +377,8 @@ date, under the same number.
    and its check): HostLevelKeys 1-1, then GitIdentities 1-2, which still waits for it (they were 1-2
    and 1-3 on 2026-12-15). Here HostLevelKeys stays in
    step 2 and waits for G7: ORX reads at each review whether sshKeyGen starts it before atCGS 2.1.0.
-4. **cawaqs on AlmaLinux** builds and runs (ht-synthcase-1's test 8, AlmaLinux 10.3, gcc 14.4.1).
-   One workaround was needed: a `gcc` wrapper adds `-fpermissive` for `libgc`'s `spTest.c`, a test
-   program that is not linked. A step-0 request for cawaqs is written only if ORX refuses the
-   wrapper for the run of record. It was to be `0-5`; that rank is synthcase-split-twin's since
-   2026-12-18, so a cawaqs request takes the next free step-0 rank.
+<!-- the numbers skip settled points: a new list keeps them -->
+
 5. **HTAS** had its own request, htas-remote-merge, implemented in HTAS 1.3.0 and closed (2026-12-16).
    Its point 4 is answered in HTAS's `docs/remote.md`: where the server writes in the data places. What HTBS needs of HTAS's pipeline beyond the server is still asked through
    htbs-poc-on-htb1, point 1.
@@ -440,6 +454,13 @@ date, under the same number.
   [htas-remote-merge](../archive/.closedUserTicket/20261216_htas-remote-merge.md) (2026-12-16) and
   [cawaqsviz-to-htbs](../archive/.closedUserTicket/20261218_cawaqsviz-to-htbs.md) (2026-12-18). The
   prefixes were re-ranked on 2026-12-15, so `0-1` and `0-2` are free.
+- **4** (2026-12-18). cawaqs on AlmaLinux built with a `-fpermissive` wrapper around the host's gcc
+  14 (ht-synthcase-1's test 8), because the twin mounts cawaqs `C365` (3.65) and builds it outside
+  pixi. Settled by the owner's answers to the short ticket
+  [cawaqs-dependencies](../archive/.closedUserTicket/20261218_cawaqs-dependencies.md): the twin
+  moves to cawaqs `HT-BETA` and builds through its pixi toolchain (`0-6`), which needs no wrapper;
+  cawaqs's README is corrected (`0-7`); adminSys writes the rule and the `build` safety net
+  (CawaqsToolchain).
 - **7** (2026-12-16). The four spec lines that named AsPackageFinal (CLAUDE.md,
   `.localSpec/AGENT.md`, AdditionalSpecs §1, audit.md row 2) were rewritten at Molo1Takeover's
   Gate B (its §3 row 12).
@@ -494,3 +515,4 @@ sections above.
 | 2026-12-18 | ORX (owner), plan Molo1FirstDemo M2 | Re-sequenced, MOLO1 first: `1-1` passes to DEV1; Htb1Takeover brings HTB1 to MOLO1's layout (G3, before GD); `0-5` synthcase-split-twin added (DEV1); gate GD, the split twin on 2027-01-06; synthcase-readiness closed (D6); split-twin-hosts and synthcase-docs added (DEV2); the rules of 2026-12-16 lifted for HTB1; gate C2 reached | [synthcase-readiness](../archive/.closedUserTicket/20261218_synthcase-readiness.md) |
 | 2026-12-18 | ORX (owner), `merge request` x3, plan Molo1FirstDemo wave 3 | `1-1`, `0-3` and `0-5` transferred to ht-synthcase-1 and planned for DEV1 in MetaDevSpace's hosted/ht-synthcase-1/openTickets (HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs, HT-BETA_1-2_DEV1_SynthcasePocOnHtb1, HT-BETA_1-3_DEV1_SynthcaseSplitTwin); their rows cite the plans; open point 1 counts six dependency tickets still waiting | the three, closed in `archive/.closedUserTicket/20261218_*.md` |
 | 2026-12-18 | DEV1 | synthcase-poc-on-htb1 point 5 done on MOLO1 by ht-synthcase-1's test 11 (branch `11-synthcase-molo1-restore`, report `20261218_Report_Molo1Restore.md`): T10 restored from DEV1's home, 24/24 files byte for byte from HTB1's store read only, 28/28 versions, served by HTAS 1.3.0, tables equal to test 10's; left: point 1 (G3) and the gis keys | — |
+| 2026-12-18 | owner, `write DevPlanTicket` | cawaqs's compilers: CawaqsToolchain (1-7, DEV2) added, with the `build` role on MOLO1 as GD's safety net and a note in Htb1Takeover's D2; `0-6 synthcase-cawaqs-ht-beta` (ht-synthcase-1 on cawaqs `HT-BETA`, built by pixi) and `0-7 cawaqs-readme-toolchain` added; open point 4 settled; open point 1 counts eight | [cawaqs-dependencies](../archive/.closedUserTicket/20261218_cawaqs-dependencies.md) |
