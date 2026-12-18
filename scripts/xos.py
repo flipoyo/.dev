@@ -4,6 +4,8 @@ Every Operating Space (OSp) files its planning in the same shared repositories (
 own branch ``<project>_<line>``. MetaDevSpace mounts each of them once, on its own branch, and reaches the others
 through git worktrees under ``<root>/.xos/<repo>/<OSp>/``: no mount ever changes branch. Its members (product
 repositories of other OSps) sit on their own ``<line>``, read-only for cgitsync: ``xos members`` writes them with git.
+Two ``[spaces]`` keys of xos.toml may name one OSp (a ``dependencies/`` folder alias, e.g. ``HTAS``): the first key
+naming it is canonical, and only it is listed, scanned and given a worktree; the alias stays a folder name.
 
     pixi run xos spaces                           the known OSps, their planning branch, whether it exists
     pixi run xos list                             every dependency ticket waiting in every OSp
@@ -35,7 +37,7 @@ CONFIG = HERE / "xos.toml"
 REPOS = (".dev", ".localSpec", ".claude")
 RANK_PREFIX = re.compile(r"^\d+-\d+_")
 
-__version__ = "0.3.0"  # MetaDevSpace's release version, mirrored from pixi.toml by `pixi run bump-version`
+__version__ = "0.4.0"  # MetaDevSpace's release version, mirrored from pixi.toml by `pixi run bump-version`
 
 
 def find_root(start: Path) -> Path:
@@ -61,6 +63,19 @@ class Spaces:
         self.self_branch: str = cfg["self_branch"]
         self.spaces: dict[str, str] = cfg.get("spaces", {})
         self.hosted: dict[str, str] = cfg.get("hosted", {})
+        # key -> canonical key: the first [spaces] key naming the same project (an alias such as HTAS maps to it)
+        first: dict[str, str] = {}
+        self.canon: dict[str, str] = {k: first.setdefault(v, k) for k, v in self.spaces.items()}
+
+    def canonical(self, osp: str) -> str:
+        """The canonical key of *osp*: itself unless it is a [spaces] alias of an earlier key."""
+        return self.canon.get(osp, osp)
+
+    def canonical_spaces(self) -> list[str]:
+        return [k for k in self.spaces if self.canon[k] == k]
+
+    def aliases(self, osp: str) -> list[str]:
+        return [k for k, c in self.canon.items() if c == osp and k != osp]
 
     def mount(self, repo: str) -> Path:
         return self.root / ".agent" / ".local" / repo
@@ -88,7 +103,7 @@ class Spaces:
         mount, branch = self.mount(repo), self.branch(osp)
         if git(mount, "branch", "--show-current").strip() == branch:
             return mount
-        path = self.root / ".xos" / repo / osp
+        path = self.root / ".xos" / repo / self.canonical(osp)
         if path.exists() or not create:
             return path
         if not self.remote_has(repo, branch):
@@ -110,6 +125,9 @@ def cmd_spaces(s: Spaces, _: argparse.Namespace) -> None:
     for osp in [*s.spaces, *s.hosted]:
         b = s.branch(osp)
         kind = "hosted" if osp in s.hosted else "space"
+        if s.canonical(osp) != osp:
+            print(f"  {osp:30} alias  of {s.canonical(osp)}")
+            continue
         state = "exists" if s.remote_has(".dev", b) else ("not pushed yet (MetaDevSpace's own)" if b == s.self_branch else "MISSING on .dev")
         print(f"  {osp:30} {kind:6} {b:40} {state}")
 
@@ -117,7 +135,7 @@ def cmd_spaces(s: Spaces, _: argparse.Namespace) -> None:
 def dependency_tickets(s: Spaces) -> list[tuple[str, str, str]]:
     """``(from OSp, to folder, file)`` for every ticket under DevTickets/dependencies/ of every planning branch."""
     found = []
-    for osp in [*s.spaces, "MetaDevSpace"]:
+    for osp in [*s.canonical_spaces(), "MetaDevSpace"]:
         b = s.branch(osp)
         if not s.remote_has(".dev", b):
             continue
@@ -140,7 +158,7 @@ def cmd_list(s: Spaces, _: argparse.Namespace) -> None:
 def cmd_roadmap(s: Spaces, a: argparse.Namespace) -> None:
     s.fetch()
     target = f"DevTickets/Roadmap/{a.goal}_Roadmap.md"
-    hits = [osp for osp in [*s.spaces, "MetaDevSpace"] if s.remote_has(".dev", s.branch(osp))
+    hits = [osp for osp in [*s.canonical_spaces(), "MetaDevSpace"] if s.remote_has(".dev", s.branch(osp))
             and git(s.mount(".dev"), "ls-tree", "--name-only", f"origin/{s.branch(osp)}", target).strip()]
     if not hits:
         sys.exit(f"xos: no {target} on any planning branch")
@@ -161,12 +179,14 @@ def cmd_status(s: Spaces, _: argparse.Namespace) -> None:
             dirty = git(path, "status", "--short").strip()
             ahead = git(path, "rev-list", "--count", "@{upstream}..HEAD", check=False).strip() or "?"
             label = f"{repo} (the mount)" if path == s.mount(repo) else f"{repo}/{path.name}"
+            if path != s.mount(repo) and s.aliases(path.name):
+                label += f" (also {', '.join(s.aliases(path.name))})"
             print(f"{label}: {git(path, 'branch', '--show-current').strip()}, {ahead} unpushed commit(s)"
                   + (f"\n{dirty}" if dirty else ", clean"))
 
 
 def cmd_close(s: Spaces, a: argparse.Namespace) -> None:
-    path = s.root / ".xos" / a.repo / a.osp
+    path = s.root / ".xos" / a.repo / s.canonical(a.osp)
     if not path.exists():
         sys.exit(f"xos: no worktree {path}")
     if git(path, "status", "--short").strip():
