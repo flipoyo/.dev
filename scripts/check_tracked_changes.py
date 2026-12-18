@@ -18,7 +18,8 @@ R3  No word of the deny list in any tracked (or not yet ignored) file of the pap
     paper repository.
 
 ``--allow-preamble`` lets through the lines of the ticket ChangesTracking, and no others: the ``changes`` package load
-(without ``final``), the ``\\definechangesauthor`` lines for ``flipoyo``, ``mtaki`` and ``dgoetz``, and ``\\listofchanges``.
+(without ``final``), the ``\\definechangesauthor`` lines for ``flipoyo``, ``mtaki`` and ``dgoetz``, the two style lines (red strike-through for
+deletions, yellow for highlights), and ``\\listofchanges``.
 """
 
 from __future__ import annotations
@@ -213,6 +214,11 @@ def reject_agent_markup(head_text: str) -> str:
 _NO_MARKUP_IN_COMMENT = r"(?!.*\\(?:added|deleted|replaced|comment|highlight))"
 _PACKAGE_RE = re.compile(r"^\\usepackage(\[(?![^\]]*\bfinal\b)[^\]\n]*\])?\{changes\}[ \t]*(%" + _NO_MARKUP_IN_COMMENT + r".*)?\n?$")
 _AUTHOR_RE = re.compile(r"^\\definechangesauthor\[[^\]\n]*\]\{(flipoyo|mtaki|dgoetz)\}[ \t]*(%" + _NO_MARKUP_IN_COMMENT + r".*)?\n?$")
+# The deletion style (owner, 2026-12-18): red strike-through, citations boxed. Exactly this line, once, in the preamble.
+_DELETED_STYLE_LINE = '\\setdeletedmarkup{{\\let\\DelCitep\\citep\\let\\DelCitet\\citet\\let\\DelCitealp\\citealp\\renewcommand{\\citep}[1]{\\mbox{\\DelCitep{##1}}}\\renewcommand{\\citet}[1]{\\mbox{\\DelCitet{##1}}}\\renewcommand{\\citealp}[1]{\\mbox{\\DelCitealp{##1}}}\\textcolor{red}{\\sout{#1}}}}  % deletions in red strike-through; citations boxed so that ulem can strike them\n'
+# The highlight style (owner, 2026-12-18): yellow, breakable (soul). Exactly this line, once, in the preamble.
+_HIGHLIGHT_STYLE_LINE = '\\usepackage{soul}\\sethlcolor{yellow}\\sethighlightmarkup{\\hl{#1}}  % highlights in yellow; soul breaks them across lines\n'
+_STYLE_LINES = (_DELETED_STYLE_LINE, _HIGHLIGHT_STYLE_LINE)
 _LIST_RE = re.compile(r"^\\listofchanges[ \t]*(%" + _NO_MARKUP_IN_COMMENT + r".*)?\n?$")
 
 
@@ -222,13 +228,16 @@ def strip_allowed_preamble(text: str) -> tuple[str, int]:
     the number of lines removed."""
     lines = text.splitlines(keepends=True)
     begin = next((i for i, ln in enumerate(lines) if ln.startswith("\\begin{document}")), len(lines))
-    package_seen, authors_seen = False, set()
+    package_seen, styles_seen, authors_seen = False, set(), set()
     keep, removed = [], 0
     for i, line in enumerate(lines):
         drop = False
         if i < begin:
             if _PACKAGE_RE.match(line) and not package_seen:
                 package_seen = drop = True
+            elif line in _STYLE_LINES and line not in styles_seen:
+                styles_seen.add(line)
+                drop = True
             else:
                 m = _AUTHOR_RE.match(line)
                 if m and m.group(1) not in authors_seen:

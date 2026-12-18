@@ -249,6 +249,22 @@ class TestPreamble(CheckerCase):
             self.repo.write("main.tex", text)
             self.assertTrue(self.repo.defects(allow_preamble=True), name)
 
+    def test_the_deletion_style_line_passes_once_and_only_as_written(self):
+        line = checker._DELETED_STYLE_LINE
+        self.repo.edit("\\usepackage{xcolor}\n", self.PREAMBLE + line)
+        self.assertClean(self.repo.defects(allow_preamble=True))
+        self.repo.edit(line, line + line)
+        self.assertTrue(self.repo.defects(allow_preamble=True), "twice")
+        self.repo.edit(line + line, line.replace("red", "blue"))
+        self.assertTrue(self.repo.defects(allow_preamble=True), "altered")
+
+    def test_the_highlight_style_line_passes_once(self):
+        line = checker._HIGHLIGHT_STYLE_LINE
+        self.repo.edit("\\usepackage{xcolor}\n", self.PREAMBLE + line)
+        self.assertClean(self.repo.defects(allow_preamble=True))
+        self.repo.edit(line, line + line)
+        self.assertTrue(self.repo.defects(allow_preamble=True), "twice")
+
     def test_the_flag_refuses_a_foreign_author(self):
         self.repo.edit("\\usepackage{xcolor}\n", "\\usepackage{xcolor}\n\\definechangesauthor[name={x}, color=red]{x}\n")
         self.assertDefect("R1", self.repo.defects(allow_preamble=True))
