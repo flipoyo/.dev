@@ -16,6 +16,8 @@
 
 *Revised: 2026-12-17 — LocalMemoryCleanUpCheck is archived (release 1.3.1): this plan is now rank 1-2, after HostLevelKeys (now rank 1-1)*
 
+*Revised: 2026-12-18 — WalletArchive (rank 1-1) and UkeyHostDeploy (rank 1-2) are implemented first (owner): HostLevelKeys is now rank 1-3 and this plan rank 1-4. UkeyHostDeploy creates the index file of D7 (`<uid>.id.ukey`, sealed under `gk/index/v1`, a `hosts` table, a reader keeping tables it does not know): this plan adds its `identities` and `fingerprints` tables to it rather than creating it. UkeyHostDeploy also writes the first marked part of `~/.ssh/config` (`# >>> genkey >>>`, D5) and a new `sshconfig.py` holding the marked-part reader and writer; D9 moves the rest of the config writer from `keygen.py` into it*
+
 *Branch: HT-BETA*
 
 ## Abstract — read this first
@@ -42,7 +44,7 @@ them.
 
 **Who it is for.** The owner, and the agent who implements it.
 
-**What you need to do with it.** Pile 1, rank 2. All ten decisions (§6) are answered. The next step is `implement GitIdentities`, which starts at G0, once GitCryptKeys, UkeyErgonomics (1.2.0, archived) and HostLevelKeys (rank 1-1) have landed (owner, 2026-12-13, 2026-12-14 and 2026-12-15). Plain `doctor`, the forge client and the tutorial's first sections can start
+**What you need to do with it.** Pile 1, rank 4. All ten decisions (§6) are answered. The next step is `implement GitIdentities`, which starts at G0, once GitCryptKeys, UkeyErgonomics (1.2.0, archived), WalletArchive (rank 1-1), UkeyHostDeploy (rank 1-2) and HostLevelKeys (rank 1-3) have landed (owner, 2026-12-13, 2026-12-14 and 2026-12-15). Plain `doctor`, the forge client and the tutorial's first sections can start
 before them. The M1–M5 labels below name pieces of work; §5.3 says which release ships each.
 
 ```mermaid

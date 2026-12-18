@@ -14,6 +14,8 @@
 
 *Revised: 2026-12-17 — LocalMemoryCleanUpCheck is archived (release 1.3.1): this plan is now rank 1-1, its release still 1.4.0*
 
+*Revised: 2026-12-18 — WalletConnector shipped 1.4.0, and WalletArchive (rank 1-1) then UkeyHostDeploy (rank 1-2) are implemented first (owner): this plan is now rank 1-3, and its release is the one after UkeyHostDeploy. A level alias made with `create --universal` is then recorded in the index file `<uid>.id.ukey` by UkeyHostDeploy's recording, with no extra work here, and `genkey deploy` writes it on the host it belongs to*
+
 > **The request — 2026-12-13** (short ticket `host-level-keys`, from atCGS's plan
 > RolesClarification, now closed as `archive/.closedUserTicket/20261213_host-level-keys.md`):
 > *`genkey --server` already writes one key per host. Name it per (host, level), with the
