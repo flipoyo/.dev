@@ -29,3 +29,5 @@ paragraph.
 ## Waits for, and unblocks
 
 Waits for nothing. Nothing on adminSys's road waits for it.
+
+*Transferred 2026-12-20 to cawaqs: `cawaqs_HT-BETA`, `DevTickets/shortTickets/cawaqs-readme-toolchain.md` (`transfer ticket`, from MetaDevSpace).*
