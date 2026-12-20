@@ -20,13 +20,18 @@
 - the *CGSInstall* paragraph says `gcc` 13 and `gfortran` 13, and `pixi.toml` has said `>=15` since 4.4.1;
 - the same section says the SemVer is `4.4.2`, while `pixi.toml` says `4.4.3`;
 - nothing says that a parent tree building cawaqs with `pixi run -m <path to cawaqs> build` needs no system compiler,
-  nor that `./install.sh` or `make_Cawaqs_fromCGS.sh` called directly uses the host's.
+  nor that `./install.sh` or `make_Cawaqs_fromCGS.sh` called directly uses the host's. The user never manages this: the
+  pixi tasks (`pixi run install`, `pixi run build`) bring the toolchain transparently. The README says so once, and
+  names the host compiler only for the direct call, the exception.
 
 **What this document is.** The request (§1), what exists today (§2), the work (§3), the lanes (§4), the decisions for the
 owner (§5) and acceptance (§6).
 
 **Why it exists.** HTBS and ht-synthcase-1 mount cawaqs and build it from their own pixi. A reader on a host without
 compilers relies on exactly this paragraph.
+
+**Step 0, before the first edit (owner, 2026-12-20).** `HT-BETA` is synchronised with `main` first (§2.1), then the
+plan is read again against the merged tree. The owner confirms explicitly before the work starts.
 
 **What you need to do with it.** Answer §5 before the first edit. One lane, one file.
 
@@ -50,30 +55,50 @@ graph LR
 3. **The pixi path from a parent tree.** Say once that `pixi run -m <path to cawaqs> build` needs no system compiler,
    and that `./install.sh` or `make_Cawaqs_fromCGS.sh` called directly uses the host's.
 
-## 2. What exists today (read 2026-12-20, cawaqs root on HT-BETA at 36a6c91)
+## 2. What exists today (read 2026-12-20, cawaqs root on HT-BETA at 36a6c91, then against `origin/main`)
 
 | Where | What it says | What is true |
 |---|---|---|
 | README, *CGSInstall*, Prerequisites | conda-forge `gcc` 13, `gfortran` 13 | `pixi.toml`: `gcc = ">=15"`, `gfortran = ">=15"` (ModernGcc, 4.4.1) |
 | README, same section, last sentence | the SemVer in `pixi.toml` (`4.4.2`) | `pixi.toml` says `4.4.3` |
-| README, badge, line 9 | `Current_version-4.4.2` | same |
+| README, badge, line 9 | `Current_version-4.4.2` | `pixi.toml` says `4.4.3`; **fixed by the merge of `main`** (§2.1) |
 | README, install table, `./install.sh` row | needs a system `gcc` from 13 up, tested with 13 and 15 | correct, keep |
 | README, parent-tree path | not stated | HTBS and ht-synthcase-1 build with `pixi run -m <path> build` |
 
+### 2.1 Step 0 — HT-BETA and main
+
+`HT-BETA` was 3 commits behind `origin/main` (no local `main` branch), and `main` held nothing `HT-BETA` lacked in the
+other direction: `6702d7b` (README, LLM-assistance paragraph), `da15763` (merge) and `2d6bd8b` (cawaqs4.4.3, a libfp 0.37
+bugfix: `src/Makefile` `V_CAW=4.4.3`, `V_FP=0.37`, `param_caw.h` `4.4.3`, README badges, documentation PDF renamed
+`CaWaQS_4_4_3_0_Documentation.pdf`). A trial merge is clean, no conflict. After it:
+
+| Copy | Before the merge | After |
+|---|---|---|
+| `pixi.toml` | 4.4.3 | 4.4.3 |
+| `src/Makefile`, `src/param_caw.h` | 4.4.2 | **4.4.3** |
+| README badge | 4.4.2 | **4.4.3** |
+| README *CGSInstall* sentence | 4.4.2 | 4.4.2 (stale) |
+| `CITATION.cff` | 4.4.2 | 4.4.2 (stale) |
+
+Two points the merge raises: (a) `4.4.3` now names two different changes, the libfp bugfix of `main` and the cgitsync pin
+of `HT-BETA`, with no new number; (b) the merge brings `V_FP=0.37`, and the library repositories (`src/libfp`) are not
+touched by this ticket: the owner checks that the pinned libfp line agrees (`.config/cawaqs.cgs`). The merge is a commit
+the owner asks for; it is not part of the README lane.
+
 **The bump already rewrites the README copy.** `versioning.py` (`.dev/scripts`) has two README targets, the badge and the
 sentence, and `AdditionalSpecs.md` lists the README among the copies `bump-version` writes. So item 2 is not a missing
-feature. The copies are stale because commit 36a6c91 (cawaqs-4.4.3, a cgitsync pin update) moved `pixi.toml` to 4.4.3
-without `bump-version`: `src/param_caw.h`, `src/Makefile`, `CITATION.cff` and the README all still say 4.4.2. The
-README is therefore one of four stale copies, not the only one.
+feature. Commit 36a6c91 (cawaqs-4.4.3, a cgitsync pin update) moved `pixi.toml` to 4.4.3 without `bump-version`. The merge of
+`main` re-syncs three copies by the other 4.4.3; only the README sentence and `CITATION.cff` stay at 4.4.2.
 
 ## 3. The work
 
 1. **Toolchain.** In the *CGSInstall* Prerequisites sentence, replace `gcc` 13, `gfortran` 13 by a pointer to
    `pixi.toml` (D1).
 2. **Version.** Per D2: re-sync every copy with `pixi run bump-version`, or drop the number from the sentence.
-3. **Parent tree.** Add one sentence in *CGSInstall*, after the Prerequisites sentence: a parent tree building cawaqs
-   with `pixi run -m <path to cawaqs> build` takes the same pixi toolchain and needs no system compiler;
-   `./install.sh` or `src/make_Cawaqs_fromCGS.sh` called directly uses the compilers of the host.
+3. **Parent tree.** Add one sentence in *CGSInstall*, after the Prerequisites sentence: through the pixi tasks
+   (`pixi run install`, `pixi run build`, and `pixi run -m <path to cawaqs> build` from a parent tree) the toolchain
+   comes from pixi and the user manages no compiler; only `./install.sh` or `src/make_Cawaqs_fromCGS.sh` called
+   directly use the compilers of the host.
 4. **Check by hand.** Every other gcc mention of the README (install table, line 112; manual build, line 141) stays
    true; do not reword them.
 
@@ -100,14 +125,16 @@ section of `README.md`, a few lines apart, so two workers would edit the same pa
 | # | Question | Recommendation |
 |---|---|---|
 | D1 | Write `gcc` 15 and `gfortran` 15 in the README, or name `pixi.toml` and write no number? | Name `pixi.toml` and write no number: the number was wrong once already (13 after 4.4.1), and no script rewrites it |
-| D2 | Keep the number in the README and let `bump-version` rewrite it, or drop it? | Keep it: the bump already rewrites it, and the badge shows it anyway. The orchestrator runs `bump-version` once to bring all four stale copies to the SemVer |
-| D3 | Which level of bump? A README-only change after the copies went stale | Patch, to 4.4.4, so that every copy and `pixi.toml` agree and the commit is `cawaqs-4.4.4`; the alternative is a re-sync at 4.4.3 with no new number (needs the owner's exception, Versioning.md) |
+| D2 | Keep the number in the README and let `bump-version` rewrite it, or drop it? | Keep it: the bump already rewrites it, and the badge shows it anyway. The orchestrator runs `bump-version` once to bring the two stale copies (README sentence, `CITATION.cff`) to the SemVer |
+| D3 | Which level of bump? A README-only change; `4.4.3` already names two changes after the merge | Patch, to 4.4.4, so that every copy and `pixi.toml` agree and the commit is `cawaqs-4.4.4`; the alternative is a re-sync at 4.4.3 with no new number (needs the owner's exception, Versioning.md) |
 | D4 | The ticket names `HT-BETA` (and `4X`). Write on `HT-BETA` only? | `HT-BETA` only: `4X` receives it by the merge the owner makes |
 | D5 | Should the parent-tree sentence name the `-m` form with the HTBS example, or stay generic? | Generic: `pixi run -m <path to cawaqs> build`, no project name in the front page |
+| D6 | Commit the merge of `main` into `HT-BETA` before the README lane, as its own commit? | Yes, own commit, message in the style of fe08595 (`Merge main into HT-BETA`, no version bump) |
 
 ## 6. Acceptance
 
 - The README names no compiler number that `pixi.toml` contradicts.
+- `HT-BETA` contains `origin/main` (`git log HT-BETA..origin/main` empty).
 - The README, `pixi.toml`, `src/param_caw.h`, `src/Makefile` and `CITATION.cff` carry one SemVer (`pixi run check-version`).
 - One sentence says the parent-tree pixi build needs no system compiler, and that `./install.sh` or
   `make_Cawaqs_fromCGS.sh` called directly uses the host's.
