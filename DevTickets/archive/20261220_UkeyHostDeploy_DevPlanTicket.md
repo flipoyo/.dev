@@ -4,6 +4,8 @@
 
 *Branch: HT-BETA*
 
+> **Dropped — 2026-12-20, owner's decision.** Merged, never built, into `HT-BETA_1-2_DEV4_HostKeys` with HostLevelKeys, when the pile was regrouped around DEV4's tickets. The index file, `deploy`, `adopt` and the marked part of `~/.ssh/config` carry over as that plan's first wave; `wallet pull --deploy` becomes `bck-up load --deploy`.
+
 > **The request — 2026-12-18** (said in the session while revising WalletArchive; closed as
 > `archive/.closedUserTicket/20261218_ukey-ssh-config-deploy.md`): *.ukey must interact with
 > config when adopting or deploying new keys. So we must add commands to push pull for

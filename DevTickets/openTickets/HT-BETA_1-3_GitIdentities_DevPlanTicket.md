@@ -18,6 +18,8 @@
 
 *Revised: 2026-12-18 — WalletArchive (rank 1-1) and UkeyHostDeploy (rank 1-2) are implemented first (owner): HostLevelKeys is now rank 1-3 and this plan rank 1-4. UkeyHostDeploy creates the index file of D7 (`<uid>.id.ukey`, sealed under `gk/index/v1`, a `hosts` table, a reader keeping tables it does not know): this plan adds its `identities` and `fingerprints` tables to it rather than creating it. UkeyHostDeploy also writes the first marked part of `~/.ssh/config` (`# >>> genkey >>>`, D5) and a new `sshconfig.py` holding the marked-part reader and writer; D9 moves the rest of the config writer from `keygen.py` into it*
 
+*Revised: 2026-12-20 — the pile is regrouped around DEV4's tickets (owner): WalletArchive is merged into `HT-BETA_1-1_DEV4_GenkeySecretHandling`, UkeyHostDeploy and HostLevelKeys into `HT-BETA_1-2_DEV4_HostKeys`; this plan is now rank 1-3, after both, and stays off the roadmap. It builds on what they freeze: the blob seal (1-1), which seals the token file under its own purpose; the index file `<uid>.id.ukey`, its `hosts` table, its `profile` field (`pro`, `perso`, frozen by HostKeys, so an identity's `kind` uses the same words), `sshconfig.py`, the marked part and the one-key-one-name refusal (1-2); and `genkey identity list` in `identity.py` (1-1), the first command of the identity family, to which this plan adds `add`, `show`, `bind` and `token`*
+
 *Branch: HT-BETA*
 
 ## Abstract — read this first
@@ -44,7 +46,7 @@ them.
 
 **Who it is for.** The owner, and the agent who implements it.
 
-**What you need to do with it.** Pile 1, rank 4. All ten decisions (§6) are answered. The next step is `implement GitIdentities`, which starts at G0, once GitCryptKeys, UkeyErgonomics (1.2.0, archived), WalletArchive (rank 1-1), UkeyHostDeploy (rank 1-2) and HostLevelKeys (rank 1-3) have landed (owner, 2026-12-13, 2026-12-14 and 2026-12-15). Plain `doctor`, the forge client and the tutorial's first sections can start
+**What you need to do with it.** Pile 1, rank 3. All ten decisions (§6) are answered. The next step is `implement GitIdentities`, which starts at G0, once `HT-BETA_1-1_DEV4_GenkeySecretHandling` and the first wave (G1) of `HT-BETA_1-2_DEV4_HostKeys` have landed (owner, 2026-12-13 to 2026-12-20); HostKeys' level wave does not hold it up, its aliases moving into `sshconfig.py` whenever they land. Plain `doctor`, the forge client and the tutorial's first sections can start
 before them. The M1–M5 labels below name pieces of work; §5.3 says which release ships each.
 
 ```mermaid
@@ -172,7 +174,7 @@ by `doctor`, never silently overwritten.
 generalises the deploy-key alias (`github-<repo>`) to accounts. `Host github.com` is kept for one
 default identity (D3). Two identities on one forge account share that account's alias and
 access key and differ by address and signing key: the alias belongs to the account.
-The server aliases per machine level (`Host <server>-<level>`), which HostLevelKeys adds first,
+The server aliases per machine level (`Host <server>-<level>`), which HostKeys adds first,
 move with the rest of the ssh config writer into `sshconfig.py` (D9), unchanged.
 
 **3.4 Propagation** (the owner's "propagate my keys to my identity or the repositories"):
@@ -209,7 +211,7 @@ It works at two depths:
 | An identity whose `access_key` or `signing_key` the UniversalKey does not hold | `genkey make-universal --name <key>`, or `genkey create --universal --identity <name>` |
 | An identity with no token, or a token missing a scope `push-key` needs | `genkey identity token <name>` (asks for it, seals it, S6) |
 | An access or signing key not registered on its forge account (needs the token) | `genkey push-key --identity <name> [--signing]` |
-| One key held under two names, e.g. a machine-level key that is also a deploy key (HostLevelKeys refuses it from 1.4.0; older files may hold one) | `genkey create … --universal` for a new key under one of the names, then revoke the old one on its server or forge |
+| One key held under two names, e.g. a machine-level key that is also a deploy key (HostKeys refuses it from its first release; older files may hold one) | `genkey create … --universal` for a new key under one of the names, then revoke the old one on its server or forge |
 | A key in the UniversalKey that no identity names and no repository uses | none: reported as *unused*, for the owner to decide |
 
 Without `--universal`, `doctor` says once that it did not look inside the UniversalKey,
@@ -266,7 +268,7 @@ once three interfaces are frozen; only those three are on the critical path.
 
 | Interface | Frozen at | Who needs it |
 |---|---|---|
-| **I1 — The UniversalKey payload v2**: where identities and tokens go inside the file, so that atCGS neither breaks on them nor erases them (atCGS reads a list of `{repo, role, private}` and, on `reseal`, rewrites the file from its keys alone). The index and token files are sealed by the helper GitCryptKeys adds for `<uid>.crypt.ukey`, each under its own purpose | G0 | every lane that reads or writes identities or tokens |
+| **I1 — The UniversalKey payload v2**: where identities and tokens go inside the file, so that atCGS neither breaks on them nor erases them (atCGS reads a list of `{repo, role, private}` and, on `reseal`, rewrites the file from its keys alone). The index file and its reader exist since HostKeys, which this plan extends with its tables; the token file is sealed by GenkeySecretHandling's blob seal under its own purpose | G0 | every lane that reads or writes identities or tokens |
 | **I2 — The `Finding` record**: severity, what, where, fix command; how `doctor` prints it and `--json` | G0 | doctor, and each lane that adds a check |
 | **I3 — The identity model**: `Identity` fields (3.1) and the `identities.toml` view | G0 | identities, config, forge, doctor |
 
@@ -278,7 +280,7 @@ The orchestrator is not a lane: it freezes, quotes and releases. Lanes touch dis
 | Lane | Holds | Files (after D9) | Starts | Waits for |
 |---|---|---|---|---|
 | **Orchestrator** (not a lane) | G0: freeze I1–I3 and write them in AdditionalSpecs; the gates; quotes each lane; versions; archives. The lead merges | specs, this ticket | first | nothing: D1–D10 are decided |
-| **identities** | Identities and tokens in the UniversalKey (I1, I3), `genkey identity add/list/show/bind/token`, the `includeIf` files (3.1, 3.2) | `keygen.py` (UniversalKey payload), `identity.py` | G0 | — |
+| **identities** | Identities and tokens in the UniversalKey (I1, I3), `genkey identity add/show/bind/token` beside the `list` GenkeySecretHandling ships, the `includeIf` files (3.1, 3.2) | `keygen.py` (UniversalKey payload), `identity.py` (extended), `index.py` (its tables) | G0 | — |
 | **doctor** | `genkey doctor`, plain then `--universal` (3.5): the checks, the fix commands, fake trees in tests | `doctor.py`, `tests/test_doctor.py` | **now**: the plain depth needs no frozen interface but I2, which it proposes | G0 for I2; the identities API for `--universal` checks |
 | **config** | ssh aliases per account, `insteadOf`, migration of duplicate `Host` blocks (3.3); `gpg.format = ssh` (M5) | `sshconfig.py`, `gitconfig.py` | G0 | — |
 | **forge** | The forge client for `push-key` (3.4): GitHub first, scopes check, against a local fake HTTP server (no network in tests) | `forge.py`, `tests/test_forge.py` | **now**, on GitHub's documented API | the Codeberg check of D6, its first task; I1 for reading the token |

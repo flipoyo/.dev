@@ -4,6 +4,8 @@
 
 *Branch: HT-BETA*
 
+*Revised: 2026-12-20 — the pile is regrouped around DEV4's tickets (owner). What this plan needs first is now DEV4's own and comes before it: `HT-BETA_1-1_DEV4_GenkeySecretHandling` (the blob seal, `genkey identity list`) and `HT-BETA_1-2_DEV4_HostKeys` (the index file `<uid>.id.ukey`, and in it the `profile` field with `PROFILES` and `check_profile`, frozen there so that GitIdentities and this plan use one word). D4 is answered by that freeze; I1 becomes HostKeys' interface, which this plan extends to the crypt store; a new D8 asks the name of the option, since `create --profile` already names a part of a key name*
+
 > **The request — 2026-12-14, completed 2026-12-16** (short ticket `git-crypt-gpg`, from adminSys,
 > roadmap TowardsHTBS step 2, received by transfer on 2026-12-20; closed as
 > `archive/.closedUserTicket/20261220_git-crypt-gpg.md`, whose text is the request in full).
@@ -32,11 +34,12 @@ infrastructure, and a key comment can be edited by anyone.
 **Who it is for.** The lead and the orchestrator of `implement GitCryptGpg`, DEV4 in the roadmap
 TowardsHTBS (step 2, priority 2, no deadline), and the owner.
 
-**What you need to do with it.** Status in the roadmap: `ready`, nothing to wait for; it unblocks
-`identity-profiles` and `TowardsHtbsCheck`. Part A is free to start now. Part B's check by a host
+**What you need to do with it.** Status in the roadmap: `waiting` for DEV4's own earlier tickets,
+`HT-BETA_1-1_DEV4_GenkeySecretHandling` and the first wave of `HT-BETA_1-2_DEV4_HostKeys`; it
+unblocks `identity-profiles` and `TowardsHtbsCheck`. Part A needs only them. Part B's check by a host
 cannot be finished until atCGS's `htbs-on-atcgs` point 4 (DEV3, status `waiting`) decides how the
-profile is proven (D2); the flag, `--profile`, `list` and the migration are free to start. Answer
-§4 when `implement GitCryptGpg` starts.
+profile is proven (D2); the flag, its option (D8), `list` and the migration need only HostKeys.
+Answer §4 when `implement GitCryptGpg` starts.
 
 ```mermaid
 graph LR
@@ -59,8 +62,12 @@ graph LR
 
 - `gitcrypt.py`: symmetric mode only; the key sits in `.git/git-crypt/` until `crypt-lock`; sealed
   files stay in `~/.cgs/.ukey/` until removed by hand.
-- `keygen.py`: ssh keys with a comment; no profile field. GitIdentities (1-4) plans identities with
-  a profile (`pro`, `perso`, `company`): the two words must agree (D4).
+- `keygen.py`: ssh keys with a comment. `--profile` on `create` is a free part of the key name
+  (`id_ed25519_github_<host>_perso`), not a flag (D8).
+- After HostKeys (1-2): each key's index record has a `profile` field (`pro`, `perso`, absent for
+  unset), with `PROFILES` and `check_profile`, and nothing sets it. GitIdentities (1-3) gives an
+  identity a `kind` in the same words.
+- After GenkeySecretHandling (1-1): `genkey identity list`, which shows each key of an identity.
 - No GPG code.
 
 ## 2. The design
@@ -77,10 +84,11 @@ graph LR
    read it).
 
 **Part B, the id class.**
-1. A profile `pro` or `perso` stored with each key in the crypt store and the index file, never in
-   the UniversalKey bytes (atCGS's format).
-2. `genkey create --profile pro|perso`; `list` and the identity help show it; `genkey profile set
-   NAME pro|perso` gives it once to each older key.
+1. A profile `pro` or `perso` stored with each key: for an ssh key in HostKeys' index field, for a
+   git-crypt or GPG key in a new field of its crypt store record; never in the UniversalKey bytes
+   (atCGS's format).
+2. `genkey create` takes the flag (its option is D8); `list` and `genkey identity list` show it;
+   `genkey profile set NAME pro|perso` gives it once to each older key.
 3. The proof a host can check: an ssh certificate carrying the profile in a principal or an
    extension, or the profile published with the public key in atCGS's register (D2).
 
@@ -90,7 +98,7 @@ graph LR
 
 | Interface | Frozen | Who needs it |
 |---|---|---|
-| **I1 — profile** | `PROFILES = ("pro", "perso")`; `check_profile(p) -> str`; the stored field name | L2, L3, L4 |
+| **I1 — profile** | frozen by HostKeys: `PROFILES = ("pro", "perso")`, `check_profile(p) -> str`, the index field `profile`; frozen here: the crypt store record's `profile` field, `set_profile(kg, name, profile)` | L2, L3, L4 |
 | **I2 — gpg result** | `GpgKey(keyid, fingerprint, user)` and the functions of Part A 1 to 3 as signatures with `GpgError` | L1, L3 |
 
 ### 3.2 The lanes
@@ -100,10 +108,10 @@ files, the CHANGELOG heading, this ticket or the specs. `cli.py` has one owner (
 
 | Lane | Holds | Owns | Waits for |
 |---|---|---|---|
-| **Orchestrator** (not a lane) | G0: freezes I1 and I2; quotes each lane, then the whole; bumps; CHANGELOG; records; archives | specs, this ticket | §4 answered; D2 for the proof (L2 only) |
+| **Orchestrator** (not a lane) | Before G0: checks that GenkeySecretHandling and HostKeys' first wave have landed. G0: freezes I1's crypt store part and I2; quotes each lane, then the whole; bumps; CHANGELOG; records; archives | specs, this ticket | §4 answered; D2 for the proof (L2 only) |
 | **L1 gpg** | Part A 1 to 4 | new `src/sshKeyGen/gpg.py`, `src/sshKeyGen/gitcrypt.py`, new `tests/test_gpg.py`, `tests/test_gitcrypt_gpg.py` | G0 |
-| **L2 profile** | Part B 1 and 2: the field, `check_profile`, migration | `src/sshKeyGen/keygen.py`, `src/sshKeyGen/__init__.py`, new `tests/test_profile.py` | G0; GitIdentities' word for the profile (D4) |
-| **L3 cli** | `--profile`, `gpg-*`, `crypt-add-user`, `crypt-remove-user`, `crypt-migrate`, `crypt-users`, `profile set`, help, refusals before any write | `src/sshKeyGen/cli.py`, new `tests/test_cli_gpg.py` | G0; stubs on I1 and I2 |
+| **L2 profile** | Part B 1 and 2: setting the field in the index and the crypt store, `profile set`, the column of `identity list` | `src/sshKeyGen/keygen.py` (the crypt store record), `src/sshKeyGen/index.py` (setting only), `src/sshKeyGen/identity.py` (the column), new `tests/test_profile.py` | G0 |
+| **L3 cli** | the flag of D8, `gpg-*`, `crypt-add-user`, `crypt-remove-user`, `crypt-migrate`, `crypt-users`, `profile set`, help, refusals before any write | `src/sshKeyGen/cli.py`, `src/sshKeyGen/__init__.py`, new `tests/test_cli_gpg.py` | G0; stubs on I1 and I2 |
 | **L4 proof** | Part B 3, the host-checkable proof | new `src/sshKeyGen/proof.py`, new `tests/test_proof.py` | D2, and atCGS's decision in `htbs-on-atcgs` point 4 |
 | **L5 docs** | a card on GPG mode and a step on profiles; what is guaranteed | `TUTOS/`, `docs/`, `README.md`, CHANGELOG prose | G0 |
 
@@ -111,6 +119,7 @@ files, the CHANGELOG heading, this ticket or the specs. `cli.py` has one owner (
 
 | Step | What | Gate |
 |---|---|---|
+| **Before G0** | GenkeySecretHandling archived; HostKeys past its G1 | the blob seal, `identity list` and the index field in `HT-BETA` |
 | **G0** | Orchestrator, after §4 | I1 and I2 in AdditionalSpecs; `cgitsync status` errors=0 |
 | **W1** | L1, L2, L3, L5 at once | per lane: lint and its tests; GPG tests in a scratch `GNUPGHOME` |
 | **W2** | L4, after atCGS decides | its tests; the proof read by a stub gate |
@@ -123,10 +132,11 @@ files, the CHANGELOG heading, this ticket or the specs. `cli.py` has one owner (
 | D1 | Where a GPG secret key lives | in the sealed crypt store, never in the UniversalKey bytes (atCGS's format) |
 | D2 | The host-checkable proof of a profile | an ssh certificate with the profile as an extension; the register as fallback; decided with atCGS in `htbs-on-atcgs` point 4 |
 | D3 | The `id` flag on keys made before this class | `genkey profile set` once; unflagged keys listed as `unset`, refused by a gate that asks a profile |
-| D4 | The same word as GitIdentities' profile | one field `profile`, `pro` and `perso` here, `company` added by GitIdentities |
+| D4 | The same word as GitIdentities' profile | answered by the regrouping (owner, 2026-12-20): one field `profile`, frozen by HostKeys |
 | D5 | Removing a GPG user | rotate the key and re-encrypt, with a printed warning that old clones still hold the old key |
 | D6 | When to move the repositories of the proof of concept | after HTBS runs on HTB1 with the symmetric key, never before the owner says |
 | D7 | Release number | MINOR, numbered by the orchestrator at G1 |
+| D8 | The option that sets the flag, since `create --profile` already names a part of the key name: a new option (`--id pro\|perso`, the request's word for the class), or `--profile` setting the flag too when its value is `pro` or `perso` | a new option `--id`: no key name or existing command changes |
 
 ## 5. Acceptance
 
@@ -139,6 +149,7 @@ files, the CHANGELOG heading, this ticket or the specs. `cli.py` has one owner (
 
 ## 6. Out of scope
 
-- The secrets handling of `GenkeySecretHandling` (no file, no clipboard, relock, backup).
+- The secrets handling of `HT-BETA_1-1_DEV4_GenkeySecretHandling` (no file, no clipboard, relock,
+  backup), and the index file itself (`HT-BETA_1-2_DEV4_HostKeys`).
 - What a level opens on a host (adminSys's GateLevels) and atCGS's gate (`htbs-on-atcgs`).
 - Any change of the UniversalKey bytes.

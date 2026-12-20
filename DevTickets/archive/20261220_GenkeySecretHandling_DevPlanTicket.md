@@ -4,6 +4,8 @@
 
 *Branch: HT-BETA*
 
+> **Dropped — 2026-12-20, owner's decision.** Rewritten the same day as `HT-BETA_1-1_DEV4_GenkeySecretHandling`, rank 1-1, when the pile was regrouped around DEV4's tickets. WalletArchive, which this version waited for, is now its first wave; the backup archive is the wallet archive, of the whole store (owner); the identity help is `genkey identity list`, the first command of GitIdentities' family (owner).
+
 > **The request — 2026-12-16** (short ticket `genkey-secret-handling`, from adminSys, roadmap
 > TowardsHTBS step 1, received by transfer on 2026-12-20; closed as
 > `archive/.closedUserTicket/20261220_genkey-secret-handling.md`, whose text is the request in full).

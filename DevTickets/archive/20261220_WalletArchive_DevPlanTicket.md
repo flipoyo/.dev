@@ -4,6 +4,8 @@
 
 *Branch: HT-BETA*
 
+> **Dropped — 2026-12-20, owner's decision.** Merged, never built, into `HT-BETA_1-1_DEV4_GenkeySecretHandling`, when the pile was regrouped around DEV4's tickets. Its archive becomes that plan's one archive of the whole store (owner): `wallet push` and `pull` are `bck-up create --to-wallet` and `bck-up load --from-wallet`. The snap fix, the variable-size seal, the checks before any write and upload-before-delete carry over, with D1 to D4 as that plan's decisions.
+
 > **The request — 2026-12-18** (short ticket `wallet-push-failed`, now closed as
 > `archive/.closedUserTicket/20261218_wallet-push-failed.md`): the first real `genkey wallet push`
 > failed with `bw failed: Cannot find file at /tmp/genkey-wallet-…/<uid>.crypt.ukey`. *It should

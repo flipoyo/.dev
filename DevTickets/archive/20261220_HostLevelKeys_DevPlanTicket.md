@@ -4,6 +4,8 @@
 
 *Branch: HT-BETA*
 
+> **Dropped — 2026-12-20, owner's decision.** Merged, never built, into `HT-BETA_1-2_DEV4_HostKeys` with UkeyHostDeploy, when the pile was regrouped around DEV4's tickets. The keys per (server, level) and the one-key-one-name refusal carry over as that plan's second wave, which waits, as this plan did, for atCGS's spelling of the tokens; a level alias is now recorded in the index and written by `deploy`.
+
 *Revised: 2026-12-14 — GitCryptKeys is implemented first (rank 1-1, owner): this plan's tutorial becomes TUTOS/06 and its release 1.2.0. It starts from 1.1.0, whose server block can take `HostName`, `Port` and `User` from adminSys's inventory (`--hosts-file`, `--address`, `--port`); a level alias takes them the same way, and its I2 adds `level` beside GitCryptKeys' `address` and `port`*
 
 *Revised: 2026-12-15 — UkeyErgonomics (rank 1-2) is implemented first (owner): this plan becomes rank 1-3 and its release 1.3.0. The tutorials become lifecycle cards; this plan's tutorial is no longer a file of its own but a step *a key per level* in the card `TUTOS/04_servers.md`, written in UkeyErgonomics' card template and budget*
