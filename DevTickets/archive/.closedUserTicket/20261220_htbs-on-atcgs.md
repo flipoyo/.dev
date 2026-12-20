@@ -57,3 +57,5 @@ are cited.
   to give a USR on HTBS the USRX level of that twin only.
 - Point 3 runs after ht-synthcase-1 is resimulated on the GATE and graded (htbs-gated-release,
   point 2).
+
+*Transferred 2026-12-20 to atCGS: `cgs_HT-BETA`, `DevTickets/shortTickets/htbs-on-atcgs.md` (`transfer ticket`, from MetaDevSpace).*
