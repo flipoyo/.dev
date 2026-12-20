@@ -60,3 +60,5 @@ cawaqs's `HT-BETA` line (4.4.x) declares its whole toolchain in its own `pixi.to
 
 Waits for nothing. Point 5's run on HTB1 follows G3, like `0-5`. Unblocks the end of the `build`
 safety net on MOLO1 and HTB1, and a GD built the same way on both hosts.
+
+*Transferred 2026-12-20 to ht-synthcase-1: `MetaDevSpace_HT-BETA`, `DevTickets/hosted/ht-synthcase-1/shortTickets/synthcase-cawaqs-ht-beta.md` (`transfer ticket`, from MetaDevSpace).*
