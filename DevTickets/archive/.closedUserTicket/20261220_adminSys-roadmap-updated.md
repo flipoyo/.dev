@@ -1,0 +1,1 @@
+The roadmap was updated in adminSys. perform the ticket updates of every dependency and report at the end which ones must be locally thansformed into DevPlanTicket following the priority list that is in the roadmap  
