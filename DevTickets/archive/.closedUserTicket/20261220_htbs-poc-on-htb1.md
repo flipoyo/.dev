@@ -108,3 +108,5 @@ Point 1 waits for adminSys's HostLevels to freeze the table above with its exact
 G1). The run of record waits for HTB1's final layout (gate G3), and point 3 on MOLO1 waits for MOLO1
 to be installed (gate G4). Point 5 no longer waits: sshKeyGen's `git-crypt-keys` is implemented (sshKeyGen 1.1.0). On HTB1,
 its run of record also waits for G3, when the twin's account has its `~/.cgs/.ukey` place.
+
+*Transferred 2026-12-20 to HydrologicalTwinBetaSeries: `HydrologicalTwinBetaSeries_HT-BETA`, `DevTickets/shortTickets/htbs-poc-on-htb1.md` (`transfer ticket`, from MetaDevSpace).*
