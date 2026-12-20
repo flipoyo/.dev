@@ -48,3 +48,5 @@ administered by adminSys, in the atCGS ecosystem.
   GateLevels, which makes HTB1 a GATE: persons read from atCGS and ORX signed by the Owner.
 - Point 2 needs cawaqs reached from a DEVX session (atCGS's request `htbs-on-atcgs`, point 1).
 - Point 4 needs atCGS's step 7 (the same request, point 3).
+
+*Transferred 2026-12-20 to HydrologicalTwinBetaSeries: `HydrologicalTwinBetaSeries_HT-BETA`, `DevTickets/shortTickets/htbs-gated-release.md` (`transfer ticket`, from MetaDevSpace).*
