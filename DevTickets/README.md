@@ -14,7 +14,8 @@ protoTw's own work and the tickets of members that have no Operating Space yet.
 
 **Who it is for.** The owner, and the agent running `merge request`.
 
-**What you need to do with it.** To see what waits between Operating Spaces: `pixi run xos list`.
+**What you need to do with it.** To see what waits between Operating Spaces: `pixi run xos list`. To read
+the roadmap of the road, TowardsHTBS, which stays in adminSys: the links of §3, starting at its *Next up*.
 
 ## 1. Where the tickets sit
 
@@ -41,5 +42,17 @@ A ticket here is named `HT-BETA_<priority>-<rank>_<Name>_DevPlanTicket.md`: its 
 
 ## 3. Roadmaps
 
-None here. TowardsHTBS stays in adminSys (`pixi run xos roadmap TowardsHTBS`), with ORX the owner;
-`merge request ... following roadmap TowardsHTBS` updates its rows there, in adminSys's worktree.
+None here: a roadmap lives in the Operating Space that leads its goal, and MetaDevSpace reads it, never
+copies it. TowardsHTBS stays in adminSys, with ORX the owner; `merge request ... following roadmap
+TowardsHTBS` updates its rows there, in adminSys's worktree.
+
+**Read it from here.** Start at its *Next up* table: one line per role, saying what to do now.
+
+| Open it | Where |
+|---|---|
+| in the editor, once `pixi run xos open adminSys` has opened the worktree | [TowardsHTBS_Roadmap.md](../../../../.xos/.dev/adminSys/DevTickets/Roadmap/TowardsHTBS_Roadmap.md), and its past in [TowardsHTBS_Log.md](../../../../.xos/.dev/adminSys/DevTickets/Roadmap/TowardsHTBS_Log.md) |
+| in the browser, always (pushed state) | [adminSys_HT-BETA, TowardsHTBS_Roadmap.md](https://github.com/flipoyo/.dev/blob/adminSys_HT-BETA/DevTickets/Roadmap/TowardsHTBS_Roadmap.md) |
+| in the terminal | `pixi run xos roadmap TowardsHTBS` prints where it is and the `git show` that reads it |
+
+The first link is dead while the worktree is closed (`pixi run xos close adminSys`); the second reads what
+adminSys has pushed. A roadmap on another goal is found the same way: `pixi run xos roadmap <GOAL>`.
