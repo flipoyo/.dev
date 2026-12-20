@@ -8,7 +8,7 @@
 > It waits for four DEV2 plans: [HostLevels](../archive/20261214_HostLevels_DevPlanTicket.md),
 > [HostInventory](../archive/20261214_HostInventory_DevPlanTicket.md) and
 > [Molo1Takeover](../archive/20261216_Molo1Takeover_DevPlanTicket.md), archived, and
-> [Htb1Takeover](HT-BETA_1-6_DEV2_Htb1Takeover_DevPlanTicket.md), open. Its archiving is the gate
+> [Htb1Takeover](HT-BETA_1-3_DEV2_Htb1Takeover_DevPlanTicket.md), open. Its archiving is the gate
 > G6, which opens step 2. [HostTakeover](../archive/20261216_HostTakeover_DevPlanTicket.md) was
 > split into Molo1Takeover and Htb1Takeover on 2026-12-16.
 
@@ -30,7 +30,7 @@ can start on administered hosts.
 
 **Who it is for.** The owner, who holds ORX.
 
-**What you need to do with it.** Pile 1, rank 5. At each review, mark G2, G4 and G3 in the roadmap,
+**What you need to do with it.** Pile 1, rank 4, after the DEV2 work it checks. At each review, mark G2, G4 and G3 in the roadmap,
 in that order. Run §2 once Htb1Takeover is archived.
 
 ```mermaid
@@ -56,7 +56,7 @@ graph LR
 | **G1** data places frozen | HostLevels's F0 committed: AdditionalSpecs §8.13 (reached 2026-12-14) | HTBS's `htbs-poc-on-htb1` point 1, HostLevels wave A |
 | **G2** levels released | HostLevels archived (reached 2026-12-14) | Molo1Takeover |
 | **G4** MOLO1 administered | Molo1Takeover's Gate A (reached 2026-12-16) | ht-synthcase-1's `synthcase-molo1-cgs`; HTBS's `htbs-poc-on-htb1` point 3 on MOLO1 |
-| **G3** HTB1 administered in MOLO1's layout | Htb1Takeover archived: DEV2 has restructured HTB1 to MOLO1's layout, and MOLO1's deployment of ht-synthcase-1 (`1-1`) replays there by changing only the server's name; after G4 and `1-1`, before GD | `0-5 synthcase-split-twin`'s run on HTB1, `synthcase-poc-on-htb1` point 1, then the run of record of `htbs-poc-on-htb1`; §2 |
+| **G3** HTB1 administered in MOLO1's layout | Htb1Takeover archived: DEV2 has restructured HTB1 to MOLO1's layout, and MOLO1's deployment of ht-synthcase-1 (`SynthcaseMolo1Cgs`) replays there by changing only the server's name; after G4 and `SynthcaseMolo1Cgs`, before GD | `0-5 synthcase-split-twin`'s run on HTB1, `synthcase-poc-on-htb1` point 1, then the run of record of `htbs-poc-on-htb1`; §2 |
 | **G6** hosts administered | this ticket archived | step 2: GateLevels |
 
 ## 2. The check of step 1

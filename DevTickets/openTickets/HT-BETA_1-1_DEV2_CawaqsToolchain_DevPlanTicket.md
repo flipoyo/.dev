@@ -5,8 +5,8 @@
 *Branch: HT-BETA*
 
 > **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), step 1, role DEV2, held by the
-> owner (`asys`). Ranked 1-7, after Htb1Takeover in DEV2's order of work. Htb1Takeover is waiting
-> for `1-1`, so this plan is ready first and may run before it, as soon as D1 and D2 are answered.
+> owner (`asys`). Ranked 1-1, first in DEV2's order of work (re-ranked 2026-12-20 by the owner, from 1-7:
+> it is ready, and Htb1Takeover, now 1-3, waits for DEV1's `SynthcaseMolo1Cgs`). It runs as soon as D1 and D2 are answered.
 > It waits only for G4 (MOLO1 administered, reached 2026-12-16).
 
 > **From** the short ticket
@@ -24,7 +24,7 @@
 > - **cawaqs on its current line.** ht-synthcase-1 mounts cawaqs on `HT-BETA` (4.4.x), not on
 >   `C365` (3.65). That is the dependency ticket `0-6 synthcase-cawaqs-ht-beta`.
 > - **A README fix for cawaqs:** the dependency ticket `0-7 cawaqs-readme-toolchain`.
-> - **Rank 1-7**, after Htb1Takeover.
+> - **Rank 1-7**, after Htb1Takeover (re-ranked 1-1 on 2026-12-20, owner: the order of work).
 
 ## Abstract — read this first
 
@@ -40,7 +40,7 @@ host's compilers, and adminSys never installed any on a GATE. The fix comes in t
 **What this document is.** What was found (§1), the rule (§2), the acceptance (§3), the lanes (§4),
 the decisions for the owner (§5) and what stays out (§6).
 
-**Why it exists.** DEV1 is porting ht-synthcase-1 to MOLO1 now (`1-1`), and MOLO1 has no compiler.
+**Why it exists.** DEV1 is porting ht-synthcase-1 to MOLO1 now (`SynthcaseMolo1Cgs`), and MOLO1 has no compiler.
 The demonstration of 2027-01-06 (GD) computes on HTB1 and serves from MOLO1. The twin must build
 the same way on both hosts.
 
@@ -48,7 +48,7 @@ the same way on both hosts.
 `0-7` since 2026-12-18 (toolchain work moved from DEV1). DEV1, who is told before `0-6` reaches
 ht-synthcase-1. The agents of the `implement CawaqsToolchain` run.
 
-**What you need to do with it.** Pile 1, rank 7, ready. Answer D1 before wave 0 and D2 before
+**What you need to do with it.** Pile 1, rank 1, ready. Answer D1 before wave 0 and D2 before
 lane M. Transfer `0-6` and `0-7` (`transfer ticket`) when the owner chooses: nothing in this plan
 waits for them, only D1's ending of the safety net.
 
@@ -166,7 +166,7 @@ Asked with `AskUserQuestion` before the first edit of the lane or wave each one 
   - (b) also a trial build of cawaqs `HT-BETA` on MOLO1 with the host's compilers, in a scratch
     folder of the owner's, removed after.
 
-  *Recommendation: (a). Building the twin is DEV1's (`1-1`, `0-6`). cawaqs 4.4.1 states that any
+  *Recommendation: (a). Building the twin is DEV1's (`SynthcaseMolo1Cgs`, `0-6`). cawaqs 4.4.1 states that any
   gcc from 13 up compiles it, and Debian 13 ships gcc 14.* **Blocks:** lane M.
 
 ## 6. Out of scope

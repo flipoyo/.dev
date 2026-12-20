@@ -69,7 +69,7 @@ Step 0 is done in other Operating Spaces, which adminSys reaches only through
 
 **Who it is for.** The owner, who holds ORX. DEV1, whose evidence it quotes.
 
-**What you need to do with it.** Pile 1, rank 4. At each review, mark G1, G3, GD and G5 in the
+**What you need to do with it.** Pile 1, rank 5, last: it checks step 0 after GD. At each review, mark G1, G3, GD and G5 in the
 roadmap. Run §1 line 0 at GD, on 2027-01-06, and the rest once `synthcase-poc-on-htb1` and
 `htbs-poc-on-htb1` are reported done.
 

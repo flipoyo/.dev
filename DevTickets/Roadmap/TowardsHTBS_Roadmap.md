@@ -12,9 +12,9 @@ then DEV1 `SynthcaseSplitTwin`.
 
 | Role | Do now | Then | Not yet |
 |---|---|---|---|
-| **ORX** | No transfer left: every request is a plan or a short ticket in its receiver (2026-12-20). Open questions ahead (§7 points 2, 23, 24) | Answer RolesClarification's D2 (§7 point 2); hold G3 when Htb1Takeover is archived | GD, PocCheck, HostAdminCheck, TowardsHtbsCheck |
+| **ORX** | No transfer left: every request is a plan or a short ticket in its receiver (2026-12-20). Open questions ahead (§7 points 2, 23, 24) | Answer RolesClarification's D2 (§7 point 2); hold G3 when Htb1Takeover is archived | HostAdminCheck (1-4), PocCheck (1-5), GD, TowardsHtbsCheck (2-2) |
 | **DEV1** | `HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs`: port to MOLO1 what ran on HTB1. It unblocks everyone else. Still to plan, in HTBS: `htbs-gated-release` (cut in two by `htbs-gated-release-split`) and `htbs-poc-on-htb1` | `HT-BETA_1-3_DEV1_SynthcaseSplitTwin` (needs G3, CawaqsToolchain, `HT-BETA_1-4_DEV2_SynthcaseCawaqsHtBeta`, split-twin-hosts) | `1-2` (G3), `htbs-poc-on-htb1` (GD, G3), `htbs-gated-release` parts A and B |
-| **DEV2** | Plan written and ready: `CawaqsToolchain`, `split-twin-hosts`, then `HT-BETA_1-4_DEV2_SynthcaseCawaqsHtBeta` and `HT-BETA_1-1_DEV2_CawaqsReadmeToolchain` (the first three feed GD) | `Htb1Takeover` as soon as DEV1 finishes `1-1`; archiving it reaches G3; then `synthcase-docs` | `GateLevels`, `identity-profiles` (step 2) |
+| **DEV2** | In adminSys's rank order: CawaqsToolchain (1-1), SplitTwinHosts (1-2, answer its D1 to D4 first). Elsewhere, ready: `HT-BETA_1-4_DEV2_SynthcaseCawaqsHtBeta` (ht-synthcase-1) and `HT-BETA_1-1_DEV2_CawaqsReadmeToolchain` (cawaqs). All but the last feed GD | Htb1Takeover (1-3) as soon as DEV1 finishes `SynthcaseMolo1Cgs`; archiving Htb1Takeover reaches G3; then `synthcase-docs` | GateLevels (2-1), `identity-profiles` (step 2) |
 | **DEV3** | Plans written and ready, step 2, no deadline: `RolesClarification`, `omniscience-identities-main`, `HT-BETA_2-13_DEV3_InclusionProofForVerify` (point 1) | `HT-BETA_2-1_HtbsOnAtcgs` (written, waiting) once RolesClarification, `HT-BETA_2-13_DEV3_InclusionProofForVerify`, `htbs-gated-release` part A and `HT-BETA_2-1_DEV4_GitCryptGpg` point 2 are done | everything else |
 | **DEV4** | Plans written and ready: `HT-BETA_1-5_DEV4_GenkeySecretHandling` (step 1); `HT-BETA_2-1_DEV4_GitCryptGpg` (step 2, no deadline) | `HostLevelKeys` after G7 | — |
 
@@ -45,7 +45,7 @@ plans hosted in ht-synthcase-1.
 
 **What you need to do with it.** Start only a `ready` ticket (§3).
 - **DEV1:** HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs, then HT-BETA_1-3_DEV1_SynthcaseSplitTwin.
-- **DEV2:** CawaqsToolchain and split-twin-hosts now; Htb1Takeover after DEV1's first plan.
+- **DEV2:** CawaqsToolchain and SplitTwinHosts now; Htb1Takeover after DEV1's first plan.
 - **DEV3, DEV4:** the `ready` rows of atCGS, ComplexGitSync and sshKeyGen.
 - **ORX:** the gates (§4), the checks, and the open points (§7).
 
@@ -60,7 +60,7 @@ graph TD
     subgraph ADM["adminSys (DEV2, ORX)"]
         HB["Htb1Takeover"]
         CT["CawaqsToolchain"]
-        STH["split-twin-hosts"]
+        STH["SplitTwinHosts"]
         SD["synthcase-docs"]
         PC["PocCheck"]
         HC["HostAdminCheck"]
@@ -208,19 +208,19 @@ One table per Operating Space, in the order of the critical path. Columns: **Ste
 |---|---|---|---|---|---|---|---|
 | 1 | HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs | plan | DEV1 | ready | — | Htb1Takeover; HT-BETA_1-3_DEV1_SynthcaseSplitTwin; synthcase-docs | Port to MOLO1 what ran on HTB1: branch `MOLO1`, deploying the twin as its account; HTB1 replays it by changing only the server name |
 | 0 | HT-BETA_1-2_DEV1_SynthcasePocOnHtb1 | plan | DEV1 | waiting | G3 | `htbs-poc-on-htb1`; PocCheck | Point 1: final layout and the twin's account on HTB1; point 3: the `ext*` keys of the gis repository. Tests 10 and 11 did the rest |
-| 0 | HT-BETA_1-3_DEV1_SynthcaseSplitTwin | plan | DEV1 | waiting | HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs; G3; CawaqsToolchain; HT-BETA_1-4_DEV2_SynthcaseCawaqsHtBeta; split-twin-hosts | GD; PocCheck | Infrastructure `.cgs` of the split twin: private data in `HTB1:/var` held by ORX, public data and the `.bin` on MOLO1, a spooled USRX request |
+| 0 | HT-BETA_1-3_DEV1_SynthcaseSplitTwin | plan | DEV1 | waiting | HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs; G3; CawaqsToolchain; HT-BETA_1-4_DEV2_SynthcaseCawaqsHtBeta; SplitTwinHosts | GD; PocCheck | Infrastructure `.cgs` of the split twin: private data in `HTB1:/var` held by ORX, public data and the `.bin` on MOLO1, a spooled USRX request |
 | 0 | HT-BETA_1-4_DEV2_SynthcaseCawaqsHtBeta | plan | DEV2 | ready | — | HT-BETA_1-3_DEV1_SynthcaseSplitTwin; CawaqsToolchain | cawaqs `HT-BETA` built by pixi, not `C365`; the inputs ported. Point 7 asks DEV1 to fold HT-BETA_1-2 into HT-BETA_1-3 |
 
 ### adminSys (here) — `.agent/.local/.dev/DevTickets/`, `openTickets/` and `shortTickets/`
 
 | Step | Ticket | Kind | Role | Status | Waits for | Unblocks | Needs |
 |---|---|---|---|---|---|---|---|
-| 1 | [Htb1Takeover](../openTickets/HT-BETA_1-6_DEV2_Htb1Takeover_DevPlanTicket.md) | plan | DEV2 | waiting | HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs | G3; HostAdminCheck | HTB1 saved, then restructured to MOLO1's layout so the MOLO1 deployment replays there. Read its *Proved on MOLO1* first; AlmaLinux not run yet |
-| 1 | [CawaqsToolchain](../openTickets/HT-BETA_1-7_DEV2_CawaqsToolchain_DevPlanTicket.md) | plan | DEV2 | ready | — | HT-BETA_1-3_DEV1_SynthcaseSplitTwin | The `build` role on MOLO1, GD's safety net; AdditionalSpecs §8.13.2: a twin builds from its pixi environment |
-| 1 | [split-twin-hosts](../shortTickets/split-twin-hosts.md) | short | DEV2 | ready | — | HT-BETA_1-3_DEV1_SynthcaseSplitTwin | AdditionalSpecs §8.13 for one twin on two hosts: what runs as whom, which keys pass between the twin's accounts |
+| 1 | [CawaqsToolchain](../openTickets/HT-BETA_1-1_DEV2_CawaqsToolchain_DevPlanTicket.md) | plan | DEV2 | ready | — | HT-BETA_1-3_DEV1_SynthcaseSplitTwin | The `build` role on MOLO1, GD's safety net; AdditionalSpecs §8.13.2: a twin builds from its pixi environment |
+| 1 | [SplitTwinHosts](../openTickets/HT-BETA_1-2_DEV2_SplitTwinHosts_DevPlanTicket.md) | plan | DEV2 | ready | — | HT-BETA_1-3_DEV1_SynthcaseSplitTwin | AdditionalSpecs §8.13.8 for one twin on two hosts, spec only: what runs as whom, the key between the twin's accounts and its direction (D1), HTB1's temporary writes (D2, D3), the HTAS account on MOLO1 (D4) |
+| 1 | [Htb1Takeover](../openTickets/HT-BETA_1-3_DEV2_Htb1Takeover_DevPlanTicket.md) | plan | DEV2 | waiting | HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs | G3; HostAdminCheck | HTB1 saved, then restructured to MOLO1's layout so the MOLO1 deployment replays there. Read its *Proved on MOLO1* first; AlmaLinux not run yet |
 | 1 | [synthcase-docs](../shortTickets/synthcase-docs.md) | short | DEV2 | waiting | HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs | — | The worked example of ht-synthcase-1 in `docs/06`; `TUTOS` step 6 checked on a real twin |
-| 1 | [HostAdminCheck](../openTickets/HT-BETA_1-5_ORX_HostAdminCheck_DevPlanTicket.md) | check | ORX | waiting | Htb1Takeover | G6 | The check of step 1 |
-| 0 | [PocCheck](../openTickets/HT-BETA_1-4_ORX_PocCheck_DevPlanTicket.md) | check | ORX | waiting | GD; G3; HT-BETA_1-2_DEV1_SynthcasePocOnHtb1; `htbs-poc-on-htb1` | G5 | The check of step 0, GD as its line 0 |
+| 1 | [HostAdminCheck](../openTickets/HT-BETA_1-4_ORX_HostAdminCheck_DevPlanTicket.md) | check | ORX | waiting | Htb1Takeover | G6 | The check of step 1 |
+| 0 | [PocCheck](../openTickets/HT-BETA_1-5_ORX_PocCheck_DevPlanTicket.md) | check | ORX | waiting | GD; G3; HT-BETA_1-2_DEV1_SynthcasePocOnHtb1; `htbs-poc-on-htb1` | G5 | The check of step 0, GD as its line 0 |
 | 2 | [GateLevels](../openTickets/HT-BETA_2-1_DEV2_GateLevels_DevPlanTicket.md) | plan | DEV2 | waiting | G6; G7; HostLevelKeys; omniscience-identities-main | G8 | Persons read from atCGS, ORX signed, the operator's level (steps 1 and 4 of atCGS's note) |
 | 2 | [identity-profiles](../shortTickets/identity-profiles.md) | short | DEV2 | waiting | G6; `HT-BETA_2-1_DEV4_GitCryptGpg`; `HT-BETA_2-1_HtbsOnAtcgs` | TowardsHtbsCheck | A host and its twins admit `pro`, `perso`, both or a custom set; `asys` installs only admitted keys. Part of GateLevels or its own plan |
 | 2 | [TowardsHtbsCheck](../openTickets/HT-BETA_2-2_ORX_TowardsHtbsCheck_DevPlanTicket.md) | check | ORX | waiting | every other row | the goal | The check of the goal |
@@ -313,7 +313,7 @@ and TowardsHtbsCheck §1 (G7 to G10).
 | HTB1 itself | DEV1 (HTAS, tests, HTBS, DVC), DEV2 (`asys`, from Htb1Takeover), ORX (`/var/twin/<account>`) | ORX | no `asys apply` before Htb1Takeover; DEV2 saves HTB1 first; DEV1 told before the first apply |
 | MOLO1 itself | DEV2 (`asys`), DEV1 (branch `MOLO1`) | ORX, DEV1 | free to break until step 0 runs there; from G4 a change of its places is told to DEV1 |
 | ht-synthcase-1's branch `MOLO1` | DEV1, in its own Operating Space | DEV2 | never written from this tree; between hosts only the server name changes |
-| The twin across two hosts (AdditionalSpecs §8.13.2) | DEV1 (infrastructure `.cgs`), DEV2 (split-twin-hosts) | ORX, DEV1 | private data only in `HTB1:/var`; temporary writes in `HTB1:/data`; hypercubes in RAM; `.bin` on MOLO1, DEVX only |
+| The twin across two hosts (AdditionalSpecs §8.13.2) | DEV1 (infrastructure `.cgs`), DEV2 (SplitTwinHosts, §8.13.8) | ORX, DEV1 | private data only in `HTB1:/var`; temporary writes in `HTB1:/data`; hypercubes in RAM; `.bin` on MOLO1, DEVX only |
 | The HTAS server on a host | DEV1 | DEV1, DEV2 | files in the three places of AdditionalSpecs §8.13; bound to `127.0.0.1` behind SSH; DEVX restarts it on each release |
 | HTBS's `.cgs` files | DEV1 | DEV2 | one ticket at a time: `htbs-poc-on-htb1`, then `htbs-gated-release` part A, then part B |
 | Secrets repository and its format (AdditionalSpecs §8.15) | DEV2 | DEV4, ORX | git-crypt; an address never in clear in a tracked file; genkey writes the SSH `Host` block |
@@ -398,7 +398,7 @@ the same number, with its date. The history of this roadmap is in the Log §1.
 22. **Open for the split twin** (2026-12-18). Where the serving HTAS on MOLO1 puts its `temp_directory`, and where
     the public inputs sit on MOLO1: open in HT-BETA_1-3_DEV1_SynthcaseSplitTwin. Who runs the replay of the MOLO1
     deployment on HTB1: open in Htb1Takeover §4. Whether the run's outputs and the DVC cache count as temporary
-    writes until the push, and which account runs HTAS on MOLO1 (so who writes under mode `2770`): in split-twin-hosts.
+    writes until the push, and which account runs HTAS on MOLO1 (so who writes under mode `2770`): SplitTwinHosts D3 and D4.
     Closed by HT-BETA_1-3_DEV1_SynthcaseSplitTwin.
 
 23. **A cycle that may come back** (2026-12-20). HT-BETA_2-1_HtbsOnAtcgs, its D3, notes that its point 3 (a graded

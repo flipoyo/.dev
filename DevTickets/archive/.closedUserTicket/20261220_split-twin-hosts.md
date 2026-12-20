@@ -43,3 +43,5 @@ What §8.13 must say:
 
 The work in ht-synthcase-1 (the infrastructure `.cgs`, the spool of requests) is DEV1's `0-5
 synthcase-split-twin`. This ticket is only adminSys's rule for it.
+
+Planned on 2026-12-20 as [SplitTwinHosts](../../openTickets/HT-BETA_1-2_DEV2_SplitTwinHosts_DevPlanTicket.md) (owner: spec only, rank 1-2).
