@@ -11,15 +11,21 @@ naming it is canonical, and only it is listed, scanned and given a worktree; the
     pixi run xos list                             every dependency ticket waiting in every OSp
     pixi run xos roadmap GOAL                     where DevTickets/Roadmap/GOAL_Roadmap.md lives
     pixi run xos open OSP [--repo .dev]           a worktree of OSP's planning branch, to read and write it
-    pixi run xos status                           the open worktrees, and what each holds uncommitted
+    pixi run xos status                           the open worktrees, then every Operating Space: is all committed and pushed?
+    pixi run xos commit OSP -m MSG [--push] [--dry-run]
+                                                  commit everything OSP holds in the tree, with one checked message
     pixi run xos close OSP [--repo .dev]          remove a worktree (refused while it holds changes)
-    pixi run xos transfer FROM TO NAME [--apply]  `transfer ticket` (AgentConduct §4.4) of one ticket
+    pixi run xos transfer FROM TO NAME [--apply [--commit -m MSG [--push]]]
+                                                  `transfer ticket` (AgentConduct §4.4) of one ticket
     pixi run xos members status|pull|push         every member on <line>: its state, `pull --ff-only`, push
     pixi run xos members pull --rebase [M ...]    replay the members' unpushed commits on top of origin's <line>
-    pixi run xos members commit -m MSG [M ...]    commit what changed in the members named (default: every dirty one)
+    pixi run xos members commit -m MSG [M ...]    DEPRECATED, replaced by `xos commit OSP`; removed in the next minor version
 
-Apart from `members commit` and `members push`, which the owner runs, it never commits and never pushes. It is the tool the owner
-command ``merge request`` calls (.localSpec AgenticManifest, .claude CLAUDE.md); the judgement stays the agent's.
+Apart from `commit`, `transfer --commit`, `members push` and `--push`, which the owner runs (`--push` only on the owner's word),
+it never commits and never pushes. `commit` refuses before writing when a check fails: space, branch, no rebase or merge in
+progress, message (``<project>-<version> ``, no quote, backtick or $, three lines at most), tree integrity
+(.localSpec MetaDevSpace.md §2.1). Exit codes: 0 done, 1 refused or stopped (or, for `status`, something left), 2 usage.
+It is the tool the owner command ``merge request`` calls (.localSpec AgenticManifest, .claude CLAUDE.md); the judgement stays the agent's.
 """
 
 from __future__ import annotations
@@ -27,9 +33,11 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import re
+import shutil
 import subprocess
 import sys
 import tomllib
+from dataclasses import dataclass
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -37,7 +45,7 @@ CONFIG = HERE / "xos.toml"
 REPOS = (".dev", ".localSpec", ".claude")
 RANK_PREFIX = re.compile(r"^\d+-\d+_")
 
-__version__ = "0.4.0"  # MetaDevSpace's release version, mirrored from pixi.toml by `pixi run bump-version`
+__version__ = "0.5.0"  # MetaDevSpace's release version, mirrored from pixi.toml by `pixi run bump-version`
 
 
 def find_root(start: Path) -> Path:
@@ -88,6 +96,30 @@ class Spaces:
             return self.self_branch
         sys.exit(f"xos: '{osp}' is in neither [spaces] nor [hosted] of {CONFIG.name}: never guessed (AgentConduct §4.4 "
                  f"step 2). Ask the owner which Operating Space it is, and add it there.")
+
+    def member(self, key: str) -> Path | None:
+        """The clone of the member *key* on the line (a [spaces] key, written or not by cgitsync), or None."""
+        cgs = tomllib.loads((self.root / ".config" / "protoTw.cgs").read_text(encoding="utf-8"))
+        for e in cgs["repos"]:
+            if e.get("relative_path") == key and e.get("private") and e.get("default_branch") == self.line:
+                return self.root / key if (self.root / key / ".git").exists() else None
+        return None
+
+    def project(self, osp: str) -> str:
+        """The project name of *osp* in a commit message: its [spaces] value, MetaDevSpace's own otherwise."""
+        return self.spaces.get(self.canonical(osp), "MetaDevSpace")
+
+    def version(self, osp: str) -> str | None:
+        """The version of *osp*'s member pixi.toml ([workspace], else [project]), the root's for MetaDevSpace; None if unreadable."""
+        folder = self.member(self.canonical(osp)) if self.canonical(osp) in self.spaces else self.root
+        try:
+            cfg = tomllib.loads((folder / "pixi.toml").read_text(encoding="utf-8"))
+        except (OSError, tomllib.TOMLDecodeError, TypeError):
+            return None
+        return next((str(cfg[k]["version"]) for k in ("workspace", "project") if isinstance(cfg.get(k), dict) and cfg[k].get("version")), None)
+
+    def label(self, path: Path) -> str:
+        return "." if path == self.root else str(path.relative_to(self.root))
 
     def short_dir(self, osp: str) -> str:
         return f"{self.hosted[osp]}/shortTickets" if osp in self.hosted else "DevTickets/shortTickets"
@@ -171,7 +203,7 @@ def cmd_open(s: Spaces, a: argparse.Namespace) -> None:
     print(s.worktree(a.osp, a.repo))
 
 
-def cmd_status(s: Spaces, _: argparse.Namespace) -> None:
+def cmd_status(s: Spaces, _: argparse.Namespace) -> int:
     for repo in REPOS:
         base = s.root / ".xos" / repo
         mounted = [s.mount(repo)] if s.mount(repo).is_dir() else []
@@ -183,6 +215,25 @@ def cmd_status(s: Spaces, _: argparse.Namespace) -> None:
                 label += f" (also {', '.join(s.aliases(path.name))})"
             print(f"{label}: {git(path, 'branch', '--show-current').strip()}, {ahead} unpushed commit(s)"
                   + (f"\n{dirty}" if dirty else ", clean"))
+    left = []
+    for osp in ["MetaDevSpace", *s.canonical_spaces()]:
+        repos = space_repos(s, osp)
+        if not repos:
+            continue
+        print(f"\n{osp}")
+        space_left = False
+        for r in repos:
+            branch = git(r.path, "branch", "--show-current").strip()
+            git(r.path, "fetch", "-q", "origin", branch, check=False)
+            changed = len(git(r.path, "status", "--porcelain").splitlines())
+            counts = git(r.path, "rev-list", "--left-right", "--count", f"HEAD...origin/{branch}", check=False).split()
+            push, pull = (int(counts[0]), int(counts[1])) if len(counts) == 2 else (0, 0)
+            print(f"  {r.label:<40}{branch:<40}{changed} changed file(s), {push} to push, {pull} to pull")
+            space_left = space_left or bool(changed or push or pull)
+        if space_left:
+            left.append(osp)
+    print(f"\neverything committed and pushed: {'no (' + ', '.join(left) + ')' if left else 'yes'}")
+    return 1 if left else 0
 
 
 def cmd_close(s: Spaces, a: argparse.Namespace) -> None:
@@ -195,7 +246,7 @@ def cmd_close(s: Spaces, a: argparse.Namespace) -> None:
     print(f"removed {path}")
 
 
-def cmd_transfer(s: Spaces, a: argparse.Namespace) -> None:
+def cmd_transfer(s: Spaces, a: argparse.Namespace) -> int:
     """AgentConduct §4.4 `transfer ticket`, steps 2 to 5, for one ticket: copy unchanged, close on the sending side."""
     s.fetch()
     src_branch, dst_branch = s.branch(a.source), s.branch(a.target)
@@ -211,12 +262,32 @@ def cmd_transfer(s: Spaces, a: argparse.Namespace) -> None:
           f"\n  to   {a.target} ({dst_branch}): {dst_rel}")
     if s.remote_has(".dev", dst_branch) and git(s.mount(".dev"), "ls-tree", "--name-only", f"origin/{dst_branch}", dst_rel).strip():
         sys.exit(f"xos: {dst_rel} already exists on origin/{dst_branch}: stopped, ask the owner (AgentConduct §4.4 step 3)")
+    project, version = s.project(a.target), s.version(a.target)
+    if a.commit:  # the receiver's project and version head the one message (2.1.6)
+        reason = check_message(a.message, project, version)
+        if reason:
+            print(f"refused: message: {reason}", file=sys.stderr)
+            return 1
     if not a.apply:
         print("\ndry run: nothing written. Again with --apply to write it in the two worktrees.")
-        return
+        return 0
     src, dst = s.worktree(a.source), s.worktree(a.target)
     if src == dst and src_branch != dst_branch:
         sys.exit("xos: internal error, one worktree for two branches")
+    if a.commit:  # every check before any write
+        refusals = []
+        for path, branch in dict.fromkeys([(src, src_branch), (dst, dst_branch)]):
+            on = git(path, "branch", "--show-current").strip()
+            if on != branch:
+                refusals.append(f"refused: {s.label(path)}: branch: on {on}, expected {branch}")
+            elif rebase_in_progress(path):
+                refusals.append(f"refused: {s.label(path)}: in progress: a rebase or a merge is under way")
+        if not refusals:
+            refusals = [f"refused: {s.label(p)}: integrity: {why}" for p in dict.fromkeys([src, dst])
+                        if (why := integrity_problem(s, p))]
+        if refusals:
+            print("\n".join(refusals), file=sys.stderr)
+            return 1
     (dst / dst_rel).parent.mkdir(parents=True, exist_ok=True)
     (dst / dst_rel).write_bytes((src / src_rel).read_bytes())  # unchanged
     git(dst, "add", dst_rel)
@@ -226,10 +297,25 @@ def cmd_transfer(s: Spaces, a: argparse.Namespace) -> None:
         fh.write(f"\n*Transferred {today:%Y-%m-%d} to {a.target}: `{dst_branch}`, `{dst_rel}` "
                  f"(`transfer ticket`, from MetaDevSpace).*\n")
     git(src, "add", closed_rel)
-    msg = f"<{a.source}-x.y.z> transfer ticket {name.removesuffix('.md')} to {a.target}"
-    print(f"\nwritten, staged, NOT committed. On the owner's word, one message for both sides (AgentConduct §4.4 step 5):")
-    for path, branch in dict.fromkeys([(src, src_branch), (dst, dst_branch)]):
-        print(f"  git -C {path} commit -m \"{msg}\" && git -C {path} push origin {branch}")
+    sides: dict[tuple[Path, str], list[str]] = {}
+    sides.setdefault((src, src_branch), []).extend([src_rel, closed_rel])
+    sides.setdefault((dst, dst_branch), []).append(dst_rel)
+    if not a.commit:
+        msg = f"{project}-{version} transfer ticket {name.removesuffix('.md')} to {a.target}" if version else None
+        print("\nwritten, staged, NOT committed. On the owner's word, one message for both sides (AgentConduct §4.4 step 5), "
+              "or `xos transfer ... --apply --commit -m MSG`:" if msg else
+              f"\nwritten, staged, NOT committed. {a.target} has no member to read a version from: write the one message "
+              "yourself (AgentConduct §4.4 step 5), or use `xos commit` once it is mounted. Commit only the transfer's own paths:")
+        for (path, branch), paths in sides.items():
+            only = " ".join(paths)
+            print(f"  git -C {path} commit -m \"{msg or '<message>'}\" -- {only} && git -C {path} push origin {branch}")
+        return 0
+    for (path, branch), paths in sides.items():
+        git(path, "commit", "-q", "-m", a.message, "--", *paths)
+        print(f"{s.label(path)}: committed {git(path, 'rev-parse', '--short', 'HEAD').strip()} on {branch}")
+    if a.push:
+        return 0 if all([push_repo(s, path, branch, s.label(path)) for path, branch in sides]) else 1
+    return 0
 
 
 def members(s: Spaces) -> list[Path]:
@@ -260,35 +346,190 @@ def rebase_in_progress(m: Path) -> bool:
     return any((gitdir / name).exists() for name in ("rebase-merge", "rebase-apply", "MERGE_HEAD"))
 
 
-def pull_rebase(s: Spaces, m: Path) -> bool:
-    """Replay *m*'s commits not yet on origin's line on top of it; on a conflict, abort and leave *m* as it was.
+def pull_rebase(s: Spaces, m: Path, branch: str | None = None, label: str | None = None, *, quiet: bool = False,
+                exact: bool = False) -> bool:
+    """Replay *m*'s commits not yet on origin's *branch* (default: the line) on top of it; on a conflict, abort.
 
-    Only commits that were never pushed move (``git pull --rebase`` replays what the upstream lacks); uncommitted
-    changes are set aside and put back (``--autostash``). A conflict is never settled here: the rebase is aborted, the
-    member is back where it was, and the files in conflict are named for the owner.
+    Works on any repository and branch: a member on the line, or a worktree on its planning branch. Only commits that
+    were never pushed move (``git pull --rebase`` replays what the upstream lacks); uncommitted changes are set aside
+    and put back (``--autostash``). A conflict is never settled here: the rebase is aborted, *m* is back where it was,
+    and the files in conflict are named for the owner. *quiet* mutes the success lines, *exact* prints the conflict line
+    of MetaDevSpace.md 2.1.4 and then the files on a line of their own.
     """
+    branch, label = branch or s.line, label or m.name
     if rebase_in_progress(m):
-        print(f"{m.name}: a rebase or a merge is already in progress: nothing done, settle it by hand")
+        print(f"{label}: a rebase or a merge is already in progress: nothing done, settle it by hand")
         return False
-    git(m, "fetch", "-q", "origin", s.line)
-    local, incoming = git(m, "rev-list", "--left-right", "--count", f"HEAD...origin/{s.line}").split()
+    git(m, "fetch", "-q", "origin", branch)
+    local, incoming = git(m, "rev-list", "--left-right", "--count", f"HEAD...origin/{branch}").split()
     if incoming == "0":
-        print(f"{m.name}: up to date ({local} commit(s) to push)")
+        if not quiet:
+            print(f"{label}: up to date ({local} commit(s) to push)")
         return True
-    done = subprocess.run(["git", "-C", str(m), "pull", "--rebase", "--autostash", "-q", "origin", s.line],
+    done = subprocess.run(["git", "-C", str(m), "pull", "--rebase", "--autostash", "-q", "origin", branch],
                           capture_output=True, text=True)
     if done.returncode == 0:
-        print(f"{m.name}: {incoming} commit(s) from origin taken, {local} local commit(s) replayed on top")
+        if not quiet:
+            print(f"{label}: {incoming} commit(s) from origin taken, {local} local commit(s) replayed on top")
         return True
     conflicts = git(m, "diff", "--name-only", "--diff-filter=U", check=False).split()
     if rebase_in_progress(m):
         git(m, "rebase", "--abort", check=False)
     named = f" in {', '.join(conflicts)}" if conflicts else f": {done.stderr.strip().splitlines()[-1] if done.stderr.strip() else 'git failed'}"
-    print(f"{m.name}: conflict with origin{named}. Rebase aborted, {m.name} is as it was: settle it by hand")
+    if exact:
+        print(f"{label}: conflict with origin. Rebase aborted, {label} is as it was: settle it by hand")
+        print(f"  {named.lstrip(': ') if not conflicts else 'in conflict: ' + ', '.join(conflicts)}")
+    else:
+        print(f"{label}: conflict with origin{named}. Rebase aborted, {label} is as it was: settle it by hand")
     return False
 
 
+@dataclass
+class Repo:
+    """One repository an `xos commit` or `xos status` call reaches: where, how it is named, and its expected branch."""
+    path: Path
+    label: str
+    branch: str | None  # None: no branch check of xos's own (cgitsync's)
+
+
+def space_repos(s: Spaces, osp: str) -> list[Repo]:
+    """The repositories of Operating Space *osp* that exist in the tree (MetaDevSpace.md 2.1.1), from xos.toml and the .cgs."""
+    if osp in ("MetaDevSpace", "protoTw"):
+        paths = [s.root, *(s.mount(r) for r in REPOS), s.root / ".omniscience"]
+        return [Repo(p, s.label(p), None) for p in paths if (p / ".git").exists()]
+    canon = s.canonical(osp)
+    found = [Repo(m, s.label(m), s.line) for m in [s.member(canon)] if m]
+    for repo in REPOS:
+        wt = s.root / ".xos" / repo / canon
+        if (wt / ".git").exists():
+            found.append(Repo(wt, s.label(wt), f"{s.spaces[canon]}_{s.line}"))
+    return found
+
+
+def check_message(message: str | None, project: str, version: str | None) -> str | None:
+    """Why *message* breaks AgentConduct §4.4 step 8 (MetaDevSpace.md 2.1.2 check 4), or None. One check, shared."""
+    if not message:
+        return "needs -m MESSAGE"
+    if re.search(r"['\"`$]", message):
+        return "holds a quote, a backtick or a $"
+    if len(message.strip("\n").splitlines()) > 3:
+        return "has more than three lines"
+    if version is None:
+        return f"no readable version for {project}: its pixi.toml has no [workspace] or [project] version"
+    if not message.startswith(f"{project}-{version} "):
+        return f"must start with '{project}-{version} ' (project, version of its pixi.toml, one space)"
+    return None
+
+
+def integrity_problem(s: Spaces, path: Path) -> str | None:
+    """The first line tree_integrity.py (AgentConduct §4.5) says against *path*, or None when it passes."""
+    script = s.root / ".agent" / ".distant" / "dev-sync" / "scripts" / "tree_integrity.py"
+    done = subprocess.run([sys.executable, "-I", str(script), "--repo", str(path)], capture_output=True, text=True)
+    if done.returncode == 0:
+        return None
+    return (done.stdout.strip() or done.stderr.strip() or "tree_integrity.py failed").splitlines()[0]
+
+
+def push_repo(s: Spaces, path: Path, branch: str, label: str) -> bool:
+    """`--push` for one repository: pull --rebase on its branch, then push it there. False if it stopped."""
+    git(path, "fetch", "-q", "origin", branch, check=False)
+    known = bool(git(path, "rev-parse", "--verify", "-q", f"refs/remotes/origin/{branch}", check=False).strip())
+    if known and not pull_rebase(s, path, branch, label, quiet=True, exact=True):
+        return False
+    ahead = int(git(path, "rev-list", "--count", f"origin/{branch}..HEAD" if known else "HEAD").strip())
+    if not ahead:
+        print(f"{label}: nothing to push")
+        return True
+    done = subprocess.run(["git", "-C", str(path), "push", "-q", "origin", f"HEAD:refs/heads/{branch}"], capture_output=True, text=True)
+    if done.returncode != 0:
+        print(f"{label}: push failed: {done.stderr.strip().splitlines()[-1] if done.stderr.strip() else 'git failed'}")
+        return False
+    print(f"{label}: pushed {ahead} commit(s) to {branch}")
+    return True
+
+
+def cmd_commit(s: Spaces, a: argparse.Namespace) -> int:
+    """`xos commit OSP -m MSG [--push] [--dry-run]` (MetaDevSpace.md 2.1): every repository of one space, one checked message."""
+    def refuse(lines: list[str]) -> int:
+        print("\n".join(f"refused: {line}" for line in lines), file=sys.stderr)
+        return 1
+
+    osp = a.osp
+    meta = osp in ("MetaDevSpace", "protoTw")
+    if osp in s.hosted:
+        return refuse([f"space: {osp} is hosted: its tickets are MetaDevSpace's .dev, use xos commit MetaDevSpace"])
+    if not meta and osp not in s.spaces:
+        return refuse([f"space: {osp} is in neither [spaces] nor [hosted] of {CONFIG.name}: unknown"])
+    canon = "MetaDevSpace" if meta else s.canonical(osp)
+    repos = space_repos(s, canon)
+    if not meta and not s.member(canon):
+        return refuse([f"space: {osp} has no member in the tree: mount it first (short ticket cawaqs-mount), nothing written"])
+    project, version = s.project(canon), s.version(canon)
+    dirty = {r.label: len(git(r.path, "status", "--porcelain").splitlines()) for r in repos}
+    stray: list[Repo] = []
+    if meta:  # cgitsync commit --all would also sweep a dirty member into this message: that is that member's own commit
+        stray = [Repo(m, s.label(m), s.line) for m in (s.member(k) for k in s.canonical_spaces()) if m]
+        stray = [r for r in stray if git(r.path, "status", "--porcelain").strip()]
+    checks: list[list[str]] = [
+        [f"{r.label}: branch: on {on}, expected {r.branch}" for r in repos if r.branch
+         and (on := git(r.path, "branch", "--show-current").strip()) != r.branch],
+        [f"{r.label}: in progress: a rebase or a merge is under way" for r in repos if rebase_in_progress(r.path)],
+        [f"message: {why}"] if (why := check_message(a.message, project, version)) else [],
+        [f"{r.label}: integrity: {why}" for r in repos if dirty[r.label] and (why := integrity_problem(s, r.path))],
+    ]
+    first = [f"{r.label}: space: dirty, and cgitsync commit --all would sweep it into this message: run xos commit "
+             f"{r.path.name} first" for r in stray]
+    bad = next((c for c in [first, *checks] if c), [])
+    if bad:
+        return refuse(bad)
+    todo = [r for r in repos if dirty[r.label]]
+    on = {r.label: git(r.path, "branch", "--show-current").strip() for r in repos}
+    if a.dry_run:
+        for r in repos:
+            print(f"would commit {r.label} on {on[r.label]}: {dirty[r.label]} changed file(s)" if dirty[r.label]
+                  else f"{r.label}: clean, skipped")
+        if not todo:
+            print(f"nothing to commit in {osp}")
+        print("dry run: nothing written")
+        return 0
+    code = 0
+    if not todo:
+        for r in repos:
+            print(f"{r.label}: clean, skipped")
+        print(f"nothing to commit in {osp}")
+    elif meta:
+        before = {r.label: git(r.path, "rev-parse", "HEAD", check=False).strip() for r in repos}
+        cgit = [shutil.which("cgitsync")] if shutil.which("cgitsync") else ["pixi", "run", "cgitsync"]
+        done = subprocess.run([*cgit, "commit", "-m", a.message, "--all"], cwd=s.root)
+        for r in repos:
+            now = git(r.path, "rev-parse", "HEAD", check=False).strip()
+            print(f"{r.label}: committed {git(r.path, 'rev-parse', '--short', 'HEAD').strip()} on {on[r.label]}"
+                  if now != before[r.label] else f"{r.label}: clean, skipped")
+        if done.returncode != 0:
+            print(f"cgitsync commit stopped with exit {done.returncode}: see its output above", file=sys.stderr)
+            code = 1
+    else:
+        for r in repos:
+            if not dirty[r.label]:
+                print(f"{r.label}: clean, skipped")
+                continue
+            git(r.path, "add", "-A")
+            git(r.path, "commit", "-q", "-m", a.message)
+            print(f"{r.label}: committed {git(r.path, 'rev-parse', '--short', 'HEAD').strip()} on {on[r.label]}")
+    if a.push and code == 0:
+        if meta:
+            code = subprocess.run([*([shutil.which("cgitsync")] if shutil.which("cgitsync") else ["pixi", "run", "cgitsync"]),
+                                   "push", "--all"], cwd=s.root).returncode
+        else:
+            code = 0 if all([push_repo(s, r.path, on[r.label], r.label) for r in repos]) else 1
+    return code
+
+
+
+
 def cmd_members(s: Spaces, a: argparse.Namespace) -> None:
+    if a.action == "commit":
+        print("xos members commit is replaced by xos commit <OSp>; it will be removed in the next minor version", file=sys.stderr)
     chosen = checked_members(s, a.names)
     if a.rebase and a.action != "pull":
         sys.exit("xos: --rebase goes with members pull only")
@@ -340,14 +581,23 @@ def main(argv: list[str]) -> int:
     r = sub.add_parser("roadmap"); r.add_argument("goal"); r.set_defaults(fn=cmd_roadmap)
     for name, fn in (("open", cmd_open), ("close", cmd_close)):
         q = sub.add_parser(name); q.add_argument("osp"); q.add_argument("--repo", choices=REPOS, default=".dev"); q.set_defaults(fn=fn)
-    sub.add_parser("status").set_defaults(fn=cmd_status)
+    sub.add_parser("status", help="worktrees, then every Operating Space: is all committed and pushed? (exit 1 if not)").set_defaults(fn=cmd_status)
+    c = sub.add_parser("commit", help="commit everything one Operating Space holds in the tree, with one checked message")
+    c.add_argument("osp", help="MetaDevSpace (or protoTw), or a [spaces] key that is a member in the tree")
+    c.add_argument("-m", "--message", required=True, help="'<project>-<version> ...', at most three lines, no quote, backtick or $")
+    c.add_argument("--push", action="store_true", help="then pull --rebase and push; only on the owner's word")
+    c.add_argument("--dry-run", action="store_true", help="run every check, print the plan, write nothing")
+    c.set_defaults(fn=cmd_commit)
     t = sub.add_parser("transfer")
     t.add_argument("source", help="the sending OSp (a [spaces] key, or MetaDevSpace)")
     t.add_argument("target", help="the receiving OSp: the folder under DevTickets/dependencies/")
     t.add_argument("name", help="the ticket's file under that folder, e.g. 0-2_cawaqsviz-to-htbs")
     t.add_argument("--apply", action="store_true", help="write it; without it, only say what would be written")
+    t.add_argument("--commit", action="store_true", help="with --apply: commit only the transfer's own paths in both worktrees, with --message")
+    t.add_argument("-m", "--message", help="with --commit: the one message, '<receiver project>-<version> ...'")
+    t.add_argument("--push", action="store_true", help="with --commit: then pull --rebase and push both worktrees; only on the owner's word")
     t.set_defaults(fn=cmd_transfer)
-    m = sub.add_parser("members", help="the member repositories on the line, written with git")
+    m = sub.add_parser("members", help="the member repositories on the line, written with git (commit: deprecated, use `xos commit`)")
     m.add_argument("action", choices=("status", "pull", "commit", "push"))
     m.add_argument("names", nargs="*", help="members by folder name; default: every member")
     m.add_argument("-m", "--message")
@@ -355,8 +605,14 @@ def main(argv: list[str]) -> int:
                    help="with pull: replay unpushed commits on top of origin, abort and change nothing on a conflict")
     m.set_defaults(fn=cmd_members)
     a = p.parse_args(argv)
-    a.fn(Spaces(find_root(HERE)), a)
-    return 0
+    if a.cmd == "transfer":
+        if a.commit and not a.apply:
+            t.error("--commit goes with --apply")
+        if a.commit and not a.message:
+            t.error("--commit needs -m MESSAGE")
+        if (a.message or a.push) and not a.commit:
+            t.error("-m and --push go with --commit")
+    return a.fn(Spaces(find_root(HERE)), a) or 0
 
 
 if __name__ == "__main__":

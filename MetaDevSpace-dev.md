@@ -50,7 +50,8 @@ Every task runs in the `cgs` environment of the root `pixi.toml`; protoTw has no
 pixi install -e cgs                       # after touching pixi.toml
 pixi run cgitsync status                  # the whole tree, members included: errors=0
 pixi run xos members status               # every member on HT-BETA: changes, to push, to pull
-pixi run xos status                       # every .xos/ worktree and what it holds uncommitted
+pixi run xos status                       # every worktree, then each Operating Space: changes, to push, to pull; last line yes/no
+pixi run xos commit <OSp> -m "..." [--dry-run]   # one space, one message, checked first (MetaDevSpace.md §2.1); --push only on the owner's word
 pixi run agentic --check                  # the manifest's owner commands and CLAUDE.md's orders agree
 pixi run bump-version {major,minor,patch} [--dry-run]   # MetaDevSpace's version (Versioning.md)
 python3 .agent/.distant/dev-sync/scripts/tree_integrity.py --repo <repository>   # AgentConduct §4.5
@@ -74,9 +75,9 @@ here. Once per clone, in the root and in each `.agent/.local` mount an agent wri
 
 | Place | Repositories | Written with | Its rules |
 |---|---|---|---|
-| **MetaDevSpace's own** | the root `protoTw` (`HT-BETA`); `.agent/.local/{.dev,.localSpec,.claude}`, `.omniscience` (`MetaDevSpace_HT-BETA`); the memory | `pixi run cgitsync commit` (root), `commit --private` (the rest) | this file, [MetaDevSpace.md](../.localSpec/MetaDevSpace.md), [Versioning.md](Versioning.md) |
-| **A member** | adminSys, sshKeyGen, atCGS, ComplexGitSync, HydrologicalTwinAlphaSeries, HydrologicalTwinBetaSeries, each on its own `HT-BETA` | `pixi run xos members commit -m "..." <member>` | the member's own `CLAUDE.md` and `.localSpec`, read with `pixi run xos open <OSp> --repo .claude` and `--repo .localSpec` (the `CLAUDE.md` link at a member's root points into a mount that is not cloned here); they win for the member's files |
-| **Another OSp's planning** | `.xos/<repo>/<OSp>/`, a worktree of `<project>_HT-BETA` | `git -C <worktree> commit`, as `xos` prints it | that OSp's rules; written only by `merge request` or an owner's word naming it ([MetaDevSpace.md](../.localSpec/MetaDevSpace.md) §2) |
+| **MetaDevSpace's own** | the root `protoTw` (`HT-BETA`); `.agent/.local/{.dev,.localSpec,.claude}`, `.omniscience` (`MetaDevSpace_HT-BETA`); the memory | `pixi run xos commit MetaDevSpace -m "..."` (it calls `cgitsync commit --all`; the memory stays `cgitsync`'s own) | this file, [MetaDevSpace.md](../.localSpec/MetaDevSpace.md), [Versioning.md](Versioning.md) |
+| **A member** | adminSys, sshKeyGen, atCGS, ComplexGitSync, cawaqs, HydrologicalTwinAlphaSeries, HydrologicalTwinBetaSeries, each on its own `HT-BETA` | `pixi run xos commit <member> -m "..."` (`xos members commit` is kept one minor, then removed) | the member's own `CLAUDE.md` and `.localSpec`, read with `pixi run xos open <OSp> --repo .claude` and `--repo .localSpec` (the `CLAUDE.md` link at a member's root points into a mount that is not cloned here); they win for the member's files |
+| **Another OSp's planning** | `.xos/<repo>/<OSp>/`, a worktree of `<project>_HT-BETA` | `pixi run xos commit <OSp> -m "..."` (its `.xos/` worktrees); a transfer: `xos transfer --apply --commit` | that OSp's rules; written only by `merge request` or an owner's word naming it ([MetaDevSpace.md](../.localSpec/MetaDevSpace.md) §2) |
 
 cawaqsviz and ht-synthcase-1 are on their own line and are never written; their tickets are hosted in
 `DevTickets/hosted/<member>/`. A member's work that needs its own spec or planning changed becomes a
@@ -100,8 +101,8 @@ Do all of these as part of the change, not as a follow-up. The shape is
    HydrologicalTwinAlphaSeries) gets `pixi run -m <member> bump-build` for any change under its
    `src/`, as its own rules say: it is the worker's step and its script is in the member.
 3. **`pixi run cgitsync status`, from protoTw's root, shows `errors=0`**; `pixi run xos members
-   status` shows every member on `HT-BETA`; `pixi run xos status` shows no worktree holding work the
-   report does not name. `pixi run xos members pull` comes **before** writing a member, and
+   status` shows every member on `HT-BETA`; `pixi run xos status` ends `everything committed and pushed: yes`, or names
+   the spaces whose work the report does not. `pixi run xos members pull` comes **before** writing a member, and
    `pixi run xos members pull --rebase <member>` after its commit and before its push: the same
    `HT-BETA` is checked out in its own OSp and by DEV1 ([MetaDevSpace.md](../.localSpec/MetaDevSpace.md)
    §2). A conflict it reports is named in the report and left to the owner.
@@ -127,8 +128,8 @@ Do all of these as part of the change, not as a follow-up. The shape is
    own rules say.
 8. **Deliver the commit messages.** First run `tree_integrity.py --repo <repository>` for every
    repository the change touched: while it refuses, no message is delivered
-   ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.5); `xos members commit` stages
-   with `git add -A`, so this check is the only guard before it.
+   ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.5); `xos commit` runs it itself in each
+   dirty repository before it writes, and refuses on failure.
 
    **One message per Operating Space touched, used unchanged in every repository of that Operating
    Space** (this project's exception to AgentConduct §1 step 4, as `merge request` already does,
@@ -136,14 +137,16 @@ Do all of these as part of the change, not as a follow-up. The shape is
    and version, three lines at most, plain English, and holds **no apostrophe, no double quote, no
    backtick and no `$`** ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §2).
    - MetaDevSpace: `MetaDevSpace-<version>`, the version of the root `pixi.toml` after step 4
-     ([Versioning.md](Versioning.md) §5: not `protoTw-`). The same message for `cgitsync commit` and
-     `commit --private`; `cgitsync commit` checks it.
+     ([Versioning.md](Versioning.md) §5: not `protoTw-`). `xos commit MetaDevSpace -m "..."` commits every
+     repository of the space with it (through `cgitsync commit --all`) and checks it.
    - A member: `<its project>-<its current version>`, read from its own `pixi.toml` (no bump from
-     here), for `pixi run xos members commit -m "..." <member>`. Nothing checks it but you.
-   - Another OSp's planning: the messages `merge request` §3 step 4 gives.
+     here), for `pixi run xos commit <member> -m "..."`, which checks it (name, version, no quote
+     character, three lines).
+   - Another OSp's planning: the messages `merge request` §3 step 4 gives; `xos commit <OSp>` or
+     `xos transfer --apply --commit` commits them.
 
    Deliver them as text in the report. **Whether to commit and whether to push is the owner's call**,
-   each time: `cgitsync push [--private]` and `xos members push` only on the owner's word.
+   each time: `xos commit ... --push`, `cgitsync push [--private]` and `xos members push` only on the owner's word.
 
 ## The pair rule — this project's fill-in
 

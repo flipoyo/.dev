@@ -4,6 +4,8 @@
 
 *Branch: HT-BETA*
 
+*Decisions (owner, 2026-12-20): D1 extend `xos status`; D2 `cawaqs` mounted first; D3 `--commit`; D4 keep `members commit` one minor.*
+
 *From: owner, short ticket [xos-commit](../archive/.closedUserTicket/20261220_xos-commit.md)
 (MetaDevSpace session of 2026-12-18, after closing Molo1FirstDemo)*
 
@@ -73,7 +75,7 @@ guessed from a folder name:
 |---|---|---|
 | `MetaDevSpace` (also `protoTw`) | the root, and `.agent/.local/{.dev,.localSpec,.claude}` and `.omniscience` | `cgitsync commit -m MSG --all`, which keeps the pair gate, its message policy and its branch check. The memory stays `cgitsync`'s own. |
 | a `[spaces]` key that is also a member (adminSys, sshKeyGen, atCGS, ComplexGitSync, HydrologicalTwinAlphaSeries, HydrologicalTwinBetaSeries) | the member on `HT-BETA`, and every dirty `.xos/<repo>/<OSp>/` worktree of that space | `git add -A` and `git commit`, as `members commit` does now. An alias such as `HTAS` resolves to its canonical key. |
-| a `[spaces]` key with no member (`cawaqs`) | its dirty `.xos/` worktrees only | git, as above |
+| a `[spaces]` key with no member (`cawaqs`) | refused | It must first be mounted in MetaDevSpace as a member, like the others (D2, owner 2026-12-20; short ticket `cawaqs-mount`). Until then the command says so and writes nothing. |
 | a `[hosted]` member (cawaqsviz, ht-synthcase-1) | refused | Its tickets are MetaDevSpace's `.dev`, so the command says to use `MetaDevSpace`. The member itself is never written. |
 
 **Checks, before any commit.** If one check fails, nothing is committed in any repository.
@@ -87,7 +89,7 @@ guessed from a folder name:
    `<project>-<version> `, where:
    - `<project>` is the space's project name (`[spaces]` value: `cgs` for atCGS);
    - `<version>` is the version in its member's `pixi.toml` (`[workspace]` or `[project]`), or in the
-     root `pixi.toml` for MetaDevSpace. For a space with no member, see D2.
+     root `pixi.toml` for MetaDevSpace.
 
    This closes audit.md's "a member's commit message is checked by nobody".
 
@@ -129,7 +131,7 @@ Ask these before the first edit (`implement` step 2).
 | | Question | Recommended |
 |---|---|---|
 | **D1** | Where is the one status: is `xos status` extended (§1.2), or is there a new `xos commit --status`? | **Extend `xos status`.** It is the command the owner already runs. Its output changes (minor bump). `members status` stays as it is. |
-| **D2** | A space with no member in the tree (`cawaqs`) has no `pixi.toml` to read a version from. How is its message checked? | **Prefix only:** `cawaqs-<semver> `, with any version. |
+| **D2** | A space with no member in the tree (`cawaqs`) has no `pixi.toml` to read a version from. How is its message checked? | **Answered (owner, 2026-12-20): `cawaqs` must first be mounted in MetaDevSpace as a member, like the other projects.** `xos commit cawaqs` is refused until then; the mount is its own short ticket, outside this plan. |
 | **D3** | The transfer: `--commit` on `xos transfer` (§1.3), or stage only as today, leaving the owner to run `xos commit` per side? | **`--commit`.** Without it, `xos commit MetaDevSpace` would sweep a transfer's closed ticket into MetaDevSpace's own message, which is exactly the mix that happened on 2026-12-18. |
 | **D4** | Does `xos members commit` stay, or become an alias of `xos commit <member>`? | **Stay one minor version, printing that `xos commit` replaces it, then be removed.** The README, MetaDevSpace-dev.md and CLAUDE.md name it today. |
 
@@ -159,7 +161,7 @@ CLAUDE.md is LD's alone. `pixi run agentic --check` runs at G1, since this adds 
 | Wave | Who | Gate that closes it |
 |---|---|---|
 | W0 | orchestrator | MetaDevSpace.md §2.1 written; D1–D4 answered in it |
-| W1 | LX, LT, LD in parallel, no isolation, in the main tree ([MetaDevSpace-dev.md](../../MetaDevSpace-dev.md), *The pair rule*) | **G1:** `pixi run test-xos` passes; `python3 -I -m py_compile .agent/.local/.dev/scripts/*.py`; dry runs of `xos commit` for MetaDevSpace, one member, `cawaqs` and a hosted member (refused); `xos status`; `pixi run agentic --check`; `cgitsync status` `errors=0`; `xos members status` all on `HT-BETA` |
+| W1 | LX, LT, LD in parallel, no isolation, in the main tree ([MetaDevSpace-dev.md](../../MetaDevSpace-dev.md), *The pair rule*) | **G1:** `pixi run test-xos` passes; `python3 -I -m py_compile .agent/.local/.dev/scripts/*.py`; dry runs of `xos commit` for MetaDevSpace, one member, and `cawaqs` and a hosted member (both refused); `xos status`; `pixi run agentic --check`; `cgitsync status` `errors=0`; `xos members status` all on `HT-BETA` |
 | W2 | orchestrator | `pixi run bump-version minor` (xos moved: a new command and a changed output), which realigns `xos.py`'s `__version__` with `pixi.toml`; `tree_integrity.py` in every repository touched; the record with `cgitsync self-history add`; the ticket archived with its deep copy; one message, `MetaDevSpace-0.5.0 ...` |
 
 No member is written and no `.xos/` worktree is opened by this plan. The first real use of
@@ -168,7 +170,7 @@ No member is written and no `.xos/` worktree is opened by this plan. The first r
 ## 4. Done when
 
 - `pixi run xos commit <OSp> -m MSG` commits every dirty repository of that space, or refuses before
-  committing anything, for MetaDevSpace, each member, `cawaqs` and an alias;
+  committing anything, for MetaDevSpace, each member and an alias, and refuses `cawaqs` until it is mounted;
 - `pixi run xos status` says, in one last line, whether the whole tree is committed and pushed;
 - `xos transfer` leaves no `<x.y.z>` placeholder, and with `--commit` commits only its own paths;
 - MetaDevSpace.md §2.1, MetaDevSpace-dev.md, CLAUDE.md, the README and audit.md agree with it;
