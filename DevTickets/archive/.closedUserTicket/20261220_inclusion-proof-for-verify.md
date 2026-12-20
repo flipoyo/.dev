@@ -33,3 +33,5 @@ verification on a node (its *Order of work*, step 4), which can run in parallel 
 
 The ORX ticket TowardsHtbsCheck waits for it, through atCGS. Nothing in adminSys's code waits for
 it. It can start now.
+
+*Transferred 2026-12-20 to ComplexGitSync: `ComplexGitSync_HT-BETA`, `DevTickets/shortTickets/inclusion-proof-for-verify.md` (`transfer ticket`, from MetaDevSpace).*
