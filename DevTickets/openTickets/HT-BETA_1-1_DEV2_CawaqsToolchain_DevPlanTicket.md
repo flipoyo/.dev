@@ -9,6 +9,22 @@
 > it is ready, and Htb1Takeover, now 1-3, waits for DEV1's `SynthcaseMolo1Cgs`). It runs as soon as D1 and D2 are answered.
 > It waits only for G4 (MOLO1 administered, reached 2026-12-16).
 
+> **STOP — do not archive this ticket and do not update the roadmap until the owner has run these
+> three steps on MOLO1 (rows 3 and 4; the work is merged as 0.6.8, but nothing has run on a host).**
+> 1. **Declare — done 2026-12-20 by the owner.** `"build"` is in MOLO1's `roles` in the secrets
+>    repository (commit `7fc5870`). On MOLO1, `cgitsync pull` of the `asys-TS` `.cgs` brings it; then
+>    `asys plan`: only `+ package` or `= package` lines of the group `build` are expected. Quote it
+>    in full.
+> 2. **Apply twice.** `asys apply`, then `asys apply` again: the second ends `0 to add, 0 to change`.
+> 3. **Check the tools.** As the twin's account `ht-synthcase-1`: `gcc --version`, `gfortran --version`,
+>    `make --version`, `bison --version`, `flex --version` (D2 = a, no trial build).
+>
+> Only then: turn the "To run, not ran" blocks of `README.md` and `TUTOS/Install-a-GATE.md` into
+> "Ran on" with the real outputs (`$MOLO1`, never an address), archive this plan, and do row 7 in the
+> same change: the roadmap row turns `done` and the safety net's state is written beside the
+> `HT-BETA_1-4_DEV2_SynthcaseCawaqsHtBeta` row (`build` declared on MOLO1 and HTB1, dropped from both
+> after GD, D1 = a).
+
 > **From** the short ticket
 > [cawaqs-dependencies](../archive/.closedUserTicket/20261218_cawaqs-dependencies.md) (owner,
 > 2026-12-18): adminSys did not install cawaqs's dependencies (gcc, gfortran, make, bison, flex).
