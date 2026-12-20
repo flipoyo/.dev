@@ -48,3 +48,5 @@ private key in their own UniversalKey.
 adminSys's GateLevels (2027) may list the GPG users of a twin with its persons. Point 2 is
 needed by adminSys's short ticket `identity-profiles` (step 2), through atCGS. Nothing waits for it
 before step 2.
+
+*Transferred 2026-12-20 to sshKeyGen: `sshKeyGen_HT-BETA`, `DevTickets/shortTickets/git-crypt-gpg.md` (`transfer ticket`, from MetaDevSpace).*
