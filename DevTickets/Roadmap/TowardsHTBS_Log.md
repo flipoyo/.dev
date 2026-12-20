@@ -715,4 +715,18 @@ date, under the same number.
 
 ## 5. Check: every line removed from the roadmap
 
-(lane L leaves this section for the check of the diff, written after lane R.)
+Checked on 2026-12-20 on the merged tree (`.dev` at `d79bf25`) against the roadmap as it stood
+at `c617b9b` (519 lines, 7,756 words), by a script: each of its 454 lines of 8 characters or more,
+whitespace normalised, must appear verbatim in the new roadmap or in this Log.
+
+- **Lines found:** 449 of 454.
+- **Lines not found:** 5, the headings that the new layout replaces: line 242 `### Step 0`, 257
+  `### Step 1`, 275 `### Step 2` (section 3 is now by Operating Space), 450 `### Settled` (now
+  section 2 of this Log) and 497 `## 8. History` (now section 1 of this Log). Their text carries
+  no information beyond the section they open.
+- **Roadmap size:** 3,791 words (at most 3,832) and no table cell over 160 characters.
+- **Where a line went:** the abstract, the graph and its legend, section 2, Stage 0a, the gates,
+  section 5 and section 7 in their old words are in sections 4.1 to 4.13; the done rows in section
+  3; the history in section 1; the settled points in section 2. The long cells of the open rows are
+  in section 4.4.
+
