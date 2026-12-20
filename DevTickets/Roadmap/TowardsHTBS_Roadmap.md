@@ -23,9 +23,9 @@ ticket, and update this roadmap (row `done`). The steps are in the STOP block of
 |---|---|---|---|
 | **ORX** | No transfer left: every request is a plan or a short ticket in its receiver (2026-12-20). Open questions ahead (§7 points 2, 23, 24) | Answer DPT-AT-DEV3-RolesClarification's D2 (§7 point 2); hold G3 when DPT-AS-DEV2-Htb1Takeover is archived | DPT-AS-ORX-HostAdminCheck (1-4), DPT-AS-ORX-PocCheck (1-5), GD, DPT-AS-ORX-TowardsHtbsCheck (2-2) |
 | **DEV1** | `DPT-HS-DEV1-SynthcaseMolo1Cgs`: port to MOLO1 what ran on HTB1. It unblocks everyone else. Still to plan, in HTBS: `ST-HTBS-DEV1-htbs-gated-release` (cut in two by `ST-HTBS-DEV1-htbs-gated-release-split`) and `ST-HTBS-DEV1-htbs-poc-on-htb1` | `DPT-HS-DEV1-SynthcaseSplitTwin` (needs G3, DPT-AS-DEV2-CawaqsToolchain, `DPT-HS-DEV2-SynthcaseCawaqsHtBeta`, split-twin-hosts) | `1-2` (G3), `ST-HTBS-DEV1-htbs-poc-on-htb1` (GD, G3), `ST-HTBS-DEV1-htbs-gated-release` parts A and B |
-| **DEV2** | In adminSys's rank order: DPT-AS-DEV2-CawaqsToolchain (1-1), DPT-AS-DEV2-SplitTwinHosts (1-2, answer its D1 to D4 first). Elsewhere, ready: `DPT-HS-DEV2-SynthcaseCawaqsHtBeta` (ht-synthcase-1) and `DPT-CW-DEV2-CawaqsReadmeToolchain` (cawaqs). All but the last feed GD | DPT-AS-DEV2-Htb1Takeover (1-3) as soon as DEV1 finishes `DPT-HS-DEV1-SynthcaseMolo1Cgs`; archiving DPT-AS-DEV2-Htb1Takeover reaches G3; then `ST-AS-DEV2-synthcase-docs` | DPT-AS-DEV2-GateLevels (2-1), `ST-AS-DEV2-identity-profiles` (step 2) |
+| **DEV2** | In adminSys's rank order: DPT-AS-DEV2-CawaqsToolchain (1-1), DPT-AS-DEV2-SplitTwinHosts (1-2, answer its D1 to D4 first). Elsewhere, ready: `DPT-HS-DEV2-SynthcaseCawaqsHtBeta` (ht-synthcase-1); all three feed GD | DPT-AS-DEV2-Htb1Takeover (1-3) as soon as DEV1 finishes `DPT-HS-DEV1-SynthcaseMolo1Cgs`; archiving DPT-AS-DEV2-Htb1Takeover reaches G3; then `ST-AS-DEV2-synthcase-docs` | DPT-AS-DEV2-GateLevels (2-1), `ST-AS-DEV2-identity-profiles` (step 2) |
 | **DEV3** | Plans written and ready, step 2, no deadline: `DPT-AT-DEV3-RolesClarification`, `ST-AT-DEV3-omniscience-identities-main`, `DPT-CG-DEV3-InclusionProofForVerify` (point 1) | `DPT-AT-DEV3-HtbsOnAtcgs` (written, waiting) once DPT-AT-DEV3-RolesClarification, `DPT-CG-DEV3-InclusionProofForVerify`, `ST-HTBS-DEV1-htbs-gated-release` part A and `DPT-SK-DEV4-GitCryptGpg` point 2 are done | everything else |
-| **DEV4** | Plans written and ready: `DPT-SK-DEV4-GenkeySecretHandling` (step 1); `DPT-SK-DEV4-GitCryptGpg` (step 2, no deadline) | `DPT-SK-DEV4-HostLevelKeys` after G7 | — |
+| **DEV4** | `DPT-SK-DEV4-GenkeySecretHandling` (step 1, ready). sshKeyGen regrouped its plans on 2026-12-20: it absorbs WalletArchive | `DPT-SK-DEV4-HostKeys` wave 1, then `DPT-SK-DEV4-GitCryptGpg` (step 2, no deadline) | `DPT-SK-DEV4-HostKeys` wave 2 (G7) |
 
 ## Abstract — read this first
 
@@ -82,12 +82,9 @@ graph TD
         H21A["htbs-gated-release, part A: the atCGS gate"]
         H21B["htbs-gated-release, part B: ALIVE, encrypted DVC data, the release"]
     end
-    subgraph CW["cawaqs (DEV2)"]
-        C07["DPT-CW-DEV2-CawaqsReadmeToolchain"]
-    end
     subgraph SK["sshKeyGen (DEV4)"]
         K14["DPT-SK-DEV4-GenkeySecretHandling"]
-        HLK["DPT-SK-DEV4-HostLevelKeys"]
+        HLK["DPT-SK-DEV4-HostKeys"]
         K24["DPT-SK-DEV4-GitCryptGpg"]
     end
     subgraph AT["atCGS (DEV3)"]
@@ -135,7 +132,10 @@ graph TD
     G6 --> IPR
     RC --> G7
     G7 --> GL
+    K14 --> HLK
     G7 --> HLK
+    K14 --> K24
+    HLK --> K24
     HLK --> GL
     OIM --> GL
     GL --> G8
@@ -160,8 +160,8 @@ graph TD
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
     class G4 done;
-    class S11,S06,CT,STH,C07,K14,K24,RC,OIM,IP ready;
-    class S12,S13,HB,SD,PC,HC,GL,IPR,CK,H04,H21A,H21B,HLK,A22,G3,GD,G5,G6,G7,G8,G9,G10 waiting;
+    class S11,S06,CT,STH,K14,RC,OIM,IP ready;
+    class K24,S12,S13,HB,SD,PC,HC,GL,IPR,CK,H04,H21A,H21B,HLK,A22,G3,GD,G5,G6,G7,G8,G9,G10 waiting;
 ```
 
 *State of 2026-12-20. Green: done (archived). Blue: ready (all it waits for is archived). Grey:
@@ -247,7 +247,7 @@ One table per Operating Space, in the order of the critical path. Columns: **Ste
 | 1 | [ST-AS-DEV2-synthcase-docs](../shortTickets/synthcase-docs.md) | short | DEV2 | waiting | DPT-HS-DEV1-SynthcaseMolo1Cgs | — | The worked example of ht-synthcase-1 in `docs/06`; `TUTOS` step 6 checked on a real twin |
 | 1 | [DPT-AS-ORX-HostAdminCheck](../openTickets/HT-BETA_1-4_ORX_HostAdminCheck_DevPlanTicket.md) | check | ORX | waiting | DPT-AS-DEV2-Htb1Takeover | G6 | The check of step 1 |
 | 0 | [DPT-AS-ORX-PocCheck](../openTickets/HT-BETA_1-5_ORX_PocCheck_DevPlanTicket.md) | check | ORX | waiting | GD; G3; DPT-HS-DEV1-SynthcasePocOnHtb1; `ST-HTBS-DEV1-htbs-poc-on-htb1` | G5 | The check of step 0, GD as its line 0 |
-| 2 | [DPT-AS-DEV2-GateLevels](../openTickets/HT-BETA_2-1_DEV2_GateLevels_DevPlanTicket.md) | plan | DEV2 | waiting | G6; G7; DPT-SK-DEV4-HostLevelKeys; ST-AT-DEV3-omniscience-identities-main | G8 | Persons read from atCGS, ORX signed, the operator's level (steps 1 and 4 of atCGS's note) |
+| 2 | [DPT-AS-DEV2-GateLevels](../openTickets/HT-BETA_2-1_DEV2_GateLevels_DevPlanTicket.md) | plan | DEV2 | waiting | G6; G7; DPT-SK-DEV4-HostKeys; ST-AT-DEV3-omniscience-identities-main | G8 | Persons read from atCGS, ORX signed, the operator's level (steps 1 and 4 of atCGS's note) |
 | 2 | [ST-AS-DEV2-identity-profiles](../shortTickets/identity-profiles.md) | short | DEV2 | waiting | G6; `DPT-SK-DEV4-GitCryptGpg`; `DPT-AT-DEV3-HtbsOnAtcgs` | DPT-AS-ORX-TowardsHtbsCheck | A host and its twins admit `pro`, `perso`, both or a custom set; `asys` installs only admitted keys. Part of DPT-AS-DEV2-GateLevels or its own plan |
 | 2 | [DPT-AS-ORX-TowardsHtbsCheck](../openTickets/HT-BETA_2-2_ORX_TowardsHtbsCheck_DevPlanTicket.md) | check | ORX | waiting | every other row | the goal | The check of the goal |
 
@@ -269,17 +269,15 @@ Nothing open. Done: cawaqsviz-to-htbs.
 
 ### cawaqs — its own `DevTickets/`
 
-| Step | Ticket | Kind | Role | Status | Waits for | Unblocks | Needs |
-|---|---|---|---|---|---|---|---|
-| 0 | DPT-CW-DEV2-CawaqsReadmeToolchain | plan | DEV2 | ready | — | — | The README names the conda-forge compiler `pixi.toml` pins and version 4.4.3; the pixi path from a parent tree needs no system compiler |
+Nothing open. Done: DPT-CW-DEV2-CawaqsReadmeToolchain (DEV2, cawaqs 4.4.4, 2026-12-20).
 
 ### sshKeyGen — its own `DevTickets/`
 
 | Step | Ticket | Kind | Role | Status | Waits for | Unblocks | Needs |
 |---|---|---|---|---|---|---|---|
-| 1 | DPT-SK-DEV4-GenkeySecretHandling | plan | DEV4 | ready | — | — | Found unlocking `secrets/`: no key file on disk, no master password through the clipboard, relock by default, sealed backup, identity help |
-| 2 | DPT-SK-DEV4-HostLevelKeys | own | DEV4 | waiting | G7 | DPT-AS-DEV2-GateLevels | A key per (host, level), never a repository key |
-| 2 | DPT-SK-DEV4-GitCryptGpg | plan | DEV4 | ready | — | ST-AS-DEV2-identity-profiles; part B of `ST-HTBS-DEV1-htbs-gated-release`; DPT-AS-ORX-TowardsHtbsCheck | git-crypt in GPG mode, no key left on a host; an `id` class flagging each key `pro` or `perso` |
+| 1 | DPT-SK-DEV4-GenkeySecretHandling | plan | DEV4 | ready | — | DPT-SK-DEV4-HostKeys (wave 1); DPT-SK-DEV4-GitCryptGpg | One sealed archive of the whole store, to a file or to the wallet; a git-crypt key and the master password from the wallet with no file and no clipboard; relock by default and `crypt-run`; `genkey identity list`. It absorbs sshKeyGen's WalletArchive |
+| 1, 2 | DPT-SK-DEV4-HostKeys | own | DEV4 | wave 1 waiting for GenkeySecretHandling; wave 2 waiting for G7 | wave 1 DPT-SK-DEV4-GenkeySecretHandling; wave 2 G7 and atCGS's spelling of the tokens | DPT-SK-DEV4-GitCryptGpg (wave 1); DPT-AS-DEV2-GateLevels (wave 2) | Wave 1: the index of Host records, `genkey deploy`, `adopt`, one key one name (it absorbs UkeyHostDeploy). Wave 2: one key per (host, level), never a repository key (the former HostLevelKeys) |
+| 2 | DPT-SK-DEV4-GitCryptGpg | plan | DEV4 | waiting | DPT-SK-DEV4-GenkeySecretHandling; DPT-SK-DEV4-HostKeys wave 1 | ST-AS-DEV2-identity-profiles; part B of `ST-HTBS-DEV1-htbs-gated-release`; DPT-AS-ORX-TowardsHtbsCheck | git-crypt in GPG mode, no key left on a host; an `id` class flagging each key `pro` or `perso`, using the `profile` field HostKeys freezes |
 
 ### atCGS — its own `DevTickets/`
 
@@ -311,6 +309,7 @@ Full cells of these rows are in the [Log](TowardsHTBS_Log.md) §3.
 | [Molo1Takeover](../archive/20261216_Molo1Takeover_DevPlanTicket.md) | adminSys | adminSys 0.6.4 | 2026-12-16 |
 | [cawaqsviz-to-htbs](../archive/.closedUserTicket/20261218_cawaqsviz-to-htbs.md) | cawaqsviz | cawaqsviz 004.15 | 2026-12-18 |
 | [synthcase-readiness](../archive/.closedUserTicket/20261218_synthcase-readiness.md) | ht-synthcase-1 | none, short ticket | 2026-12-18 |
+| DPT-CW-DEV2-CawaqsReadmeToolchain | cawaqs | cawaqs 4.4.4 | 2026-12-20 |
 
 ## 4. The gates
 
@@ -326,7 +325,7 @@ and DPT-AS-ORX-TowardsHtbsCheck §1 (G7 to G10).
 | **GD** the split twin shown | 0 | A USRX's request from a laptop returns an answer computed on HTB1 from `/var`, served from MOLO1; rehearsed 2027-01-05 | DPT-AS-ORX-PocCheck line 0; `ST-HTBS-DEV1-htbs-poc-on-htb1` | — (2027-01-06) |
 | **G5** proof of concept graded | 0 | DPT-AS-ORX-PocCheck archived | step 0 done; `ST-HTBS-DEV1-htbs-gated-release` part B point 2 | — |
 | **G6** hosts administered | 1 | DPT-AS-ORX-HostAdminCheck archived | DPT-AS-DEV2-GateLevels | — |
-| **G7** roles readable | 2 | atCGS 2.1.0 released | DPT-AS-DEV2-GateLevels, DPT-SK-DEV4-HostLevelKeys | — |
+| **G7** roles readable | 2 | atCGS 2.1.0 released | DPT-AS-DEV2-GateLevels, DPT-SK-DEV4-HostKeys | — |
 | **G8** gated hosts | 2 | DPT-AS-DEV2-GateLevels archived | `ST-HTBS-DEV1-htbs-gated-release` part A | — |
 | **G9** HTBS gated | 2 | steps 2 and 3 of atCGS's note done | `DPT-AT-DEV3-HtbsOnAtcgs` point 2; `ST-HTBS-DEV1-htbs-gated-release` part B | — |
 | **G10** ALIVE and verified | 2 | steps 5, 6 and 7 done | `ST-HTBS-DEV1-htbs-gated-release` part B point 4; DPT-AS-ORX-TowardsHtbsCheck | — |
@@ -380,8 +379,9 @@ the same number, with its date. The history of this roadmap is in the Log §1.
 
 2. **DPT-AT-DEV3-RolesClarification's D2** (atCGS) asks the spelling ORX, DEVX, USRX, which the owner used for
    step 1. Closed by DPT-AT-DEV3-RolesClarification: answer it the same way or HostLevels's names change.
-3. **sshKeyGen's order of work:** DPT-SK-DEV4-HostLevelKeys first, then GitIdentities (sshKeyGen's own order). Here
-   DPT-SK-DEV4-HostLevelKeys waits for G7; ORX reads at each review whether sshKeyGen starts it earlier. Closed by DPT-AS-DEV2-GateLevels.
+3. **sshKeyGen's order of work** (regrouped 2026-12-20): DPT-SK-DEV4-GenkeySecretHandling, DPT-SK-DEV4-HostKeys,
+   GitIdentities (not on this road), then DPT-SK-DEV4-GitCryptGpg. HostKeys wave 2 waits for G7; ORX reads at each
+   review whether sshKeyGen starts it earlier. Closed by DPT-AS-DEV2-GateLevels.
 <!-- the numbers skip settled points: a new list keeps them -->
 
 5. **What HTBS needs of HTAS's pipeline** beyond the server (htas-remote-merge is done, HTAS 1.3.0)
@@ -435,8 +435,8 @@ the same number, with its date. The history of this roadmap is in the Log §1.
     resimulation) sits in part B of `ST-HTBS-DEV1-htbs-gated-release`, which now comes after it. Unless D3 is answered
     "wait only for DPT-CG-DEV3-InclusionProofForVerify, test on a scratch State", the cycle returns.
     Closed by DPT-AT-DEV3-HtbsOnAtcgs.
-24. **DEV4 in sshKeyGen's plan names:** DPT-SK-DEV4-GenkeySecretHandling and DPT-SK-DEV4-GitCryptGpg
-    carry the role, while sshKeyGen's own plans carry none. The owner says if the role is dropped there.
+24. **DEV4 in sshKeyGen's plan names:** DPT-SK-DEV4-GenkeySecretHandling, DPT-SK-DEV4-HostKeys and
+    DPT-SK-DEV4-GitCryptGpg carry the role, while sshKeyGen's own plans carry none. The owner says if the role is dropped there.
     Closed by that answer.
 25. **ComplexGitSync's pile rank 2-11 is a gap** (HT-BETA_2-10 then 2-13): no action.
 
