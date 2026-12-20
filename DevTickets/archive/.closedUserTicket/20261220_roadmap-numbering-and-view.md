@@ -52,3 +52,5 @@ coherent after a move becomes MetaDevSpace's duty, since MetaDevSpace is what mo
 
 Waits for nothing. Plan RoadmapReadability does not wait for it: its rewrite uses today's names,
 and ORX starts comparing with point 3's view once it exists.
+
+*Transferred 2026-12-20 to MetaDevSpace: `MetaDevSpace_HT-BETA`, `DevTickets/shortTickets/roadmap-numbering-and-view.md` (`transfer ticket`, from MetaDevSpace).*
