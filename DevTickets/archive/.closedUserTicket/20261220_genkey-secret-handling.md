@@ -135,3 +135,5 @@ of work. Points 3 and 5 call it.
   or through wallet-connect on the user's command; a user with several identities sees, in one
   command, which identity holds which key and which crypt store; and `docs` states what is
   guaranteed and what is not.
+
+*Transferred 2026-12-20 to sshKeyGen: `sshKeyGen_HT-BETA`, `DevTickets/shortTickets/genkey-secret-handling.md` (`transfer ticket`, from MetaDevSpace).*
