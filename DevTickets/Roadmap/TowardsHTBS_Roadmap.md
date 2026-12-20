@@ -12,11 +12,11 @@ then DEV1 `SynthcaseSplitTwin`.
 
 | Role | Do now | Then | Not yet |
 |---|---|---|---|
-| **ORX** | The eight requests are transferred (2026-12-20): say `write DevPlanTicket` in each receiver, `synthcase-cawaqs-ht-beta` first (before the 2027-01-05 rehearsal) | Answer RolesClarification's D2 (§7 point 2); hold G3 when Htb1Takeover is archived | GD, PocCheck, HostAdminCheck, TowardsHtbsCheck |
-| **DEV1** | `HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs`: port to MOLO1 what ran on HTB1. It unblocks everyone else | `HT-BETA_1-3_DEV1_SynthcaseSplitTwin` (needs G3, CawaqsToolchain, `synthcase-cawaqs-ht-beta`, split-twin-hosts) | `1-2` (G3), `htbs-poc-on-htb1` (GD, G3), `htbs-gated-release` |
-| **DEV2** | `CawaqsToolchain`, `split-twin-hosts`, then `synthcase-cawaqs-ht-beta` and `cawaqs-readme-toolchain` (all `ready`; the first three feed GD) | `Htb1Takeover` as soon as DEV1 finishes `1-1`; archiving it reaches G3; then `synthcase-docs` | `GateLevels`, `identity-profiles` (step 2) |
-| **DEV3** | Step 2, no deadline: `RolesClarification`, `omniscience-identities-main`, `inclusion-proof-for-verify` | `htbs-on-atcgs` once RolesClarification, `inclusion-proof-for-verify` and `htbs-gated-release` are done | everything else |
-| **DEV4** | `genkey-secret-handling` (step 1); `git-crypt-gpg` (step 2, no deadline) | `HostLevelKeys` after G7 | — |
+| **ORX** | No transfer left: every request is a plan or a short ticket in its receiver (2026-12-20). Open questions ahead (§7 points 2, 23, 24) | Answer RolesClarification's D2 (§7 point 2); hold G3 when Htb1Takeover is archived | GD, PocCheck, HostAdminCheck, TowardsHtbsCheck |
+| **DEV1** | `HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs`: port to MOLO1 what ran on HTB1. It unblocks everyone else. Still to plan, in HTBS: `htbs-gated-release` (cut in two by `htbs-gated-release-split`) and `htbs-poc-on-htb1` | `HT-BETA_1-3_DEV1_SynthcaseSplitTwin` (needs G3, CawaqsToolchain, `HT-BETA_1-4_DEV2_SynthcaseCawaqsHtBeta`, split-twin-hosts) | `1-2` (G3), `htbs-poc-on-htb1` (GD, G3), `htbs-gated-release` parts A and B |
+| **DEV2** | Plan written and ready: `CawaqsToolchain`, `split-twin-hosts`, then `HT-BETA_1-4_DEV2_SynthcaseCawaqsHtBeta` and `HT-BETA_1-1_DEV2_CawaqsReadmeToolchain` (the first three feed GD) | `Htb1Takeover` as soon as DEV1 finishes `1-1`; archiving it reaches G3; then `synthcase-docs` | `GateLevels`, `identity-profiles` (step 2) |
+| **DEV3** | Plans written and ready, step 2, no deadline: `RolesClarification`, `omniscience-identities-main`, `HT-BETA_2-13_DEV3_InclusionProofForVerify` (point 1) | `HT-BETA_2-1_HtbsOnAtcgs` (written, waiting) once RolesClarification, `HT-BETA_2-13_DEV3_InclusionProofForVerify`, `htbs-gated-release` part A and `HT-BETA_2-1_DEV4_GitCryptGpg` point 2 are done | everything else |
+| **DEV4** | Plans written and ready: `HT-BETA_1-5_DEV4_GenkeySecretHandling` (step 1); `HT-BETA_2-1_DEV4_GitCryptGpg` (step 2, no deadline) | `HostLevelKeys` after G7 | — |
 
 ## Abstract — read this first
 
@@ -55,7 +55,7 @@ graph TD
         S11["HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs"]
         S12["HT-BETA_1-2_DEV1_SynthcasePocOnHtb1"]
         S13["HT-BETA_1-3_DEV1_SynthcaseSplitTwin"]
-        S06["synthcase-cawaqs-ht-beta"]
+        S06["HT-BETA_1-4_DEV2_SynthcaseCawaqsHtBeta"]
     end
     subgraph ADM["adminSys (DEV2, ORX)"]
         HB["Htb1Takeover"]
@@ -70,23 +70,24 @@ graph TD
     end
     subgraph HT["HTBS (DEV1)"]
         H04["htbs-poc-on-htb1"]
-        H21["htbs-gated-release"]
+        H21A["htbs-gated-release, part A: the atCGS gate"]
+        H21B["htbs-gated-release, part B: ALIVE, encrypted DVC data, the release"]
     end
     subgraph CW["cawaqs (DEV2)"]
-        C07["cawaqs-readme-toolchain"]
+        C07["HT-BETA_1-1_DEV2_CawaqsReadmeToolchain"]
     end
     subgraph SK["sshKeyGen (DEV4)"]
-        K14["genkey-secret-handling"]
+        K14["HT-BETA_1-5_DEV4_GenkeySecretHandling"]
         HLK["HostLevelKeys"]
-        K24["git-crypt-gpg"]
+        K24["HT-BETA_2-1_DEV4_GitCryptGpg"]
     end
     subgraph AT["atCGS (DEV3)"]
         RC["RolesClarification"]
         OIM["omniscience-identities-main"]
-        A22["htbs-on-atcgs"]
+        A22["HT-BETA_2-1_HtbsOnAtcgs"]
     end
     subgraph CG["ComplexGitSync (DEV3)"]
-        IP["inclusion-proof-for-verify"]
+        IP["HT-BETA_2-13_DEV3_InclusionProofForVerify"]
     end
     G3{{"G3 HTB1 administered"}}
     G4{{"G4 MOLO1 administered"}}
@@ -118,7 +119,7 @@ graph TD
     GD --> H04
     H04 --> PC
     PC --> G5
-    G5 -.-> H21
+    G5 -.-> H21B
     HB --> HC
     HC --> G6
     G6 --> GL
@@ -129,17 +130,20 @@ graph TD
     HLK --> GL
     OIM --> GL
     GL --> G8
-    G8 --> H21
-    H21 --> A22
+    G8 --> H21A
+    H21A --> A22
+    H21A --> H21B
     RC --> A22
     IP --> A22
     A22 --> G9
     A22 --> G10
     A22 --> IPR
     K24 --> IPR
-    G9 --> H21
+    G9 --> H21B
+    G10 --> H21B
     G10 --> CK
-    H21 --> CK
+    H21B --> CK
+    K24 --> H21B
     K24 --> CK
     IPR --> CK
 
@@ -148,7 +152,7 @@ graph TD
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
     class G4 done;
     class S11,S06,CT,STH,C07,K14,K24,RC,OIM,IP ready;
-    class S12,S13,HB,SD,PC,HC,GL,IPR,CK,H04,H21,HLK,A22,G3,GD,G5,G6,G7,G8,G9,G10 waiting;
+    class S12,S13,HB,SD,PC,HC,GL,IPR,CK,H04,H21A,H21B,HLK,A22,G3,GD,G5,G6,G7,G8,G9,G10 waiting;
 ```
 
 *State of 2026-12-20. Green: done (archived). Blue: ready (all it waits for is archived). Grey:
@@ -165,7 +169,7 @@ A role is a lane of work, not a person. Each ticket names one.
 |---|---|---|---|
 | **ORX** | This roadmap, ticket reviews and ranks, the gates G1 to G10 and GD, archiving, the three checks | the owner | the one who decides what the road is |
 | **DEV1** | The twins' content: HTAS, cawaqsviz, ht-synthcase-1 (stage 0a), HTBS, then HTBS's part of step 2 | a second person | built and ran the twins on HTB1 (tests 8 to 11); merged HTAS's and cawaqsviz's server work |
-| **DEV2** | adminSys: hosts, takeovers, GateLevels; since 2026-12-18 the twins' toolchain (CawaqsToolchain, `synthcase-cawaqs-ht-beta`, `cawaqs-readme-toolchain`) | the owner | the hosts and what a host gives a twin; toolchain holds no hydrology, so GD leans less on DEV1 |
+| **DEV2** | adminSys: hosts, takeovers, GateLevels; since 2026-12-18 the twins' toolchain (CawaqsToolchain, `HT-BETA_1-4_DEV2_SynthcaseCawaqsHtBeta`, `HT-BETA_1-1_DEV2_CawaqsReadmeToolchain`) | the owner | the hosts and what a host gives a twin; toolchain holds no hydrology, so GD leans less on DEV1 |
 | **DEV3** | atCGS, and the ComplexGitSync work the road needs (step 2) | the owner | the owner writes both tools |
 | **DEV4** | sshKeyGen: git-crypt keys (step 0), then GPG mode and keys per (host, level) (step 2) | the owner | the owner writes the keys tool |
 
@@ -187,7 +191,7 @@ on HTB1 holds the twin's private data in `/var` and runs a USRX's execution requ
 
 One table per Operating Space, in the order of the critical path. Columns: **Step** 0, 1 or 2;
 **Kind** `plan` (its `openTickets/`), `short` (its `shortTickets/`, not planned), `request`
-(adminSys `dependencies/<project>/`, not transferred), `own` (opened by that Operating Space),
+(adminSys `dependencies/<project>/`, not transferred; none left since 2026-12-20), `own` (opened by that Operating Space),
 `check` (ORX plan, adminSys `openTickets/`); **Status** `done`, `ready` or `waiting`.
 
 **Stage 0a, the sequence to GD.**
@@ -204,8 +208,8 @@ One table per Operating Space, in the order of the critical path. Columns: **Ste
 |---|---|---|---|---|---|---|---|
 | 1 | HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs | plan | DEV1 | ready | — | Htb1Takeover; HT-BETA_1-3_DEV1_SynthcaseSplitTwin; synthcase-docs | Port to MOLO1 what ran on HTB1: branch `MOLO1`, deploying the twin as its account; HTB1 replays it by changing only the server name |
 | 0 | HT-BETA_1-2_DEV1_SynthcasePocOnHtb1 | plan | DEV1 | waiting | G3 | `htbs-poc-on-htb1`; PocCheck | Point 1: final layout and the twin's account on HTB1; point 3: the `ext*` keys of the gis repository. Tests 10 and 11 did the rest |
-| 0 | HT-BETA_1-3_DEV1_SynthcaseSplitTwin | plan | DEV1 | waiting | HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs; G3; CawaqsToolchain; `synthcase-cawaqs-ht-beta`; split-twin-hosts | GD; PocCheck | Infrastructure `.cgs` of the split twin: private data in `HTB1:/var` held by ORX, public data and the `.bin` on MOLO1, a spooled USRX request |
-| 0 | synthcase-cawaqs-ht-beta | short | DEV2 | ready | — | HT-BETA_1-3_DEV1_SynthcaseSplitTwin; CawaqsToolchain | cawaqs `HT-BETA` built by pixi, not `C365`; the inputs ported. Point 7 asks DEV1 to fold HT-BETA_1-2 into HT-BETA_1-3 |
+| 0 | HT-BETA_1-3_DEV1_SynthcaseSplitTwin | plan | DEV1 | waiting | HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs; G3; CawaqsToolchain; HT-BETA_1-4_DEV2_SynthcaseCawaqsHtBeta; split-twin-hosts | GD; PocCheck | Infrastructure `.cgs` of the split twin: private data in `HTB1:/var` held by ORX, public data and the `.bin` on MOLO1, a spooled USRX request |
+| 0 | HT-BETA_1-4_DEV2_SynthcaseCawaqsHtBeta | plan | DEV2 | ready | — | HT-BETA_1-3_DEV1_SynthcaseSplitTwin; CawaqsToolchain | cawaqs `HT-BETA` built by pixi, not `C365`; the inputs ported. Point 7 asks DEV1 to fold HT-BETA_1-2 into HT-BETA_1-3 |
 
 ### adminSys (here) — `.agent/.local/.dev/DevTickets/`, `openTickets/` and `shortTickets/`
 
@@ -218,7 +222,7 @@ One table per Operating Space, in the order of the critical path. Columns: **Ste
 | 1 | [HostAdminCheck](../openTickets/HT-BETA_1-5_ORX_HostAdminCheck_DevPlanTicket.md) | check | ORX | waiting | Htb1Takeover | G6 | The check of step 1 |
 | 0 | [PocCheck](../openTickets/HT-BETA_1-4_ORX_PocCheck_DevPlanTicket.md) | check | ORX | waiting | GD; G3; HT-BETA_1-2_DEV1_SynthcasePocOnHtb1; `htbs-poc-on-htb1` | G5 | The check of step 0, GD as its line 0 |
 | 2 | [GateLevels](../openTickets/HT-BETA_2-1_DEV2_GateLevels_DevPlanTicket.md) | plan | DEV2 | waiting | G6; G7; HostLevelKeys; omniscience-identities-main | G8 | Persons read from atCGS, ORX signed, the operator's level (steps 1 and 4 of atCGS's note) |
-| 2 | [identity-profiles](../shortTickets/identity-profiles.md) | short | DEV2 | waiting | G6; `git-crypt-gpg`; `htbs-on-atcgs` | TowardsHtbsCheck | A host and its twins admit `pro`, `perso`, both or a custom set; `asys` installs only admitted keys. Part of GateLevels or its own plan |
+| 2 | [identity-profiles](../shortTickets/identity-profiles.md) | short | DEV2 | waiting | G6; `HT-BETA_2-1_DEV4_GitCryptGpg`; `HT-BETA_2-1_HtbsOnAtcgs` | TowardsHtbsCheck | A host and its twins admit `pro`, `perso`, both or a custom set; `asys` installs only admitted keys. Part of GateLevels or its own plan |
 | 2 | [TowardsHtbsCheck](../openTickets/HT-BETA_2-2_ORX_TowardsHtbsCheck_DevPlanTicket.md) | check | ORX | waiting | every other row | the goal | The check of the goal |
 
 ### HTBS (HydrologicalTwinBetaSeries) — its own `DevTickets/`
@@ -226,7 +230,8 @@ One table per Operating Space, in the order of the critical path. Columns: **Ste
 | Step | Ticket | Kind | Role | Status | Waits for | Unblocks | Needs |
 |---|---|---|---|---|---|---|---|
 | 0 | htbs-poc-on-htb1 | short | DEV1 | waiting | GD; G3 | PocCheck | `.cgs` in the layout; `pixi run htas`, then cgitsync; recomposed on a laptop and MOLO1; each `.bin` graded; sensitive data in git-crypt |
-| 2 | htbs-gated-release | short | DEV1 | waiting | G8; `htbs-on-atcgs` | `htbs-on-atcgs`; TowardsHtbsCheck | The atCGS gate; ALIVE on the GATE; the DVC data encrypted on disk; the first release |
+| 2 | htbs-gated-release, part A: the atCGS gate | short | DEV1 | waiting | G8 | `HT-BETA_2-1_HtbsOnAtcgs`; part B | Point 1: the `.atcgs` mount, OPX init on the GATE. Cut from the request by `htbs-gated-release-split` (received 2026-12-20) |
+| 2 | htbs-gated-release, part B: ALIVE, encrypted DVC data, the release | short | DEV1 | waiting | part A; G9; G10; `HT-BETA_2-1_HtbsOnAtcgs` | TowardsHtbsCheck | Points 2 to 4: ALIVE on the GATE; the DVC data encrypted on disk (point 3 needs `HT-BETA_2-1_DEV4_GitCryptGpg`); the first release |
 
 ### HTAS — its own `DevTickets/`
 
@@ -240,29 +245,29 @@ Nothing open. Done: cawaqsviz-to-htbs.
 
 | Step | Ticket | Kind | Role | Status | Waits for | Unblocks | Needs |
 |---|---|---|---|---|---|---|---|
-| 0 | cawaqs-readme-toolchain | short | DEV2 | ready | — | — | The README names the conda-forge compiler `pixi.toml` pins and version 4.4.3; the pixi path from a parent tree needs no system compiler |
+| 0 | HT-BETA_1-1_DEV2_CawaqsReadmeToolchain | plan | DEV2 | ready | — | — | The README names the conda-forge compiler `pixi.toml` pins and version 4.4.3; the pixi path from a parent tree needs no system compiler |
 
 ### sshKeyGen — its own `DevTickets/`
 
 | Step | Ticket | Kind | Role | Status | Waits for | Unblocks | Needs |
 |---|---|---|---|---|---|---|---|
-| 1 | genkey-secret-handling | short | DEV4 | ready | — | — | Found unlocking `secrets/`: no key file on disk, no master password through the clipboard, relock by default, sealed backup, identity help |
+| 1 | HT-BETA_1-5_DEV4_GenkeySecretHandling | plan | DEV4 | ready | — | — | Found unlocking `secrets/`: no key file on disk, no master password through the clipboard, relock by default, sealed backup, identity help |
 | 2 | HostLevelKeys | own | DEV4 | waiting | G7 | GateLevels | A key per (host, level), never a repository key |
-| 2 | git-crypt-gpg | short | DEV4 | ready | — | identity-profiles; TowardsHtbsCheck | git-crypt in GPG mode, no key left on a host; an `id` class flagging each key `pro` or `perso` |
+| 2 | HT-BETA_2-1_DEV4_GitCryptGpg | plan | DEV4 | ready | — | identity-profiles; part B of `htbs-gated-release`; TowardsHtbsCheck | git-crypt in GPG mode, no key left on a host; an `id` class flagging each key `pro` or `perso` |
 
 ### atCGS — its own `DevTickets/`
 
 | Step | Ticket | Kind | Role | Status | Waits for | Unblocks | Needs |
 |---|---|---|---|---|---|---|---|
-| 2 | RolesClarification | own | DEV3 | ready | — | G7; `htbs-on-atcgs` | The vocabulary and `roles show` in atCGS 2.1.0; atCGS's note rewritten in that vocabulary |
+| 2 | RolesClarification | own | DEV3 | ready | — | G7; `HT-BETA_2-1_HtbsOnAtcgs` | The vocabulary and `roles show` in atCGS 2.1.0; atCGS's note rewritten in that vocabulary |
 | 2 | omniscience-identities-main | own | DEV3 | ready | — | GateLevels | The published identities and the Owner's public key on `main` of `.omniscience`; the owner validates the development first |
-| 2 | htbs-on-atcgs | short | DEV3 | waiting | RolesClarification; `htbs-gated-release`; `inclusion-proof-for-verify` | G9; G10; identity-profiles | cawaqs on GitLab; a USRX on HTBS; verify before publishing; identity profiles at the gate |
+| 2 | HT-BETA_2-1_HtbsOnAtcgs | plan | DEV3 | waiting | RolesClarification (atCGS 2.1.0); `htbs-gated-release` part A; `HT-BETA_2-13_DEV3_InclusionProofForVerify`; `HT-BETA_2-1_DEV4_GitCryptGpg` point 2 | G9; G10; part B of `htbs-gated-release`; identity-profiles | cawaqs on GitLab; a USRX on HTBS; verify before publishing; identity profiles at the gate |
 
 ### ComplexGitSync — its own `DevTickets/`
 
 | Step | Ticket | Kind | Role | Status | Waits for | Unblocks | Needs |
 |---|---|---|---|---|---|---|---|
-| 2 | inclusion-proof-for-verify | short | DEV3 | ready | — | `htbs-on-atcgs` | The ComplexGitSync side of step 7 of atCGS's note; an install restricted to the identity profiles it admits |
+| 2 | HT-BETA_2-13_DEV3_InclusionProofForVerify | plan | DEV3 | ready (point 1; point 2 waits for `HT-BETA_2-1_HtbsOnAtcgs` point 4) | — | `HT-BETA_2-1_HtbsOnAtcgs` | The ComplexGitSync side of step 7 of atCGS's note; an install restricted to the identity profiles it admits |
 
 ### Done
 
@@ -293,12 +298,12 @@ and TowardsHtbsCheck §1 (G7 to G10).
 | **G3** HTB1 administered in MOLO1's layout | 1 → 0 | Htb1Takeover archived; the MOLO1 deployment replays on HTB1 | HT-BETA_1-3 run on HTB1; HT-BETA_1-2 point 1; `htbs-poc-on-htb1` run of record | — |
 | **G4** MOLO1 administered | 1 → 0 | Molo1Takeover's Gate A | HT-BETA_1-1 points 4 and 5; `htbs-poc-on-htb1` point 3; HostAdminCheck | 2026-12-16 |
 | **GD** the split twin shown | 0 | A USRX's request from a laptop returns an answer computed on HTB1 from `/var`, served from MOLO1; rehearsed 2027-01-05 | PocCheck line 0; `htbs-poc-on-htb1` | — (2027-01-06) |
-| **G5** proof of concept graded | 0 | PocCheck archived | step 0 done; `htbs-gated-release` point 2 | — |
+| **G5** proof of concept graded | 0 | PocCheck archived | step 0 done; `htbs-gated-release` part B point 2 | — |
 | **G6** hosts administered | 1 | HostAdminCheck archived | GateLevels | — |
 | **G7** roles readable | 2 | atCGS 2.1.0 released | GateLevels, HostLevelKeys | — |
-| **G8** gated hosts | 2 | GateLevels archived | `htbs-gated-release` point 1 | — |
-| **G9** HTBS gated | 2 | steps 2 and 3 of atCGS's note done | `htbs-on-atcgs` point 2; `htbs-gated-release` point 2 | — |
-| **G10** ALIVE and verified | 2 | steps 5, 6 and 7 done | `htbs-gated-release` point 4; TowardsHtbsCheck | — |
+| **G8** gated hosts | 2 | GateLevels archived | `htbs-gated-release` part A | — |
+| **G9** HTBS gated | 2 | steps 2 and 3 of atCGS's note done | `HT-BETA_2-1_HtbsOnAtcgs` point 2; `htbs-gated-release` part B | — |
+| **G10** ALIVE and verified | 2 | steps 5, 6 and 7 done | `htbs-gated-release` part B point 4; TowardsHtbsCheck | — |
 
 ## 5. Files and interfaces two roles both touch
 
@@ -310,14 +315,14 @@ and TowardsHtbsCheck §1 (G7 to G10).
 | ht-synthcase-1's branch `MOLO1` | DEV1, in its own Operating Space | DEV2 | never written from this tree; between hosts only the server name changes |
 | The twin across two hosts (AdditionalSpecs §8.13.2) | DEV1 (infrastructure `.cgs`), DEV2 (split-twin-hosts) | ORX, DEV1 | private data only in `HTB1:/var`; temporary writes in `HTB1:/data`; hypercubes in RAM; `.bin` on MOLO1, DEVX only |
 | The HTAS server on a host | DEV1 | DEV1, DEV2 | files in the three places of AdditionalSpecs §8.13; bound to `127.0.0.1` behind SSH; DEVX restarts it on each release |
-| HTBS's `.cgs` files | DEV1 | DEV2 | one ticket at a time: `htbs-poc-on-htb1`, then `htbs-gated-release` |
+| HTBS's `.cgs` files | DEV1 | DEV2 | one ticket at a time: `htbs-poc-on-htb1`, then `htbs-gated-release` part A, then part B |
 | Secrets repository and its format (AdditionalSpecs §8.15) | DEV2 | DEV4, ORX | git-crypt; an address never in clear in a tracked file; genkey writes the SSH `Host` block |
 | The git-crypt keys | DEV4 (genkey) | DEV1, DEV2 | ComplexGitSync never unlocks or handles a key; symmetric for step 0, GPG in 2027 |
 | `.memory` and `.omniscience` of the twin | DEV1, through cgitsync | DEV2 | the `.memory` risk is accepted for step 0 |
 | The JSON of `cgs <LAYER> roles show` | DEV3 (atCGS 2.1.0) | DEV2 | adminSys cites its keys, never writes to atCGS |
 | The UniversalKey file | DEV3 (format), DEV4 (`genkey`) | — | adminSys only makes the empty place `/home/<account>/.cgs/.ukey` |
 | Key names per (host, level) | DEV4, DEV2 (accounts) | — | a level key opens one level only, if GateLevels D4 so decides |
-| cawaqs's compilers on a twin host | DEV1 (`synthcase-cawaqs-ht-beta`), DEV2 (CawaqsToolchain) | ORX | a twin builds through its pixi environment; the `build` role is GD's safety net until CawaqsToolchain's D1 |
+| cawaqs's compilers on a twin host | DEV1 (`HT-BETA_1-4_DEV2_SynthcaseCawaqsHtBeta`), DEV2 (CawaqsToolchain) | ORX | a twin builds through its pixi environment; the `build` role is GD's safety net until CawaqsToolchain's D1 |
 | `TUTOS/Install-a-GATE.md` | DEV2 | — | in rank order, one ticket's lane at a time |
 
 ## 6. Working rules
@@ -365,7 +370,7 @@ the same number, with its date. The history of this roadmap is in the Log §1.
    No ticket closes it: TowardsHtbsCheck drops it from the road.
 9. **HtbsPixiRebalance** is done (HTBS 0.3.0). ORX reads its result in HTBS at PocCheck: a fresh
    install of `htbs-dev-beta.cgs`, `status` READY. Closed by PocCheck.
-10. **The HTBS release version** is HTBS's choice (`htbs-gated-release` point 4). Closed by that ticket.
+10. **The HTBS release version** is HTBS's choice (`htbs-gated-release` part B point 4). Closed by that ticket.
 11. **Not on this road:** sshKeyGen's `host-memory-clean-up` (delivered in 1.3.0 and 1.3.1, on
     `HT-BETA`, not yet on `main`, which the `.genkey` mount follows), GitIdentities, atCGS's papers and
     the laptops. Nothing waits for it; TowardsHtbsCheck drops it.
@@ -379,7 +384,7 @@ the same number, with its date. The history of this roadmap is in the Log §1.
 
 17. **Pro and perso separated** (owner, 2026-12-16): hosts and Operating Spaces admit one profile, the other,
     both or a customised set (`identity_profile`, step 2). Carried by identity-profiles and by
-    `git-crypt-gpg` point 2, `htbs-on-atcgs` point 4, `inclusion-proof-for-verify` point 2.
+    `HT-BETA_2-1_DEV4_GitCryptGpg` point 2, `HT-BETA_2-1_HtbsOnAtcgs` point 4, `HT-BETA_2-13_DEV3_InclusionProofForVerify` point 2.
     Open: what *customised* holds, and whether TowardsHtbsCheck waits for it. Closed by identity-profiles.
 <!-- the numbers skip settled points: a new list keeps them -->
 
@@ -395,5 +400,14 @@ the same number, with its date. The history of this roadmap is in the Log §1.
     deployment on HTB1: open in Htb1Takeover §4. Whether the run's outputs and the DVC cache count as temporary
     writes until the push, and which account runs HTAS on MOLO1 (so who writes under mode `2770`): in split-twin-hosts.
     Closed by HT-BETA_1-3_DEV1_SynthcaseSplitTwin.
+
+23. **A cycle that may come back** (2026-12-20). HT-BETA_2-1_HtbsOnAtcgs, its D3, notes that its point 3 (a graded
+    resimulation) sits in part B of `htbs-gated-release`, which now comes after it. Unless D3 is answered
+    "wait only for HT-BETA_2-13_DEV3_InclusionProofForVerify, test on a scratch State", the cycle returns.
+    Closed by HT-BETA_2-1_HtbsOnAtcgs.
+24. **DEV4 in sshKeyGen's plan names:** HT-BETA_1-5_DEV4_GenkeySecretHandling and HT-BETA_2-1_DEV4_GitCryptGpg
+    carry the role, while sshKeyGen's own plans carry none. The owner says if the role is dropped there.
+    Closed by that answer.
+25. **ComplexGitSync's pile rank 2-11 is a gap** (HT-BETA_2-10 then 2-13): no action.
 
 Settled points and the history of this roadmap are in [TowardsHTBS_Log.md](TowardsHTBS_Log.md).
