@@ -4,6 +4,20 @@
 
 *Branch: HT-BETA*
 
+## Next up — one line per role (state of 2026-12-20)
+
+Read this first; the rest of the document is the reference. Only `ready` tickets (§3) start.
+The critical path to GD (2027-01-06): DEV1 `SynthcaseMolo1Cgs`, then DEV2 `Htb1Takeover` (G3),
+then DEV1 `SynthcaseSplitTwin`.
+
+| Role | Do now | Then | Not yet |
+|---|---|---|---|
+| **ORX** | Run `transfer ticket` for `0-4_htbs-poc-on-htb1` and `0-6_synthcase-cawaqs-ht-beta` (before the 2027-01-05 rehearsal), then the six other requests (§7 point 1) | Answer RolesClarification's D2 (§7 point 2); hold G3 when Htb1Takeover is archived | GD, PocCheck, HostAdminCheck, TowardsHtbsCheck |
+| **DEV1** | `HT-BETA_1-1_DEV1_SynthcaseMolo1Cgs`: port to MOLO1 what ran on HTB1. It unblocks everyone else | `HT-BETA_1-3_DEV1_SynthcaseSplitTwin` (needs G3, CawaqsToolchain, `0-6`, split-twin-hosts) | `1-2` (G3), `0-4` (GD, G3), `2-1` |
+| **DEV2** | `CawaqsToolchain`, `split-twin-hosts`, then `0-6` and `0-7` (all `ready`; the first three feed GD; `0-6` and `0-7` are requests, so ORX transfers them first) | `Htb1Takeover` as soon as DEV1 finishes `1-1`; archiving it reaches G3; then `synthcase-docs` | `GateLevels`, `identity-profiles` (step 2) |
+| **DEV3** | Step 2, no deadline: `RolesClarification`, `omniscience-identities-main`, `2-3_inclusion-proof-for-verify` | `2-2_htbs-on-atcgs` once RolesClarification, `2-3` and `2-1` are done | everything else |
+| **DEV4** | `1-4_genkey-secret-handling` (step 1); `2-4_git-crypt-gpg` (step 2, no deadline) | `HostLevelKeys` after G7 | — |
+
 ## Abstract — read this first
 
 **The one-line version.** The goal is a first release of HydrologicalTwinBetaSeries (HTBS) that runs
