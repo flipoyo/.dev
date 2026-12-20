@@ -62,6 +62,7 @@ sections above.
 | 2026-12-18 | owner, `write DevPlanTicket` | cawaqs's compilers: CawaqsToolchain (1-7, DEV2) added, with the `build` role on MOLO1 as GD's safety net and a note in Htb1Takeover's D2; `0-6 synthcase-cawaqs-ht-beta` (ht-synthcase-1 on cawaqs `HT-BETA`, built by pixi) and `0-7 cawaqs-readme-toolchain` added; open point 4 settled; open point 1 counts eight | [cawaqs-dependencies](../archive/.closedUserTicket/20261218_cawaqs-dependencies.md) |
 | 2026-12-18 | owner, `write DevPlanTicket` | Readability: plan RoadmapReadability (ORX) to rewrite this roadmap by Operating Space, with the history and settled points in an annex; `0-6` and `0-7` moved from DEV1 to DEV2 (toolchain work to the owner); requests to MetaDevSpace (numbering kept coherent, a generated view) and to `.ticketing` (the roadmap form) | [roadmap-readability](../archive/.closedUserTicket/20261218_roadmap-readability.md) |
 | 2026-12-20 | owner, `write DevPlanTicket` | Plan RoadmapReadability (HT-BETA_1-8_ORX) implemented: the roadmap rewritten by Operating Space, its history, settled points and the full cells of the tickets done moved to this Log, plan archived | [roadmap-readability](../archive/.closedUserTicket/20261218_roadmap-readability.md) |
+| 2026-12-20 | owner (ORX), plan RoadmapTransfers LR | The eight requests transferred from MetaDevSpace (htbs-poc-on-htb1, synthcase-cawaqs-ht-beta, htbs-gated-release, cawaqs-readme-toolchain, htbs-on-atcgs, inclusion-proof-for-verify, genkey-secret-handling, git-crypt-gpg): their rows become `short` and cite the receiver's name; open point 1 settled | adminSys-roadmap-updated |
 
 ## 2. Settled points
 
@@ -72,6 +73,7 @@ A point keeps its number for life. The numbers below are those of the roadmap's 
   [htas-remote-merge](../archive/.closedUserTicket/20261216_htas-remote-merge.md) (2026-12-16) and
   [cawaqsviz-to-htbs](../archive/.closedUserTicket/20261218_cawaqsviz-to-htbs.md) (2026-12-18). The
   prefixes were re-ranked on 2026-12-15, so `0-1` and `0-2` are free.
+- **1, second half** (2026-12-20). The eight requests were transferred from MetaDevSpace with `xos transfer` (plan RoadmapTransfers): htbs-poc-on-htb1 and htbs-gated-release to HTBS, synthcase-cawaqs-ht-beta to ht-synthcase-1, cawaqs-readme-toolchain to cawaqs, htbs-on-atcgs to atCGS, inclusion-proof-for-verify to ComplexGitSync, genkey-secret-handling and git-crypt-gpg to sshKeyGen. Each receiver says `write DevPlanTicket`; the rows cite the new names.
 - **4** (2026-12-18). cawaqs on AlmaLinux built with a `-fpermissive` wrapper around the host's gcc
   14 (ht-synthcase-1's test 8), because the twin mounts cawaqs `C365` (3.65) and builds it outside
   pixi. Settled by the owner's answers to the short ticket
