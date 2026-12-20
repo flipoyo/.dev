@@ -45,7 +45,7 @@ CONFIG = HERE / "xos.toml"
 REPOS = (".dev", ".localSpec", ".claude")
 RANK_PREFIX = re.compile(r"^\d+-\d+_")
 
-__version__ = "0.5.0"  # MetaDevSpace's release version, mirrored from pixi.toml by `pixi run bump-version`
+__version__ = "0.5.1"  # MetaDevSpace's release version, mirrored from pixi.toml by `pixi run bump-version`
 
 
 def find_root(start: Path) -> Path:
@@ -183,7 +183,12 @@ def cmd_list(s: Spaces, _: argparse.Namespace) -> None:
     rows = dependency_tickets(s)
     print(f"{len(rows)} dependency ticket(s) waiting for `transfer ticket`:\n")
     for osp, to, name in rows:
-        known = "" if to in s.spaces or to in s.hosted else "   <- unknown target: ask the owner"
+        if to in s.spaces or to in s.hosted or to in ("MetaDevSpace", "protoTw"):
+            known = ""
+        elif to == ".ticketing":
+            known = "   <- no Operating Space: the owner applies it by hand, not transferred"
+        else:
+            known = "   <- unknown target: ask the owner"
         print(f"  {osp:28} -> {to:28} {name}{known}")
 
 

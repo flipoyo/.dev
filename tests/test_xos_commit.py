@@ -509,5 +509,26 @@ class TestTransfer(Scratch):
             self.assertEqual(self.git(self.remotes / "dev.git", "log", "-1", "--format=%s", br), self.TITLE)
 
 
+class TestListLabels(Scratch):
+    def test_list_labels_targets(self):
+        d = self.dev
+        self.git(d, "checkout", "-q", "adminSys_HT-BETA")
+        for tgt in ("MetaDevSpace", "protoTw", ".ticketing", "nowhere"):
+            f = d / "DevTickets/dependencies" / tgt / "1-1_x.md"
+            f.parent.mkdir(parents=True, exist_ok=True); f.write_text("x\n")
+        self.git(d, "add", "-A"); self.git(d, "commit", "-q", "-m", "targets")
+        self.git(d, "push", "-q", "origin", "adminSys_HT-BETA")
+        self.git(d, "checkout", "-q", "MetaDevSpace_HT-BETA")
+        done = self.xos("list")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        rows = {m.group(1): m.group(2) for m in re.finditer(r"(?m)^  \S+\s+-> (\S+)\s+\S+\.md(.*)$", done.stdout)}
+        self.assertEqual(rows["atCGS"], "")
+        self.assertEqual(rows["MetaDevSpace"], "")
+        self.assertEqual(rows["protoTw"], "")
+        self.assertIn("no Operating Space: the owner applies it by hand, not transferred", rows[".ticketing"])
+        self.assertNotIn("unknown", rows[".ticketing"])
+        self.assertIn("unknown target: ask the owner", rows["nowhere"])
+
+
 if __name__ == "__main__":
     unittest.main()
