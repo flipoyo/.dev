@@ -530,5 +530,30 @@ class TestListLabels(Scratch):
         self.assertIn("unknown target: ask the owner", rows["nowhere"])
 
 
+class TestRoadmapList(Scratch):
+    def test_list_goal_show(self):
+        d = self.dev
+        self.git(d, "checkout", "-q", "adminSys_HT-BETA")
+        f = d / "DevTickets/Roadmap/TowardsX_Roadmap.md"
+        f.parent.mkdir(parents=True, exist_ok=True); f.write_text("# TowardsX \u2014 a goal\n\nbody line\n")
+        self.git(d, "add", "-A"); self.git(d, "commit", "-q", "-m", "roadmap")
+        self.git(d, "push", "-q", "origin", "adminSys_HT-BETA")
+        self.git(d, "checkout", "-q", "MetaDevSpace_HT-BETA")
+        for args in (("roadmap", "--list"), ("roadmap",)):  # no GOAL and no terminal: the list, not a prompt
+            done = self.xos(*args)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertRegex(done.stdout, r"(?m)^\s+1\s+TowardsX\s+adminSys\s+origin/adminSys_HT-BETA$")
+            self.assertIn("TowardsX \u2014 a goal", done.stdout)
+            self.assertNotIn("body line", done.stdout)
+        done = self.xos("roadmap", "TowardsX")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("adminSys: origin/adminSys_HT-BETA:DevTickets/Roadmap/TowardsX_Roadmap.md", done.stdout)
+        self.assertNotIn("body line", done.stdout)
+        self.assertIn("body line", self.xos("roadmap", "TowardsX", "--show").stdout)
+        done = self.xos("roadmap", "Nope")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("roadmap --list", done.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -52,7 +52,7 @@ TowardsHTBS` updates its rows there, in adminSys's worktree.
 |---|---|
 | in the editor, once `pixi run xos open adminSys` has opened the worktree | [TowardsHTBS_Roadmap.md](../../../../.xos/.dev/adminSys/DevTickets/Roadmap/TowardsHTBS_Roadmap.md), and its past in [TowardsHTBS_Log.md](../../../../.xos/.dev/adminSys/DevTickets/Roadmap/TowardsHTBS_Log.md) |
 | in the browser, always (pushed state) | [adminSys_HT-BETA, TowardsHTBS_Roadmap.md](https://github.com/flipoyo/.dev/blob/adminSys_HT-BETA/DevTickets/Roadmap/TowardsHTBS_Roadmap.md) |
-| in the terminal | `pixi run xos roadmap TowardsHTBS` prints where it is and the `git show` that reads it |
+| in the terminal | `pixi run xos roadmap --list` lists every roadmap to choose from; `pixi run xos roadmap TowardsHTBS --show` prints it |
 
 The first link is dead while the worktree is closed (`pixi run xos close adminSys`); the second reads what
-adminSys has pushed. A roadmap on another goal is found the same way: `pixi run xos roadmap <GOAL>`.
+adminSys has pushed. A roadmap on another goal is in the same list: `pixi run xos roadmap --list`.

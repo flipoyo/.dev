@@ -9,7 +9,8 @@ naming it is canonical, and only it is listed, scanned and given a worktree; the
 
     pixi run xos spaces                           the known OSps, their planning branch, whether it exists
     pixi run xos list                             every dependency ticket waiting in every OSp
-    pixi run xos roadmap GOAL                     where DevTickets/Roadmap/GOAL_Roadmap.md lives
+    pixi run xos roadmap --list                   every roadmap of every planning branch, numbered (no GOAL: same, and asks on a terminal)
+    pixi run xos roadmap GOAL [--show]            where DevTickets/Roadmap/GOAL_Roadmap.md lives; --show prints it
     pixi run xos open OSP [--repo .dev]           a worktree of OSP's planning branch, to read and write it
     pixi run xos status                           the open worktrees, then every Operating Space: is all committed and pushed?
     pixi run xos commit OSP -m MSG [--push] [--dry-run]
@@ -45,7 +46,7 @@ CONFIG = HERE / "xos.toml"
 REPOS = (".dev", ".localSpec", ".claude")
 RANK_PREFIX = re.compile(r"^\d+-\d+_")
 
-__version__ = "0.5.1"  # MetaDevSpace's release version, mirrored from pixi.toml by `pixi run bump-version`
+__version__ = "0.6.0"  # MetaDevSpace's release version, mirrored from pixi.toml by `pixi run bump-version`
 
 
 def find_root(start: Path) -> Path:
@@ -192,15 +193,48 @@ def cmd_list(s: Spaces, _: argparse.Namespace) -> None:
         print(f"  {osp:28} -> {to:28} {name}{known}")
 
 
+def roadmaps(s: Spaces) -> list[tuple[str, str, str, str, str]]:
+    """Every roadmap on a planning branch of origin: (goal, OSp, branch, path, title), MetaDevSpace's own last."""
+    found = []
+    for osp in [*s.canonical_spaces(), "MetaDevSpace"]:
+        branch = s.branch(osp)
+        if not s.remote_has(".dev", branch):
+            continue
+        listed = git(s.mount(".dev"), "ls-tree", "--name-only", f"origin/{branch}", "DevTickets/Roadmap/", check=False)
+        for path in sorted(listed.split()):
+            if path.endswith("_Roadmap.md"):
+                head = git(s.mount(".dev"), "show", f"origin/{branch}:{path}", check=False).strip().splitlines()[:1]
+                title = head[0].lstrip("# ").strip() if head else ""
+                found.append((Path(path).name.removesuffix("_Roadmap.md"), osp, branch, path, title))
+    return found
+
+
 def cmd_roadmap(s: Spaces, a: argparse.Namespace) -> None:
+    """Where a roadmap is (and, with --show, the roadmap itself); --list, or no GOAL, lists them to choose from."""
     s.fetch()
-    target = f"DevTickets/Roadmap/{a.goal}_Roadmap.md"
-    hits = [osp for osp in [*s.canonical_spaces(), "MetaDevSpace"] if s.remote_has(".dev", s.branch(osp))
-            and git(s.mount(".dev"), "ls-tree", "--name-only", f"origin/{s.branch(osp)}", target).strip()]
+    found = roadmaps(s)
+    goal = a.goal
+    if a.list or not goal:
+        if not found:
+            sys.exit("xos: no roadmap on any planning branch")
+        for n, (g, osp, branch, _, title) in enumerate(found, 1):
+            print(f"{n:>3}  {g:<20} {osp:<28} origin/{branch}\n       {title}")
+        if a.list or not sys.stdin.isatty():
+            print("\nread one: pixi run xos roadmap GOAL --show")
+            return
+        goal = input("\nnumber or goal (empty to stop): ").strip()
+        if not goal:
+            return
+        if goal.isdigit() and 1 <= int(goal) <= len(found):
+            goal = found[int(goal) - 1][0]
+        a.show = True
+    hits = [f for f in found if f[0] == goal]
     if not hits:
-        sys.exit(f"xos: no {target} on any planning branch")
-    for osp in hits:
-        print(f"{osp}: origin/{s.branch(osp)}:{target}  (read: git -C .agent/.local/.dev show origin/{s.branch(osp)}:{target})")
+        sys.exit(f"xos: no {goal}_Roadmap.md on any planning branch; `pixi run xos roadmap --list` lists them")
+    for _, osp, branch, path, _ in hits:
+        print(f"{osp}: origin/{branch}:{path}  (read: git -C .agent/.local/.dev show origin/{branch}:{path})")
+        if a.show:
+            print(git(s.mount(".dev"), "show", f"origin/{branch}:{path}"))
 
 
 def cmd_open(s: Spaces, a: argparse.Namespace) -> None:
@@ -583,7 +617,11 @@ def main(argv: list[str]) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("spaces").set_defaults(fn=cmd_spaces)
     sub.add_parser("list").set_defaults(fn=cmd_list)
-    r = sub.add_parser("roadmap"); r.add_argument("goal"); r.set_defaults(fn=cmd_roadmap)
+    r = sub.add_parser("roadmap", help="where a roadmap is; --list to choose among them")
+    r.add_argument("goal", nargs="?", help="the goal, e.g. TowardsHTBS; omitted, the roadmaps are listed")
+    r.add_argument("--list", action="store_true", help="list every roadmap of every planning branch, numbered")
+    r.add_argument("--show", action="store_true", help="print the roadmap itself")
+    r.set_defaults(fn=cmd_roadmap)
     for name, fn in (("open", cmd_open), ("close", cmd_close)):
         q = sub.add_parser(name); q.add_argument("osp"); q.add_argument("--repo", choices=REPOS, default=".dev"); q.set_defaults(fn=fn)
     sub.add_parser("status", help="worktrees, then every Operating Space: is all committed and pushed? (exit 1 if not)").set_defaults(fn=cmd_status)
