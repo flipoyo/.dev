@@ -22,8 +22,8 @@ each gives a ticket, and what does not belong here.
 planning starts from zero here: ComplexGitSync's tickets, which this mount
 was seeded with, stay on ComplexGitSync's branch.
 
-**What you will find.** §1 where the tickets sit. §2 the branches and their
-prefixes. §3 what does not belong here. §4 the roadmaps, and who holds ORX.
+**What you will find.** §1 where the tickets sit, and their five kinds. §2 the branches and their
+prefixes. §3 what does not belong here. §4 the roadmaps, their Log, and who holds ORX.
 
 **Who it is for.** The owner, who writes short tickets, and the agent, who
 turns them into plans.
@@ -63,6 +63,20 @@ private and writable.
 `DevTickets/` holds nothing else. The list of open tickets is the sorted
 `openTickets/` directory.
 
+**The five kinds of ticket.** A roadmap names each ticket's kind in one word:
+
+| Kind | What it is | Where it sits |
+|---|---|---|
+| `plan` | A planning ticket | `openTickets/` |
+| `short` | An owner's request, not yet planned | `shortTickets/` |
+| `request` | Work for another Operating Space, not yet transferred | `dependencies/<OSp-name>/` |
+| `own` | A ticket the other Operating Space opened itself | That Operating Space's own `DevTickets/` |
+| `check` | An ORX plan that checks a step | `openTickets/` |
+
+**One name after a transfer.** Once `transfer ticket` has carried a ticket
+over, it is named by the receiver's file name only, never by the old
+`<step>-<rank>_` prefix it had here.
+
 ## 2. Branches and ticket prefixes
 
 **`HT-BETA` is where adminSys's agentic work lands** since 2026-12-01
@@ -101,6 +115,10 @@ In this project:
 | Roadmap | Goal | ORX held by |
 |---|---|---|
 | [TowardsHTBS](Roadmap/TowardsHTBS_Roadmap.md) | The first HydrologicalTwinBetaSeries release, on hosts administered by adminSys, in the atCGS ecosystem. In three steps since 2026-12-14: 0, the proof of concept of a distributed twin on HTB1 (early January 2027), first on the synthetic case ht-synthcase-1 (stage 0a, since 2026-12-15), then on HTBS; 1, HostAdmin, in parallel; 2, HTBS gated by atCGS (2027) | the owner. DEV1 is a second person; the owner holds DEV2 to DEV4 |
+
+Each roadmap has an annex beside it, `Roadmap/<Goal>_Log.md`: history, settled
+points and the detail of done tickets. For TowardsHTBS it is
+[TowardsHTBS_Log](Roadmap/TowardsHTBS_Log.md).
 
 A roadmap here is the owner's compass and lands only in adminSys, even when it spans other
 projects. Towards them, the only channel is `dependencies/<project>/` (owner, 2026-12-13).
