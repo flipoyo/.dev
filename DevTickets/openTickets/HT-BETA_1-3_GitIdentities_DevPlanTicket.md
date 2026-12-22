@@ -18,7 +18,9 @@
 
 *Revised: 2026-12-18 — WalletArchive (rank 1-1) and UkeyHostDeploy (rank 1-2) are implemented first (owner): HostLevelKeys is now rank 1-3 and this plan rank 1-4. UkeyHostDeploy creates the index file of D7 (`<uid>.id.ukey`, sealed under `gk/index/v1`, a `hosts` table, a reader keeping tables it does not know): this plan adds its `identities` and `fingerprints` tables to it rather than creating it. UkeyHostDeploy also writes the first marked part of `~/.ssh/config` (`# >>> genkey >>>`, D5) and a new `sshconfig.py` holding the marked-part reader and writer; D9 moves the rest of the config writer from `keygen.py` into it*
 
-*Revised: 2026-12-20 — the pile is regrouped around DEV4's tickets (owner): WalletArchive is merged into `HT-BETA_1-1_DEV4_GenkeySecretHandling`, UkeyHostDeploy and HostLevelKeys into `HT-BETA_1-2_DEV4_HostKeys`; this plan is now rank 1-3, after both, and stays off the roadmap. It builds on what they freeze: the blob seal (1-1), which seals the token file under its own purpose; the index file `<uid>.id.ukey`, its `hosts` table, its `profile` field (`pro`, `perso`, frozen by HostKeys, so an identity's `kind` uses the same words), `sshconfig.py`, the marked part and the one-key-one-name refusal (1-2); and `genkey identity list` in `identity.py` (1-1), the first command of the identity family, to which this plan adds `add`, `show`, `bind` and `token`*
+*Revised: 2026-12-20 — the pile is regrouped around DEV4's tickets (owner): WalletArchive is merged into `HT-BETA_1-1_DEV4_GenkeySecretHandling`, UkeyHostDeploy and HostLevelKeys into `HT-BETA_1-2_DEV4_HostKeys`; this plan is now rank 1-3, after both, and stays off the roadmap. It builds on what they freeze: the blob seal (1-1), which seals the token file under its own purpose; the index file `<uid>.id.ukey`, its `hosts` table, its `hosts` table (no profile field: HostKeys keeps none, so an identity's `kind` is this plan's own word), `sshconfig.py`, the marked part and the one-key-one-name refusal (1-2); and `genkey identity list` in `identity.py` (1-1), the first command of the identity family, to which this plan adds `add`, `show`, `bind` and `token`*
+
+*Revised: 2026-12-22 — HostKeys is rewritten (owner): the index is sealed under `gk/index/v1` with the blob seal (not public data), it carries no `profile` field, and the server alias per machine is `Host <server>-<label>` with an opaque label genkey checks only for shape; one key one name is refused from HostKeys' first release. The design of this plan is unchanged; its own identity-profile concept is untouched*
 
 *Branch: HT-BETA*
 
@@ -126,7 +128,7 @@ argument or environment value (S6), nothing on disk on a machine you do not own 
 ## 3. The design
 
 **3.1 An identity profile** is a named record, kept in the UniversalKey's **index file**
-(`<uid>.id.ukey`, public data, D7) with its token in the **token file** (`<uid>.tok.ukey`),
+(`<uid>.id.ukey`, created by HostKeys and sealed under `gk/index/v1`; the identity records are public data, D7, the file is not) with its token in the **token file** (`<uid>.tok.ukey`),
 next to the keys file and never inside it (D8), with a public, secret-free view in
 `~/.config/sshKeyGen/identities.toml`:
 
@@ -174,7 +176,7 @@ by `doctor`, never silently overwritten.
 generalises the deploy-key alias (`github-<repo>`) to accounts. `Host github.com` is kept for one
 default identity (D3). Two identities on one forge account share that account's alias and
 access key and differ by address and signing key: the alias belongs to the account.
-The server aliases per machine level (`Host <server>-<level>`), which HostKeys adds first,
+The server aliases per label (`Host <server>-<label>`, an opaque label HostKeys checks only for shape; genkey knows no vocabulary of labels), which HostKeys adds first,
 move with the rest of the ssh config writer into `sshconfig.py` (D9), unchanged.
 
 **3.4 Propagation** (the owner's "propagate my keys to my identity or the repositories"):
@@ -211,7 +213,7 @@ It works at two depths:
 | An identity whose `access_key` or `signing_key` the UniversalKey does not hold | `genkey make-universal --name <key>`, or `genkey create --universal --identity <name>` |
 | An identity with no token, or a token missing a scope `push-key` needs | `genkey identity token <name>` (asks for it, seals it, S6) |
 | An access or signing key not registered on its forge account (needs the token) | `genkey push-key --identity <name> [--signing]` |
-| One key held under two names, e.g. a machine-level key that is also a deploy key (HostKeys refuses it from its first release; older files may hold one) | `genkey create … --universal` for a new key under one of the names, then revoke the old one on its server or forge |
+| One key held under two names, e.g. a key with a label that is also a deploy key (HostKeys refuses it from its first release; older files may hold one) | `genkey create … --universal` for a new key under one of the names, then revoke the old one on its server or forge |
 | A key in the UniversalKey that no identity names and no repository uses | none: reported as *unused*, for the owner to decide |
 
 Without `--universal`, `doctor` says once that it did not look inside the UniversalKey,
@@ -391,8 +393,8 @@ the release no longer does.
   with `--universal`, and without opening any private key or token.* The UniversalKey is
   split into three files, each sealed with its own key derived from the master password
   (`HKDF` with a different purpose each, so one cannot open another):
-  the **keys** (atCGS's file, unchanged), the **index** (`<uid>.id.ukey`: identities and the
-  fingerprints of the keys, public data only) and the **tokens** (`<uid>.tok.ukey`).
+  the **keys** (atCGS's file, unchanged), the **index** (`<uid>.id.ukey`, created by HostKeys with its `hosts` table and sealed under `gk/index/v1`: this plan adds the identities and the
+  fingerprints of the keys to it, public data only) and the **tokens** (`<uid>.tok.ukey`).
   `doctor --universal` opens the index only. A hash of the master password is never stored:
   it would let anyone test passwords offline, which S2 forbids. The password still sits in
   memory for the length of the command, as in every level 2 command.
