@@ -21,3 +21,5 @@ version 1, 12-byte nonce, ChaCha20-Poly1305, the same five levels), but it is se
 would erase the user's git-crypt keys.
 
 **Which ticket of the sender needs it.** GitCryptKeys, in sshKeyGen. It does not wait for atCGS.
+
+*Transferred 2026-12-22 to atCGS: `cgs_HT-BETA`, `DevTickets/shortTickets/sshkeygen-crypt-store.md` (`transfer ticket`, from MetaDevSpace).*

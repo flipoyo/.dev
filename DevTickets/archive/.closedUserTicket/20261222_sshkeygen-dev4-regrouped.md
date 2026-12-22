@@ -34,3 +34,5 @@ host or gate can check without trusting the user's word. sshKeyGen has nothing t
 roadmap's owner of the profile and of its proof, and the gate that reads it, take it. Nothing in
 sshKeyGen's plans waits for it, and sshKeyGen will not freeze a `profile` field, a `PROFILES` constant or
 a `check_profile` for it.
+
+*Transferred 2026-12-22 to adminSys: `adminSys_HT-BETA`, `DevTickets/shortTickets/sshkeygen-dev4-regrouped.md` (`transfer ticket`, from MetaDevSpace).*
