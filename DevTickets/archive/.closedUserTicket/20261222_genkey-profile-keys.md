@@ -34,3 +34,5 @@ step 1). Its lane TW rewrites `tw-connect` once this plan and ComplexGitSync's l
 are both archived (owner, 2026-12-22). adminSys makes the empty places (`/var/lib/twin-keys/<account>`,
 AdditionalSpecs §8.16 of adminSys); genkey fills them. Rank 1-1 in sshKeyGen's pile, role DEV4, on the
 roadmap TowardsHTBS (owner, 2026-12-22).
+
+*Transferred 2026-12-22 to sshKeyGen: `sshKeyGen_HT-BETA`, `DevTickets/shortTickets/genkey-profile-keys.md` (`transfer ticket`, from MetaDevSpace).*

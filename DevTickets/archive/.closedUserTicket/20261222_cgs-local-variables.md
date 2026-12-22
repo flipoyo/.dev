@@ -29,3 +29,5 @@ Who waits for it: adminSys's plan AccessProfiles (DPT-AS-DEV2-AccessProfiles, ro
 step 1). Its lane TW rewrites the command `tw-connect`, which installs a twin as its account, once
 this plan and sshKeyGen's profile-keys plan are both archived (owner, 2026-12-22). Rank 1-1 in
 ComplexGitSync's pile, role DEV3, on the roadmap TowardsHTBS (owner, 2026-12-22).
+
+*Transferred 2026-12-22 to ComplexGitSync: `ComplexGitSync_HT-BETA`, `DevTickets/shortTickets/cgs-local-variables.md` (`transfer ticket`, from MetaDevSpace).*
