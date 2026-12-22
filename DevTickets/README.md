@@ -97,7 +97,7 @@ In this project:
 
 | Belongs in | Not in `DevTickets/` |
 |---|---|
-| `.agent/.local/.localSpec/AdditionalSpecs.md` | Architecture, the security rules S1–S17 |
+| `.agent/.local/.localSpec/AdditionalSpecs.md` | Architecture, the security rules S1–S20 |
 | `.agent/.local/.localSpec/audit.md` | Findings and open risks |
 | `.agent/.distant/` | The project-agnostic rules |
 | `TUTOS/`, `docs/` (public) | Anything a user of genkey needs |
