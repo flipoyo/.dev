@@ -12,9 +12,11 @@ The three-step roadmap, with its ten gates, is archived word for word in
 - A twin is `TWX=$PREFIX-$TW-$i`, requestable by `$TWX`. `$TW` is the cgitsync project name, `$i` the instance.
 - `TWX` comes as a twin on the GATES of a host, to which any X can make a request. Either X has a ukey or not.
 - **No ukey:** public, no entrance. X reads the twin's official reports, nothing else.
-- **A ukey:** `asys` configures `TWX` usable by X. X connects by remote ssh (VS Code, QGIS), performs a state change, and HTBS records it.
+- **A ukey:** `asys` configures `TWX` usable by X. X connects by remote ssh (VS Code, QGIS) and the work is done through its profile; a state change is recorded by HTBS.
+- **On a host nobody works as X.** Only `as-orx`, `as-devx` and `as-usrx` work, on the twin's places. Knowing X only allows `asys` to allocate the right profile; X reaches nothing but its `$HOME`, and interacts with the Operating Spaces through its profile (owner, 2026-12-22).
+- **The profiles' keys are temporary:** ORX makes with genkey a key per profile for the twin's repositories (as-orx the private/distant ones, as-devx the private/local ones, as-usrx the project's), given to a session for a lifetime.
 - The ukeys are backed up (`genkey bck-up`, sshKeyGen 2.0.0): a host rebuilt from scratch gets its keys back at once.
-- The three profiles ORX, DEVX and USRX are words of adminSys and HTBS. sshKeyGen and ComplexGitSync know none (owner, 2026-12-22).
+- The three profiles ORX, DEVX and USRX are words of adminSys and HTBS. sshKeyGen and ComplexGitSync know none: genkey takes an opaque label (owner, 2026-12-22).
 
 ## 2. The road
 
@@ -25,6 +27,7 @@ graph LR
         S06["SynthcaseCawaqsHtBeta"]
         HE["HostEntry"]
         AP["AccessProfiles"]
+        TK["genkey-temp-keys (sshKeyGen)"]
         TC["TwinCli (HTBS)"]
     end
     subgraph M2["M2 — HTB1 rebuilt, the pipeline run there from scratch"]
@@ -34,6 +37,7 @@ graph LR
         HC["HostAdminCheck"]
         PC["PocCheck"]
     end
+    TK --> AP
     HE --> TC
     AP --> TC
     S11 --> HB
@@ -47,13 +51,13 @@ graph LR
     GD --> PC
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
-    class S11,S06,HE,AP,TC ready;
+    class S11,S06,HE,AP,TK,TC ready;
     class HB,PO,H04,HC,PC,G3,GD waiting;
 ```
 
 *State of 2026-12-22. Blue: ready. Grey: waiting. An edge reads "must be done before". Done: G1, G2, G4 (MOLO1 administered, 2026-12-16).*
 
-**M1 is shown when** X with a ukey asks for a twin on MOLO1, gets it through `asys`, changes its state over ssh, and HTBS records it; and X without a ukey reads the
+**M1 is shown when** X with a ukey asks for a twin on MOLO1, `asys` gives it its profile, the work is done over ssh with the profile's temporary keys, and HTBS records the state change; and X without a ukey reads the
 reports only. **M2 is shown when** HTB1 is updated to the latest `asys`, restored from the backed-up ukeys, and the same pipeline runs there from an empty host.
 GD stays on 2027-01-06 and is now M2's gate (point 27).
 
@@ -68,7 +72,8 @@ Cited as `<DPT|ST>-<OSp>-<ROLE>-<name>`: a plan or short ticket, the Operating S
 | DPT-HS-DEV1-SynthcaseMolo1Cgs | DEV1 | ready | — | Ports to MOLO1 what ran on HTB1: the twin's recipes, deployed as its account |
 | DPT-HS-DEV2-SynthcaseCawaqsHtBeta | DEV2 | ready | — | cawaqs `HT-BETA` built by pixi, so the twin has its compilers |
 | [DPT-AS-DEV2-HostEntry](../openTickets/HT-BETA_1-2_DEV2_HostEntry_DevPlanTicket.md) | DEV2 | ready | — | `asys update`, `asys-profile`, `asys register`: no registration, no access |
-| [DPT-AS-DEV2-AccessProfiles](../openTickets/HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) | DEV2 | ready (A, B merged; C on MOLO1); D waits | wave D: point 28 | The access model under `asys`; wave D is the twin protocol of its §0 |
+| `genkey-temp-keys` (request, to write and transfer to sshKeyGen) | DEV4 | ready | — | Temporary keys per opaque label, served to a session by an agent for a lifetime; `list`, `revoke`, `expire`, `--dry-run`; no profile word |
+| [DPT-AS-DEV2-AccessProfiles](../openTickets/HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) | DEV2 | ready (A, B merged; C on MOLO1); D waits | wave D: `genkey-temp-keys` | The access model under `asys`; wave D is the twin protocol of its §0, with the lane `tw-keys`, the profile-to-label map |
 | DPT-HTBS-DEV1-TwinCli | DEV1 | ready (A, B); C waits | wave C: HostEntry; AccessProfiles Gate D | `pixi run twin`: `host-connect`, instantiate or reach, interact, request; `twin deploy manual` |
 | [ST-AS-DEV2-synthcase-docs](../shortTickets/synthcase-docs.md) | DEV2 | waiting | SynthcaseMolo1Cgs | The worked example of ht-synthcase-1 in `docs/06` |
 
@@ -88,11 +93,10 @@ Cited as `<DPT|ST>-<OSp>-<ROLE>-<name>`: a plan or short ticket, the Operating S
 |---|---|
 | The twin across two hosts | DPT-HS-DEV1-SynthcaseSplitTwin; [DPT-AS-DEV2-SplitTwinHosts](../openTickets/HT-BETA_1-4_DEV2_SplitTwinHosts_DevPlanTicket.md) |
 | atCGS gating, in 2027 | [DPT-AS-DEV2-GateLevels](../openTickets/HT-BETA_2-1_DEV2_GateLevels_DevPlanTicket.md); [ST-AS-DEV2-identity-profiles](../shortTickets/identity-profiles.md); [DPT-AS-ORX-TowardsHtbsCheck](../openTickets/HT-BETA_2-2_ORX_TowardsHtbsCheck_DevPlanTicket.md); `DPT-AT-DEV3-RolesClarification`; `ST-AT-DEV3-omniscience-identities-main`; `DPT-AT-DEV3-HtbsOnAtcgs`; `DPT-CG-DEV3-InclusionProofForVerify`; `ST-HTBS-DEV1-htbs-gated-release` (A, B) |
-| Keys | `DPT-SK-DEV4-GitCryptGpg`; GitIdentities; the request `genkey-temp-keys` (point 28) |
 | adminSys short tickets | backup-class-raid1, group-members-same-run, pixi-pin, private-twin-places |
 
 Done: HostLevels, HostInventory, Molo1Takeover (G4), CawaqsToolchain (closed without the run, point 21), LocalVariables (cgitsync 9.7.0),
-GenkeySecretHandling (2.1.0), HostKeys (sshKeyGen 2.3.0), htas-remote-merge, cawaqsviz-to-htbs, CawaqsReadmeToolchain. The detail is in the [Log](TowardsHTBS_Log.md) §3.
+GenkeySecretHandling (2.1.0), HostKeys (2.3.0), GitCryptGpg (2.4.0; GitIdentities dropped), htas-remote-merge, cawaqsviz-to-htbs, CawaqsReadmeToolchain. The detail is in the [Log](TowardsHTBS_Log.md) §3.
 
 ## 4. The gates
 
@@ -119,8 +123,6 @@ Held by ORX, dated when reached.
 
 21. **CawaqsToolchain is closed without evidence** (2026-12-22, owner). Rows 3 and 4 never ran on MOLO1: the `build` role is declared, not applied, until MOLO1's next apply.
 27. **GD is now M2** (2026-12-22). The split twin across two hosts is parked. Say if GD still means two hosts: SplitTwin and SplitTwinHosts then return to M2.
-28. **AccessProfiles wave D waited for `genkey-temp-keys`**, temporary keys per profile. With a ukey per X, backed up, they may be unneeded. Proposed: wave D no longer waits; the request is parked.
-    The owner answers. Closed by that answer.
 29. **AccessProfiles D13:** does Htb1Takeover wait for wave D, or only for its Gate C? Closed by AccessProfiles.
 
 Settled points and the history of this roadmap are in [TowardsHTBS_Log.md](TowardsHTBS_Log.md); the earlier points (2 to 26) are in the archived roadmap.

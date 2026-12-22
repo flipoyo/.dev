@@ -75,6 +75,7 @@ sections above.
 | 2026-12-22 | owner (ORX), `update roadmap` after the pull of adminSys, sshKeyGen and ComplexGitSync | Done removed: DPT-CG-DEV3-LocalVariables (cgitsync 9.7.0), DPT-SK-DEV4-GenkeySecretHandling (sshKeyGen 2.1.0); HostKeys wave 1 released (2.2.0), its wave 2 no longer waits for G7. The Next up block and the rows rewritten, cells cut to 160 characters; the old words are in section 4.14. Gate R added to the working rules: the roadmap is committed before any transfer | — |
 | 2026-12-22 | owner (ORX), profiles out of sshKeyGen | ProfileKeys is withdrawn from sshKeyGen (never pushed) and split: the request `genkey-temp-keys` (an opaque label, the flag of HostKeys's `--level`, DEVX and USRX passed by asys as a description only) and adminSys's lane `tw-keys` in AccessProfiles wave D. Open point 26 and a row in section 5 | — |
 | 2026-12-22 | owner (ORX), the roadmap rewritten after sshKeyGen 2.3.0 | Overcomplex: three steps and ten gates become two demonstrations, M1 the infrastructure on MOLO1 and M2 HTB1 rebuilt with the pipeline run there from scratch (GD becomes M2's gate). The model written once: `TWX=$PREFIX-$TW-$i`, a ukey or not, `asys`, ssh, HTBS records the state change. SplitTwin, SplitTwinHosts, the atCGS gating and the keys of step 2 are parked, nothing deleted. The old roadmap is archived word for word as `archive/20261222_TowardsHTBS_Roadmap_threesteps.md`; points 27 to 29 opened | — |
+| 2026-12-22 | owner (ORX), after sshKeyGen 2.4.0 | Point 28 settled: the temporary keys per profile stay, as the request `genkey-temp-keys` and the lane `tw-keys`, M1's ticket; the model says nobody works as X on a host. GitCryptGpg done (2.4.0), GitIdentities dropped; eight requests transferred, staged | — |
 
 ## 2. Settled points
 
@@ -125,6 +126,8 @@ A point keeps its number for life. The numbers below are those of the roadmap's 
   server `htas9` and H1's store are gone from HTB1. Test 10 lives in `~/10.testcase_synthcase_poc_htb1`
   (store `TWIN10_DATASTORE`, server `htas10`, port 8010). Htb1Takeover's D1 and row 2 now cite test
   10's folder and `htas10`, which DEV1 restarts for row 2.
+- **28** (2026-12-22, owner). The temporary keys per profile are crucial: on a host nobody works as X, only `as-orx`, `as-devx` and `as-usrx` work, and a ukey only lets `asys` allocate
+  the profile. `genkey-temp-keys` stays on the road (a request to sshKeyGen, generic: an opaque label) with adminSys's lane `tw-keys` in AccessProfiles wave D, which waits for it.
 
 ## 3. Done and split tickets, in full
 
