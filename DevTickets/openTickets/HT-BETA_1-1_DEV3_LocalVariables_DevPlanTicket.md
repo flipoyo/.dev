@@ -15,6 +15,20 @@
 >   `tw-connect` once this plan and sshKeyGen's ProfileKeys are both archived. Their run on MOLO1 is
 >   on the road to GD (2027-01-06).
 
+> **Owner spec — 2026-12-22 (the twin deployment protocol)**, stated in adminSys's AccessProfiles §0
+> and binding here. `TWX=$PREFIX-$TW-$i` (`PREFIX=ht`, `i` always given) is the twin's user and group.
+> A twin has two recipes: `$TW-dev-$i.cgs`, the dev tree, in `/data/twin/$TWX` (DEVX, `htas-dev`),
+> and `$TW-$i.cgs`, the public tree, in `/home/$TWX` (USRX, `htas` only). ORX orchestrates the pipeline
+> from `/var/twin/$TWX` and writes each level's recipe once the level before it has executed. ORX
+> **initiates** and installs the dev tree for DEVX. DEVX **configures** with `htas-dev`, and ORX
+> installs the public tree for USRX. USRX **asks** with `htas`. ORX **registers** the state. **cgitsync
+> is ORX's alone:** it installs at the first two steps and records the State at the last, run as
+> `$TWX` through adminSys's `tw-orx`, never by a DEVX or USRX session. Both trees are installed with
+> `DATA=/data/twin/$TWX`. Every step can also be done by hand in bash. For this plan:
+> - **Source 2 is the by-hand form.** `CGSDATA=<path> cgitsync bootstrap ...` gives the same install
+>   and the same State as `bootstrap ... DATA=<path>` (row 11).
+> - **Two trees share one `DATA`.** Which of them clones a `$DATA` entry is D8.
+
 ## Abstract — read this first
 
 **The one-line version.** A `.cgs` may write `local_var = { DATA = "../../data/twin/" }` and place a
@@ -38,7 +52,7 @@ ht-synthcase-1's `.cgs` already writes `local_var` and `$DATA`, and cgitsync 9.6
 roadmap TowardsHTBS. DEV2 (adminSys), whose `tw-connect` sets the value. DEV1, who writes the twins'
 recipes.
 
-**What you need to do with it.** Pile 1, rank 1, ready. Answer D1 to D7 in wave 0, then run it. Its
+**What you need to do with it.** Pile 1, rank 1, ready. Answer D1 to D8 in wave 0, then run it. Its
 archiving unblocks adminSys's lane TW (AccessProfiles).
 
 ```mermaid
@@ -49,7 +63,7 @@ graph LR
     P -->|".cgs default, else '.'"| V
     V -->|"resolve"| T["GitTree<br/>absolute path of each repository"]
     P -->|"template only"| S[".gts / State<br/>'$DATA/x', same hash on every host"]
-    A["asys tw-serve<br/>(adminSys)"] -.->|"sets DATA for the account"| M
+    A["tw-orx init, publish, ORX<br/>(adminSys)"] -.->|"sets DATA for the account"| M
 
     classDef here fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     class V here;
@@ -106,7 +120,7 @@ For each name, the first that exists wins (D1):
 | # | Source | Where it lives | Written by |
 |---|---|---|---|
 | 1 | `cgitsync mount NAME=PATH` | `.cgitsync/local-variables.toml` of this install, mode `0600`, ignored by git, never in a State, never pushed, never in the memory | `mount`, `bootstrap`, `initialise` |
-| 2 | the environment value `CGS<NAME>` (`CGSDATA` for `DATA`) | the caller's environment | the caller (`tw-serve`, a user) |
+| 2 | the environment value `CGS<NAME>` (`CGSDATA` for `DATA`) | the caller's environment | the caller (adminSys's `tw-orx`, or ORX by hand) |
 | 3 | the `.cgs` default | `local_var` | the recipe's author |
 | 4 | `"."` | built in, for `DATA` only | — |
 
@@ -166,7 +180,7 @@ cgitsync initialise recipe.cgs DATA=...      the same, nested
 - `mount NAME=PATH` writes source 1, then prints each repository whose place moved and what to run.
   It moves no repository itself (D4).
 - `bootstrap` and `initialise` accept the same `NAME=PATH` arguments and write them before the first
-  clone. tw-serve uses that form, or `CGSDATA` (§3).
+  clone. adminSys's tw-orx uses that form, or `CGSDATA` (§3).
 - It is a new command: it needs its row and verdict in the Minimalism map, its tier (D5), and
   `test_cli_grammar.py` passing.
 
@@ -176,17 +190,23 @@ cgitsync initialise recipe.cgs DATA=...      the same, nested
   with its mode `2770` and its ACLs (adminSys AdditionalSpecs §8.16). cgitsync never makes, chmods or
   sets an ACL on a place it did not clone. A clone under a directory with a default ACL inherits it, as
   `git clone` does.
-- **tw-serve sets the value.** adminSys's `tw-serve` runs as the twin's account, from its home, and
-  calls `pixi run cgitsync bootstrap .config/<recipe>.cgs <target>`. Once this plan and ProfileKeys
-  are archived, adminSys's lane TW passes `DATA=<the path from the install to /data/twin/<account>>`
-  (or exports `CGSDATA`, since sudo resets the environment). The rule it codes against is §2.2,
-  frozen by F0.
+- **tw-orx sets the value.** In 0.7.0, adminSys's `tw-serve` bootstrapped at each connection. From
+  adminSys's wave D (AccessProfiles §0.3), ORX does it as `$TWX`. `tw-orx init $TW $i` bootstraps
+  `$TW-dev-$i.cgs` in `/data/twin/$TWX` (initiate, for DEVX). Once DEVX's `htas-dev` has executed,
+  `tw-orx publish $TW $i` bootstraps `$TW-$i.cgs` in `/home/$TWX` (for USRX). `tw-orx register` records
+  the cycle's State with cgitsync, and its hash does not depend on `DATA` (row 4). It exports `CGSDATA` (sudo resets the environment) with the value that reaches
+  `/data/twin/$TWX` from each install (AccessProfiles D11). A session (`tw-connect`) never runs
+  cgitsync. The rule it codes against is §2.2, frozen by F0.
 - **genkey keeps the keys.** cgitsync never reads, copies or chooses a key (roadmap TowardsHTBS §5,
   *The git-crypt keys*). It uses the ssh alias the `.cgs` names and whatever `GIT_SSH_COMMAND` or
-  `~/.ssh/config` its caller set, so a usr-mode and a dev-mode install of one twin reach git with the
-  profile key tw-serve chose (sshKeyGen's ProfileKeys).
-- **One recipe for every host.** With `$DATA`, the only host-specific value left in ht-synthcase-1's
-  recipe is the ssh alias of the data store, as SynthcaseMolo1Cgs asks.
+  `~/.ssh/config` its caller set. So ORX's two installs reach git with the three keys of
+  `tw-orx`'s agent, in genkey's deploy mode (sshKeyGen's ProfileKeys).
+- **One pair of recipes for every host.** With `$DATA`, the only host-specific value left in
+  ht-synthcase-1's two recipes (`synthcase-dev-1.cgs` and `synthcase-1.cgs`) is the ssh alias of the
+  data store, as SynthcaseMolo1Cgs asks.
+- **By hand.** The protocol asks that every step can be done in bash. For cgitsync, that is
+  `CGSDATA=<path> pixi run cgitsync bootstrap <recipe> <target>` as `$TWX`: source 2, with no command
+  of this plan needed (row 11).
 
 ## 4. Acceptance
 
@@ -202,6 +222,7 @@ cgitsync initialise recipe.cgs DATA=...      the same, nested
 | 8 | AdditionalSpecs (the new section, the `.cgs` and `.gts` contracts, the Minimalism row), the digest and the README say what §2 says | the diff | F0, DOC |
 | 9 | A tutorial installs ht-synthcase-1's shape in a scratch place: recipe in a home, data in another directory, through `DATA` | `tutorials/`, run by the orchestrator | DOC |
 | 10 | The eight steps: lint, test, `check-tickets`, `check-spectree`, ceilings, `cgitsync status` `errors=0`, `tree_integrity.py` | the orchestrator's quote | orchestrator |
+| 11 | **By hand**: `CGSDATA=<path> cgitsync bootstrap` and `bootstrap ... DATA=<path>` give the same places and a State of the same hash; two trees installed with one `DATA` follow D8 | an integration test; the tutorial of row 9 shows the bash form | TREE, DOC |
 
 ## 5. Lanes
 
@@ -210,7 +231,7 @@ prompt. ht-synthcase-1 and adminSys are told by dependency tickets, never writte
 
 | Wave | Lane | Waits for | Owns | Delivers |
 |---|---|---|---|---|
-| 0 | the lead | — | nothing in the repository; asks D1 to D7 with `AskUserQuestion` | the answers |
+| 0 | the lead | — | nothing in the repository; asks D1 to D8 with `AskUserQuestion` | the answers |
 | F0 | the orchestrator | wave 0 | `.agent/.local/.localSpec/AdditionalSpecs.md` (new section *Local variables (LocalVariables)*, the `.cgs` authoring contract, the `.gts` formal snapshot contract, the Minimalism map's row), `.agent/.local/.localSpec/digest.md` | row 8 (spec part); the interfaces below, frozen |
 | A | **LV** the class | F0 | new `src/ComplexGitSync/tree/local_variables.py`, new `tests/unit/test_local_variables.py` | rows 2, 3 (file part) |
 | A | **PARSE** the `.cgs` | F0 | `src/ComplexGitSync/tree/cgs_format.py`, new `tests/unit/test_local_var_format.py` | row 1 |
@@ -266,8 +287,10 @@ Asked with `AskUserQuestion` in wave 0, before F0.
   *Recommendation: (a). A relative value survives a move of the whole home, and the State never sees
   it anyway.* Note: a relative value counts from CGSHOME, so it depends on where the install lands.
   `bootstrap` puts a standalone install in `$HOME/.cgs/<name>-<timestamp>` unless `--cgs-path` is
-  given, and from there `../../data/twin` is `/home/data/twin`, not `/data/twin`. tw-serve must
-  therefore give the value that matches its own install place, which adminSys's lane TW fixes.
+  given, and from there `../../data/twin` is `/home/data/twin`, not `/data/twin`. adminSys's
+  tw-orx therefore gives the value that matches its own install place: with AccessProfiles D11 (a),
+  `..` in the dev tree `/data/twin/$TWX/$TW-dev-$i` and `../../../data/twin/$TWX` in the public tree
+  `/home/$TWX/$TW-$i`, two constants, written as is by hand.
   **Blocks:** LV, PARSE.
 - **D3 — Where a reference may stand.**
   - (a) The first segment of a non-root `relative_path` only.
@@ -294,6 +317,16 @@ Asked with `AskUserQuestion` in wave 0, before F0.
 - **D7 — Ceilings.** `cgs_format.py` (821 lines) and `git_tree.py` may pass their ceilings. Raise them
   with this plan, or move the new code to `local_variables.py` only. *The owner's call.* **Blocks:**
   Gate A.
+- **D8 — Two trees on one `DATA`** (the owner spec of 2026-12-22: the dev and the public tree of a twin
+  are both installed with `DATA=/data/twin/$TWX`).
+  - (a) Only the dev recipe declares `$DATA` entries; the public recipe declares none, and `validate`
+    says nothing of it. The public tree's `htas` reads the data as `$TWX`, through its own
+    configuration.
+  - (b) A `$DATA` entry already holding a clone of the same repository at the recorded ref is adopted,
+    not cloned again; any other content there is refused, naming both trees.
+
+  *Recommendation: (a). One tree owns each clone, the dev tree that DEVX works in, and nothing new is
+  coded. (b) can follow if a public recipe ever needs its own data entry.* **Blocks:** TREE.
 
 ## 7. Out of scope
 
