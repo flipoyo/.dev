@@ -4,10 +4,10 @@
 
 *Branch: HT-BETA*
 
-## Next up — one line per role (state of 2026-12-20)
+## Next up — one line per role (state of 2026-12-22)
 
 Read this first; the rest of the document is the reference. Only `ready` tickets (§3) start.
-The critical path to GD (2027-01-06): `DPT-HS-DEV1-SynthcaseMolo1Cgs`, then `DPT-AS-DEV2-Htb1Takeover` (G3),
+The critical path to GD (2027-01-06): `DPT-HS-DEV1-SynthcaseMolo1Cgs` and `DPT-AS-DEV2-AccessProfiles`, then `DPT-AS-DEV2-Htb1Takeover` (G3),
 then `DPT-HS-DEV1-SynthcaseSplitTwin`.
 
 A ticket is cited as `<DPT|ST>-<OSp>-<ROLE>-<name>`: where to do what is in the label (§2).
@@ -21,9 +21,9 @@ ticket, and update this roadmap (row `done`). The steps are in the STOP block of
 
 | Role | Do now | Then | Not yet |
 |---|---|---|---|
-| **ORX** | No transfer left: every request is a plan or a short ticket in its receiver (2026-12-20). Open questions ahead (§7 points 2, 23, 24) | Answer DPT-AT-DEV3-RolesClarification's D2 (§7 point 2); hold G3 when DPT-AS-DEV2-Htb1Takeover is archived | DPT-AS-ORX-HostAdminCheck (1-4), DPT-AS-ORX-PocCheck (1-5), GD, DPT-AS-ORX-TowardsHtbsCheck (2-2) |
+| **ORX** | No transfer left: every request is a plan or a short ticket in its receiver (2026-12-20). Open questions ahead (§7 points 2, 23, 24) | Answer DPT-AT-DEV3-RolesClarification's D2 (§7 point 2); hold G3 when DPT-AS-DEV2-Htb1Takeover is archived | DPT-AS-ORX-HostAdminCheck (1-5), DPT-AS-ORX-PocCheck (1-6), GD, DPT-AS-ORX-TowardsHtbsCheck (2-2) |
 | **DEV1** | `DPT-HS-DEV1-SynthcaseMolo1Cgs`: port to MOLO1 what ran on HTB1. It unblocks everyone else. Still to plan, in HTBS: `ST-HTBS-DEV1-htbs-gated-release` (cut in two by `ST-HTBS-DEV1-htbs-gated-release-split`) and `ST-HTBS-DEV1-htbs-poc-on-htb1` | `DPT-HS-DEV1-SynthcaseSplitTwin` (needs G3, DPT-AS-DEV2-CawaqsToolchain, `DPT-HS-DEV2-SynthcaseCawaqsHtBeta`, split-twin-hosts) | `1-2` (G3), `ST-HTBS-DEV1-htbs-poc-on-htb1` (GD, G3), `ST-HTBS-DEV1-htbs-gated-release` parts A and B |
-| **DEV2** | In adminSys's rank order: DPT-AS-DEV2-CawaqsToolchain (1-1), DPT-AS-DEV2-SplitTwinHosts (1-2, answer its D1 to D4 first). Elsewhere, ready: `DPT-HS-DEV2-SynthcaseCawaqsHtBeta` (ht-synthcase-1); all three feed GD | DPT-AS-DEV2-Htb1Takeover (1-3) as soon as DEV1 finishes `DPT-HS-DEV1-SynthcaseMolo1Cgs`; archiving DPT-AS-DEV2-Htb1Takeover reaches G3; then `ST-AS-DEV2-synthcase-docs` | DPT-AS-DEV2-GateLevels (2-1), `ST-AS-DEV2-identity-profiles` (step 2) |
+| **DEV2** | In adminSys's rank order: DPT-AS-DEV2-AccessProfiles (1-1, answer its D1 to D10 first, then bring MOLO1's four files), DPT-AS-DEV2-CawaqsToolchain (1-2), DPT-AS-DEV2-SplitTwinHosts (1-3, answer its D1 to D4 first). Elsewhere, ready: `DPT-HS-DEV2-SynthcaseCawaqsHtBeta` (ht-synthcase-1); all four feed GD | DPT-AS-DEV2-Htb1Takeover (1-4) as soon as DEV1 finishes `DPT-HS-DEV1-SynthcaseMolo1Cgs` and DPT-AS-DEV2-AccessProfiles is archived; archiving DPT-AS-DEV2-Htb1Takeover reaches G3; then `ST-AS-DEV2-synthcase-docs` | DPT-AS-DEV2-GateLevels (2-1), `ST-AS-DEV2-identity-profiles` (step 2) |
 | **DEV3** | Plans written and ready, step 2, no deadline: `DPT-AT-DEV3-RolesClarification`, `ST-AT-DEV3-omniscience-identities-main`, `DPT-CG-DEV3-InclusionProofForVerify` (point 1) | `DPT-AT-DEV3-HtbsOnAtcgs` (written, waiting) once DPT-AT-DEV3-RolesClarification, `DPT-CG-DEV3-InclusionProofForVerify`, `ST-HTBS-DEV1-htbs-gated-release` part A and `DPT-SK-DEV4-GitCryptGpg` point 2 are done | everything else |
 | **DEV4** | `DPT-SK-DEV4-GenkeySecretHandling` (step 1, ready). sshKeyGen regrouped its plans on 2026-12-20: it absorbs WalletArchive | `DPT-SK-DEV4-HostKeys` wave 1, then `DPT-SK-DEV4-GitCryptGpg` (step 2, no deadline) | `DPT-SK-DEV4-HostKeys` wave 2 (G7) |
 
@@ -54,7 +54,7 @@ plans hosted in ht-synthcase-1.
 
 **What you need to do with it.** Start only a `ready` ticket (§3).
 - **DEV1:** DPT-HS-DEV1-SynthcaseMolo1Cgs, then DPT-HS-DEV1-SynthcaseSplitTwin.
-- **DEV2:** DPT-AS-DEV2-CawaqsToolchain and DPT-AS-DEV2-SplitTwinHosts now; DPT-AS-DEV2-Htb1Takeover after DEV1's first plan.
+- **DEV2:** DPT-AS-DEV2-AccessProfiles first, then DPT-AS-DEV2-CawaqsToolchain and DPT-AS-DEV2-SplitTwinHosts; DPT-AS-DEV2-Htb1Takeover after DEV1's first plan and DPT-AS-DEV2-AccessProfiles.
 - **DEV3, DEV4:** the `ready` rows of atCGS, ComplexGitSync and sshKeyGen.
 - **ORX:** the gates (§4), the checks, and the open points (§7).
 
@@ -67,6 +67,7 @@ graph TD
         S06["DPT-HS-DEV2-SynthcaseCawaqsHtBeta"]
     end
     subgraph ADM["adminSys (DEV2, ORX)"]
+        AP["DPT-AS-DEV2-AccessProfiles"]
         HB["DPT-AS-DEV2-Htb1Takeover"]
         CT["DPT-AS-DEV2-CawaqsToolchain"]
         STH["DPT-AS-DEV2-SplitTwinHosts"]
@@ -108,6 +109,9 @@ graph TD
     G4 --> S11
     G4 --> HB
     G4 --> CT
+    G4 --> AP
+    AP --> HB
+    AP -.-> GL
     S11 --> HB
     S11 --> S13
     S11 --> SD
@@ -160,11 +164,11 @@ graph TD
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
     class G4 done;
-    class S11,S06,CT,STH,K14,RC,OIM,IP ready;
+    class S11,S06,AP,CT,STH,K14,RC,OIM,IP ready;
     class K24,S12,S13,HB,SD,PC,HC,GL,IPR,CK,H04,H21A,H21B,HLK,A22,G3,GD,G5,G6,G7,G8,G9,G10 waiting;
 ```
 
-*State of 2026-12-20. Green: done (archived). Blue: ready (all it waits for is archived). Grey:
+*State of 2026-12-22. Green: done (archived). Blue: ready (all it waits for is archived). Grey:
 waiting. Hexagons are gates. Done tickets are not drawn: they are listed in §3, *Done*. HTAS and
 cawaqsviz have nothing open. An edge reads "must be done before".*
 
@@ -241,12 +245,13 @@ One table per Operating Space, in the order of the critical path. Columns: **Ste
 
 | Step | Ticket | Kind | Role | Status | Waits for | Unblocks | Needs |
 |---|---|---|---|---|---|---|---|
-| 1 | [DPT-AS-DEV2-CawaqsToolchain](../openTickets/HT-BETA_1-1_DEV2_CawaqsToolchain_DevPlanTicket.md) | plan | DEV2 | ready | — | DPT-HS-DEV1-SynthcaseSplitTwin | The `build` role on MOLO1, GD's safety net; AdditionalSpecs §8.13.2: a twin builds from its pixi environment |
-| 1 | [DPT-AS-DEV2-SplitTwinHosts](../openTickets/HT-BETA_1-2_DEV2_SplitTwinHosts_DevPlanTicket.md) | plan | DEV2 | ready | — | DPT-HS-DEV1-SynthcaseSplitTwin | AdditionalSpecs §8.13.8 for one twin on two hosts, spec only: what runs as whom, the key between the twin's accounts and its direction (D1), HTB1's temporary writes (D2, D3), the HTAS account on MOLO1 (D4) |
-| 1 | [DPT-AS-DEV2-Htb1Takeover](../openTickets/HT-BETA_1-3_DEV2_Htb1Takeover_DevPlanTicket.md) | plan | DEV2 | waiting | DPT-HS-DEV1-SynthcaseMolo1Cgs | G3; DPT-AS-ORX-HostAdminCheck | HTB1 saved, then restructured to MOLO1's layout so the MOLO1 deployment replays there. Read its *Proved on MOLO1* first; AlmaLinux not run yet |
+| 1 | [DPT-AS-DEV2-AccessProfiles](../openTickets/HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) | plan | DEV2 | ready | — | DPT-AS-DEV2-Htb1Takeover; DPT-AS-DEV2-GateLevels (re-decides its per-twin derivation) | The access model MOLO1 runs since 2026-12-21, taken over by `asys`: profiles as-orx, as-devx, as-usrx (host-wide, `[[person]]` refused), the twins' ACLs, tw-connect; two TUTOS; a README that deploys in four `asys` verbs, from the ORX, DEVX and USRX side |
+| 1 | [DPT-AS-DEV2-CawaqsToolchain](../openTickets/HT-BETA_1-2_DEV2_CawaqsToolchain_DevPlanTicket.md) | plan | DEV2 | ready | — | DPT-HS-DEV1-SynthcaseSplitTwin | The `build` role on MOLO1, GD's safety net; AdditionalSpecs §8.13.2: a twin builds from its pixi environment |
+| 1 | [DPT-AS-DEV2-SplitTwinHosts](../openTickets/HT-BETA_1-3_DEV2_SplitTwinHosts_DevPlanTicket.md) | plan | DEV2 | ready | — | DPT-HS-DEV1-SynthcaseSplitTwin | AdditionalSpecs §8.13.8 for one twin on two hosts, spec only: what runs as whom, the key between the twin's accounts and its direction (D1), HTB1's temporary writes (D2, D3), the HTAS account on MOLO1 (D4) |
+| 1 | [DPT-AS-DEV2-Htb1Takeover](../openTickets/HT-BETA_1-4_DEV2_Htb1Takeover_DevPlanTicket.md) | plan | DEV2 | waiting | DPT-HS-DEV1-SynthcaseMolo1Cgs; DPT-AS-DEV2-AccessProfiles | G3; DPT-AS-ORX-HostAdminCheck | HTB1 saved, then restructured to MOLO1's layout so the MOLO1 deployment replays there. Read its *Proved on MOLO1* first; AlmaLinux not run yet |
 | 1 | [ST-AS-DEV2-synthcase-docs](../shortTickets/synthcase-docs.md) | short | DEV2 | waiting | DPT-HS-DEV1-SynthcaseMolo1Cgs | — | The worked example of ht-synthcase-1 in `docs/06`; `TUTOS` step 6 checked on a real twin |
-| 1 | [DPT-AS-ORX-HostAdminCheck](../openTickets/HT-BETA_1-4_ORX_HostAdminCheck_DevPlanTicket.md) | check | ORX | waiting | DPT-AS-DEV2-Htb1Takeover | G6 | The check of step 1 |
-| 0 | [DPT-AS-ORX-PocCheck](../openTickets/HT-BETA_1-5_ORX_PocCheck_DevPlanTicket.md) | check | ORX | waiting | GD; G3; DPT-HS-DEV1-SynthcasePocOnHtb1; `ST-HTBS-DEV1-htbs-poc-on-htb1` | G5 | The check of step 0, GD as its line 0 |
+| 1 | [DPT-AS-ORX-HostAdminCheck](../openTickets/HT-BETA_1-5_ORX_HostAdminCheck_DevPlanTicket.md) | check | ORX | waiting | DPT-AS-DEV2-Htb1Takeover | G6 | The check of step 1 |
+| 0 | [DPT-AS-ORX-PocCheck](../openTickets/HT-BETA_1-6_ORX_PocCheck_DevPlanTicket.md) | check | ORX | waiting | GD; G3; DPT-HS-DEV1-SynthcasePocOnHtb1; `ST-HTBS-DEV1-htbs-poc-on-htb1` | G5 | The check of step 0, GD as its line 0 |
 | 2 | [DPT-AS-DEV2-GateLevels](../openTickets/HT-BETA_2-1_DEV2_GateLevels_DevPlanTicket.md) | plan | DEV2 | waiting | G6; G7; DPT-SK-DEV4-HostKeys; ST-AT-DEV3-omniscience-identities-main | G8 | Persons read from atCGS, ORX signed, the operator's level (steps 1 and 4 of atCGS's note) |
 | 2 | [ST-AS-DEV2-identity-profiles](../shortTickets/identity-profiles.md) | short | DEV2 | waiting | G6; `DPT-SK-DEV4-GitCryptGpg`; `DPT-AT-DEV3-HtbsOnAtcgs` | DPT-AS-ORX-TowardsHtbsCheck | A host and its twins admit `pro`, `perso`, both or a custom set; `asys` installs only admitted keys. Part of DPT-AS-DEV2-GateLevels or its own plan |
 | 2 | [DPT-AS-ORX-TowardsHtbsCheck](../openTickets/HT-BETA_2-2_ORX_TowardsHtbsCheck_DevPlanTicket.md) | check | ORX | waiting | every other row | the goal | The check of the goal |
@@ -334,7 +339,7 @@ and DPT-AS-ORX-TowardsHtbsCheck §1 (G7 to G10).
 
 | What | Written by | Read by | Rule |
 |---|---|---|---|
-| Data places and levels (AdditionalSpecs §8.13) | DEV2 | DEV1 | frozen at G1; a later change goes into HTBS's request |
+| Data places and levels (AdditionalSpecs §8.13) | DEV2 | DEV1 | frozen at G1; a later change goes into HTBS's request. DPT-AS-DEV2-AccessProfiles makes the levels host-wide profiles and adds ACLs, without moving a place (§8.16) |
 | HTB1 itself | DEV1 (HTAS, tests, HTBS, DVC), DEV2 (`asys`, from DPT-AS-DEV2-Htb1Takeover), ORX (`/var/twin/<account>`) | ORX | no `asys apply` before DPT-AS-DEV2-Htb1Takeover; DEV2 saves HTB1 first; DEV1 told before the first apply |
 | MOLO1 itself | DEV2 (`asys`), DEV1 (branch `MOLO1`) | ORX, DEV1 | free to break until step 0 runs there; from G4 a change of its places is told to DEV1 |
 | ht-synthcase-1's branch `MOLO1` | DEV1, in its own Operating Space | DEV2 | never written from this tree; between hosts only the server name changes |

@@ -12,6 +12,11 @@
 > Its archiving is **G3**: DEV2 has restructured HTB1 to MOLO1's layout, and MOLO1's deployment of
 > ht-synthcase-1 (`SynthcaseMolo1Cgs`) replays there by changing only the server's name; after G4 and `SynthcaseMolo1Cgs`,
 > before GD.
+>
+> *Added 2026-12-22 (owner, plan AccessProfiles, re-ranked 1-4):* it also waits for
+> [AccessProfiles](HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) archived. Since 2026-12-21,
+> MOLO1's layout holds the profiles as-orx, as-devx and as-usrx, the twins' ACLs and tw-connect, and
+> HTB1 replays it through `asys`, not with `molo1-groups.sh`. Read D3 below in that light.
 
 > **Replaces** the HTB1 run of [HostTakeover](../archive/20261216_HostTakeover_DevPlanTicket.md),
 > split on 2026-12-16 (short ticket
@@ -220,6 +225,10 @@ Asked with `AskUserQuestion` before the first edit of the lane each one blocks.
 
   *Recommendation: (a). DEV1 needs DEVX on the twins of HTB1, and `0710` only adds a traverse right
   for the twin accounts.* **Blocks:** H1.
+
+  *Added 2026-12-22 (plan AccessProfiles): `[[person]]` is refused from then on. D3 becomes "DEV1
+  in the as-devx profile of HTB1, or not yet". The home is `0700` (N6 of the security map), and the
+  answer place follows AccessProfiles' D3.*
 - **D4 — DVC on HTB1.** Options:
   - (a) as DEV1 set it, written down unchanged; moving it is step 0's (synthcase-poc-on-htb1,
     point 2);

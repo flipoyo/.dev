@@ -5,7 +5,8 @@
 *Branch: HT-BETA*
 
 > **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), step 1, role DEV2, held by the
-> owner. Ranked 1-2 in DEV2's order of work, after CawaqsToolchain and before Htb1Takeover. Ready:
+> owner. Ranked 1-3 in DEV2's order of work (1-2 until 2026-12-22, when AccessProfiles took 1-1),
+> after CawaqsToolchain and before Htb1Takeover. Ready:
 > it waits for nothing. DEV1's `HT-BETA_1-3_DEV1_SynthcaseSplitTwin` waits for it, and so GD
 > (2027-01-06).
 

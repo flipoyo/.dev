@@ -8,7 +8,7 @@
 > It waits for four DEV2 plans: [HostLevels](../archive/20261214_HostLevels_DevPlanTicket.md),
 > [HostInventory](../archive/20261214_HostInventory_DevPlanTicket.md) and
 > [Molo1Takeover](../archive/20261216_Molo1Takeover_DevPlanTicket.md), archived, and
-> [Htb1Takeover](HT-BETA_1-3_DEV2_Htb1Takeover_DevPlanTicket.md), open. Its archiving is the gate
+> [Htb1Takeover](HT-BETA_1-4_DEV2_Htb1Takeover_DevPlanTicket.md), open. Its archiving is the gate
 > G6, which opens step 2. [HostTakeover](../archive/20261216_HostTakeover_DevPlanTicket.md) was
 > split into Molo1Takeover and Htb1Takeover on 2026-12-16.
 

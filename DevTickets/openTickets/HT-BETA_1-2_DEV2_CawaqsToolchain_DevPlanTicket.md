@@ -40,7 +40,8 @@
 > - **cawaqs on its current line.** ht-synthcase-1 mounts cawaqs on `HT-BETA` (4.4.x), not on
 >   `C365` (3.65). That is the dependency ticket `0-6 synthcase-cawaqs-ht-beta`.
 > - **A README fix for cawaqs:** the dependency ticket `0-7 cawaqs-readme-toolchain`.
-> - **Rank 1-7**, after Htb1Takeover (re-ranked 1-1 on 2026-12-20, owner: the order of work).
+> - **Rank 1-7**, after Htb1Takeover (re-ranked 1-1 on 2026-12-20, owner: the order of work; 1-2 on 2026-12-22, when
+>   AccessProfiles took 1-1).
 
 ## Abstract — read this first
 
