@@ -21,3 +21,5 @@ hold it. After that, `cgitsync status` in HTBS no longer warns. It is a warning,
 
 **Why it matters.** From 9.3.0, `commit`, `add` and `release freeze` refuse a tree that would record such a gitlink. An HTAS
 commit made through `cgitsync` will refuse until it is removed.
+
+*Transferred 2026-12-22 to HTAS: `HydrologicalTwinAlphaSeries_HT-BETA`, `DevTickets/shortTickets/htas-stray-gitlink.md` (`transfer ticket`, from MetaDevSpace).*

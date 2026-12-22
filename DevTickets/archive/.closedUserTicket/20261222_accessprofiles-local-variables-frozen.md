@@ -13,3 +13,5 @@ The rule, frozen in ComplexGitSync AdditionalSpecs (section Local variables, L3)
 A value is relative to the install's root (`CGSHOME`), written with `/`; an absolute path is refused. So `tw-orx` gives the value that reaches `/data/twin/$TWX` from each install: `..` in the dev tree `/data/twin/$TWX/$TW-dev-$i`, and `../../../data/twin/$TWX` in the public tree `/home/$TWX/$TW-$i`, as your AccessProfiles D11 (a) states. The by-hand form is `CGSDATA=<path> pixi run cgitsync bootstrap <recipe> <target>` as `$TWX`.
 
 Also frozen: cgitsync never creates, chmods or sets an ACL on a place it did not clone; `initialise`, `release load` in place and `pull --force` name a place outside the install and ask for confirmation, so `tw-orx` passes `--yes`; a State has the same hash whatever `DATA` is. `status`, `view-tree` and `--json` print `place=` beside the template.
+
+*Transferred 2026-12-22 to adminSys: `adminSys_HT-BETA`, `DevTickets/shortTickets/accessprofiles-local-variables-frozen.md` (`transfer ticket`, from MetaDevSpace).*
