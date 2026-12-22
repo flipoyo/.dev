@@ -4,6 +4,8 @@
 
 *Branch: HT-BETA*
 
+*Revised: 2026-12-22 — rank 1-5, moved down one when HostEntry took 1-2 (owner).*
+
 > **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), step 1, role DEV2, held by the
 > owner (`asys`). It runs before the demonstration of 2027-01-06 (GD). It waits for
 > `1-1 synthcase-molo1-cgs` done (DEV1's deployment of ht-synthcase-1 on MOLO1, which this ticket
@@ -191,7 +193,7 @@ never by its address.
 | 5 | The state was saved | rule 1's record, quoted before the first apply |
 | 6 | genkey's place | `genkey where` as each twin's account finds `/home/<account>/.cgs/.ukey` |
 | 7 | Nothing private is published | `bin/sys check-public` clean on the committed tree |
-| 8 | MOLO1's deployment replays on HTB1 by the server's name alone | `SynthcaseMolo1Cgs`'s two recipes (`synthcase-dev-1.cgs` and `synthcase-1.cgs`, AccessProfiles §0), with only the SSH alias `molo1` changed to `htb1` (the diff quoted), install ht-synthcase-1 on HTB1 as the twin's account: by 0.7.0's `tw-connect` if AccessProfiles D13 is (a), by `tw-orx init` and `publish` if (b); `findmnt` or `realpath` of each mount puts it in the same place as on MOLO1; a fresh `asys plan` after it still ends `0 to add, 0 to change`. Run by whoever D5 names |
+| 8 | MOLO1's deployment replays on HTB1 by the server's name alone | `SynthcaseMolo1Cgs`'s two recipes (`synthcase-dev-1.cgs` and `synthcase-1.cgs`, AccessProfiles §0), with only the SSH alias `molo1` changed to `htb1` (the diff quoted), install ht-synthcase-1 on HTB1 as the twin's account: by 0.7.0's `tw-connect` if AccessProfiles D13 is (a), by `tw-orx instantiate`, `initiate` and `publish` if (b); `findmnt` or `realpath` of each mount puts it in the same place as on MOLO1; a fresh `asys plan` after it still ends `0 to add, 0 to change`. Run by whoever D5 names |
 
 ## 3. The lanes
 

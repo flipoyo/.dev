@@ -4,6 +4,8 @@
 
 *Branch: HT-BETA*
 
+*Revised: 2026-12-22 — rank 1-4, moved down one when HostEntry took 1-2 (owner).*
+
 > **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), step 1, role DEV2, held by the
 > owner. Ranked 1-3 in DEV2's order of work (1-2 until 2026-12-22, when AccessProfiles took 1-1),
 > after CawaqsToolchain and before Htb1Takeover. Ready:
@@ -130,7 +132,7 @@ as whom*, which gets a pointer to §8.13.8.
    for a person (owner, D7). What goes the other way is D1. No key of a person is used by a run.
 4. **The temporary writes.** What counts as temporary (D3), who deletes HTB1's
    `/data/twin/<account>` after a run, and the check that it is empty (D2).
-5. **The answer.** Where it lands (D5: `/home/$TWX`, as AccessProfiles §0.3 step 3 says, or
+5. **The answer.** Where it lands (D5: `/home/$TWX`, as AccessProfiles §0.3's ask stage says, or
    `/home/<usrx>/twin/<account>`, `<login>:<account>`, `2770`), which account writes it on MOLO1, and
    so what the HTAS server runs as (D4).
 6. **What never moves.** `/var/twin/<account>` never leaves HTB1: neither the push nor the spool
@@ -201,7 +203,7 @@ Asked with `AskUserQuestion` in wave 0, before the first edit.
 
   *Recommendation: (a). No mode changes and the server does not hang on a person.* **Blocks:** §2
   item 5.
-- **D5 — Where the answer lands** (owner spec of 2026-12-22, AccessProfiles §0.3 step 3: USRX works
+- **D5 — Where the answer lands** (owner spec of 2026-12-22, AccessProfiles §0.3, the ask stage: USRX works
   in `/home/$TWX`).
   - (a) `/home/$TWX`, in the public tree, read by `usrx-$TWX`, and by ORX at the register step. The
     per-person place `/home/<usrx>/twin/<account>` leaves §8.13.2, and AccessProfiles D3 is asked

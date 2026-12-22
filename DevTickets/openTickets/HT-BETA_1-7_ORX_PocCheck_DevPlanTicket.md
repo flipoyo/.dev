@@ -4,6 +4,8 @@
 
 *Branch: HT-BETA*
 
+*Revised: 2026-12-22 — rank 1-7, moved down one when HostEntry took 1-2 (owner).*
+
 > **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), step 0, role ORX. It waits for
 > the gate GD and for the three step-0 requests still open, done in their projects:
 > - ht-synthcase-1's `0-5 synthcase-split-twin` (DEV1), which reaches GD: the split twin shown on
@@ -116,7 +118,7 @@ means point N of HTBS's `htbs-poc-on-htb1`.
 | 0 | **GD**, stage 0a: the split twin shown | On 2027-01-06, a USRX's execution request from a laptop returns an answer computed on HTB1 from `/var`, its `.bin` published to MOLO1's store and served by DEVX's HTAS on MOLO1, by the infrastructure `.cgs` of `0-5`; rehearsed on 2027-01-05. Quoted: the request and the answer's GeoPackage, for the rehearsal and the day; a USRX refused a read of MOLO1's `/data/twin/<account>`; HTB1's `/data/twin/<account>` empty after the run; `/var/twin/<account>` read only by the twin's account |
 | 1 | cawaqsviz reaches the twin | from an Ubuntu laptop, cawaqsviz (merged) sends the request of tests 9 and 10 (`CHECKS/mask_request.json`) to the HTAS server on HTB1 (HTAS `HT-BETA` 1.3.0, `htas-remote-merge`) and shows the result, first for ht-synthcase-1, then for HTBS (`cawaqsviz-to-htbs`) |
 | 2 | The data are where the levels protect them | HTBS's `.cgs` puts each mount on `/var`, `/data` or `/home/<login>/twin` as AdditionalSpecs §8.13 says (point 1); a USRX is refused a read of `/data/twin/<account>` and finds the HTAS answer where SplitTwinHosts D5 puts it (`/home/$TWX` if (a), `/home/<login>/twin/<account>` if (b)) |
-| 3 | The pipeline is orchestrated by ORX and publishes on `/data` | on HTB1, the four steps of AccessProfiles §0.3: ORX initiates (`tw-orx init`); DEVX configures with `htas-dev`; ORX publishes the public `.cgs`; USRX asks with `htas`; ORX registers the State with cgitsync. ORX runs no `htas` and no `htas-dev`. The `.bin` are under `/data/twin/$TWX`, owned as §8.13 says (point 2) |
+| 3 | The pipeline is orchestrated by ORX and publishes on `/data` | on HTB1, the pipeline of AccessProfiles §0.3, asked by `twin interact`: ORX initiates (`tw-orx initiate`); DEVX configures with `htas-dev`; ORX publishes the public `.cgs`; USRX asks with `htas`; ORX registers the State with cgitsync. ORX runs no `htas` and no `htas-dev`. The `.bin` are under `/data/twin/$TWX`, owned as §8.13 says (point 2) |
 | 4 | Each change of state is a State | the State ids cgitsync recorded, one per sequence (point 2) |
 | 5 | A State is recomposed elsewhere | the same State recomposed on an Ubuntu laptop and on MOLO1, its `.bin` regenerated or fetched as point 3 says |
 | 6 | Each `.bin` is graded | for each `.bin`, HTB1 and MOLO1 against the original Ubuntu one: **premium twin**, **accepted twin** with the distance and the threshold, or **twin in progress** (point 4) |

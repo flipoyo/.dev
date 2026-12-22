@@ -4,6 +4,8 @@
 
 *Branch: HT-BETA*
 
+*Revised: 2026-12-22 — rank 1-3, moved down one when HostEntry took 1-2 (owner).*
+
 > **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), step 1, role DEV2, held by the
 > owner (`asys`). Ranked 1-1, first in DEV2's order of work (re-ranked 2026-12-20 by the owner, from 1-7:
 > it is ready, and Htb1Takeover, now 1-3, waits for DEV1's `SynthcaseMolo1Cgs`). It runs as soon as D1 and D2 are answered.

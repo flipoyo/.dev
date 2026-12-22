@@ -39,8 +39,21 @@
 > hypercube recomposition only: ORX receives `TW` and `i` and **initiates** `$TWX`, then writes
 > `synthcase-dev-1.cgs` and sends it to DEVX. DEVX **configures** with `htas-dev`, which reports to
 > ORX, and ORX writes the public `.cgs` and sends it to USRX. USRX **asks** with `htas`, which asks
-> DEVX, and the answer goes to ORX, which **registers** the state with cgitsync. These four are §0.3's
-> four steps.
+> DEVX, and the answer goes to ORX, which **registers** the state with cgitsync. These four are the
+> stages of the pipeline that `interact` asks for (§0.3).
+
+> **Owner spec, continued — 2026-12-22 (the twin's commands).** The README shows the twin's four
+> steps, and the dev section shows the four install steps. The steps are commands of HTBS
+> (HydrologicalTwinBetaSeries, a Python project on DevSpecs, CLI `pixi run twin`): **1. instantiate,
+> or 2. reach; 3. interact; 4. request**. A login first connects to the host: `host-connect`. On an
+> administered host (adminSys at its latest version, `asys update`), asys recognizes the login and
+> gives its profile. An unknown login asks for registration, and without registration it has no
+> access; the lowest level is USRX. ORX instantiates `$TWX`: the file system and the groups' ACLs.
+> **reach** finds the twin's host in the HTBS register and opens `/home/$TWX/README.md`. **interact**
+> is a pipeline request for ORX. **request** is `htas` for USRX and `htas-dev` for DEVX. Test 12's
+> deployment bash becomes HTBS's `twin deploy manual`. Answers: registration is a request sent to ORX;
+> instantiate is ORX's, and others get a request printed; adminSys's side of entry is a new plan,
+> HostEntry (1-2). HTBS plans its side as `DPT-HTBS-DEV1-TwinCli`, DEV1 agreeing.
 
 > **From** three short tickets, archived in this change:
 > [shortTicket-adminSys](../archive/.closedUserTicket/20261222_shortTicket-adminSys.md) (the
@@ -162,17 +175,30 @@ without `i`: the 0.7.0 account `ht-$TW` (the latest generation) is refused from 
 
 ### 0.3 The four steps
 
-The pipeline of ht-synthcase-1 is static: hypercube recomposition only.
+**The twin's commands** are HTBS's (`DPT-HTBS-DEV1-TwinCli`), and adminSys gives each its host side.
+They are the README's introduction.
 
-| Step | Who, where | Runs | ORX then writes | Done when |
+| Step | Command (HTBS) | Who | On the host (adminSys) | Done when |
 |---|---|---|---|---|
-| 1 **Initiate** | ORX, `/var/twin/$TWX`: `tw-orx init $TW $i` (D14) | receives `TW` and `i`; `asys` makes `$TWX` (user and group, `devx-$TWX`, `usrx-$TWX`, the four places, the ACLs of §1 and D16, the sudoers rules); `genkey twin-key create` makes its three keys | `$TW-dev-$i.cgs`, installed by cgitsync as `$TWX` in `/data/twin/$TWX`: **sent to DEVX** | `asys plan` ends `0 to add, 0 to change`; `genkey twin-key list $TW $i` shows three live keys; the dev tree's `cgitsync status` gives `errors=0` |
+| 0 | `twin host-connect HOST` | any login | `asys-profile` gives the profile; an unregistered login is refused by sshd and gets a registration request for ORX, who runs `asys register` (HostEntry) | the profile is printed |
+| 1 | `twin instantiate TW i` | ORX; others get a request for ORX | `tw-orx instantiate $TW $i` (D14): asys makes `$TWX` (user and group, `devx-$TWX`, `usrx-$TWX`, the four places, the ACLs of §1 and D16, the sudoers rules), and genkey makes its three keys; HTBS writes the twin's host in its register | `asys plan` ends `0 to add, 0 to change`; `genkey twin-key list $TW $i` shows three live keys |
+| 2 | or `twin reach TW i` | any registered login | the host comes from the HTBS register; `/home/$TWX/README.md` opens (`usrx-$TWX` reads it) | the README is shown |
+| 3 | `twin interact TW i` | DEVX, USRX | a pipeline request for ORX, who runs the pipeline below with `tw-orx` | the stage asked has run |
+| 4 | `twin request TW i` | USRX, DEVX | `tw-connect $TW $i -- ARGS` runs `htas` (USRX), `tw-connect $TW $i dev -- ARGS` runs `htas-dev` (DEVX) | the CLI's own exit code |
+
+**The pipeline that interact asks for.** ORX orchestrates it on `/var/twin/$TWX`. At each stage,
+once something has executed, ORX writes the next level's `.cgs`. The pipeline of ht-synthcase-1 is
+static: hypercube recomposition only.
+
+| Stage | Who, where | Runs | ORX then writes | Done when |
+|---|---|---|---|---|
+| 1 **Initiate** | ORX, `/var/twin/$TWX`: `tw-orx initiate $TW $i` (D14) | once `$TWX` is instantiated, ORX writes the dev recipe (D15) | `$TW-dev-$i.cgs`, installed by cgitsync as `$TWX` in `/data/twin/$TWX`: **sent to DEVX** | the dev tree's `cgitsync status` gives `errors=0` |
 | 2 **Configure** | DEVX, `/data/twin/$TWX`: `tw-connect $TW $i dev` | `htas-dev` configures the twin; what it executed goes to ORX (D17) | `$TW-$i.cgs`, the public recipe, installed by cgitsync as `$TWX` in `/home/$TWX` (`tw-orx publish $TW $i`): **sent to USRX** | the public tree's `cgitsync status` gives `errors=0` |
 | 3 **Ask** | USRX, `/home/$TWX`: `tw-connect $TW $i` | `pixi run htas` asks; the request goes to DEVX, whose HTAS answers it (D17) | nothing: the answer is **sent to ORX** | the answer is in `/home/$TWX` |
 | 4 **Register** | ORX, `/var/twin/$TWX`: `tw-orx register $TW $i` | `cgitsync` records the State of the cycle: the two recipes, what each level executed, the answer | the State, in the ledger | `cgitsync status` gives `errors=0`, and the State is listed |
 
-Step 1 runs once per twin and again at each release of it; step 2 when DEVX configures; steps 3 and 4
-at each request. Each command plans, shows its plan, then applies. A session (`tw-connect`) gets its
+Instantiation runs once per twin; initiate at each release of it; configure when DEVX configures;
+ask and register at each request. Each command plans, shows its plan, then applies. A session (`tw-connect`) gets its
 keys by agent (dev: devx and usrx; usr: usrx), and ORX's commands get all three (ProfileKeys' deploy
 mode).
 
@@ -198,7 +224,9 @@ A sketch, frozen by F1 and completed by DD in the tutorial:
 
 ```bash
 PREFIX=ht; TW=synthcase; i=1; TWX="$PREFIX-$TW-$i"
-# 1. initiate (ORX): the twin (asys; TUTOS/Groups-logins-ACL.md), its keys (genkey), the dev recipe
+# 0. host-connect (any login): the profile, or a registration request for ORX (HostEntry)
+ssh "$HOST" asys-profile
+# 1. instantiate (ORX, tw-orx instantiate): the twin (asys; TUTOS/Groups-logins-ACL.md), its keys (genkey)
 groupadd "$TWX"; useradd -m -d "/home/$TWX" -g "$TWX" -s /usr/sbin/nologin "$TWX"
 groupadd "devx-$TWX"; groupadd "usrx-$TWX"; usermod -aG "devx-$TWX" "$TWX"
 install -d -m 2770 -g "devx-$TWX" "/data/twin/$TWX"     # with the ACLs of §1, before any removal
@@ -206,15 +234,18 @@ for p in orx devx usrx; do
   install -d -m 0700 "/var/lib/twin-keys/$TWX/$p"
   ssh-keygen -t ed25519 -N '' -C "$TWX/$p/$(hostname -s)/<end date>" -f "/var/lib/twin-keys/$TWX/$p/id_ed25519"
 done
-# ORX writes /var/twin/$TWX/.config/$TW-dev-$i.cgs (D15), then installs it for DEVX, as the twin
+# 2. reach: the host from the HTBS register, then /home/$TWX/README.md
+# 3. interact: the pipeline. initiate (ORX) writes /var/twin/$TWX/.config/$TW-dev-$i.cgs (D15),
+#    then installs it for DEVX, as the twin
 sudo -u "$TWX" -H env SSH_AUTH_SOCK="<socket>" CGSDATA="<value of D11>" \
   pixi run cgitsync bootstrap "/var/twin/$TWX/.config/$TW-dev-$i.cgs" ...   # in /data/twin/$TWX
-# 2. configure (DEVX), then ORX writes and installs $TW-$i.cgs in /home/$TWX the same way
-tw-connect "$TW" "$i" dev     # htas-dev ...
-# 3. ask (USRX)
-tw-connect "$TW" "$i"         # pixi run htas ...
-# 4. register (ORX)
+#    configure (DEVX), then ORX publishes $TW-$i.cgs in /home/$TWX the same way
+#    ask (USRX), then register (ORX)
 sudo -u "$TWX" -H pixi run cgitsync release freeze ...
+# 4. request
+tw-connect "$TW" "$i" dev -- ...   # DEVX: htas-dev in the dev tree
+tw-connect "$TW" "$i" -- ...       # USRX: pixi run htas in the public tree
+# HTBS: pixi run twin deploy manual STEP TW i runs test 12's steps the same way, by hand
 ```
 
 ## 1. The model, as MOLO1 runs it (2026-12-21)
@@ -268,9 +299,9 @@ between. USRX still never reads `/data` (digest, AdditionalSpecs §8.13.2): no A
 The user's command is `tw-connect $TW [$i]` (usr mode) or `tw-connect $TW [$i] dev <str>` (dev
 mode; MOLO1's `<name> <i>` is `$TW $i`). It interprets `/home/<account>/.config/<recipe>.cgs` or
 `<recipe>-dev-<str>.cgs`, `<recipe>` being `$TW-$i` or `$TW`. ORX keeps full sudo. This is 0.7.0, as
-MOLO1 runs it. **From Gate D** the command is `tw-connect $TW $i [dev]` (§0.3 step 4): no `<str>`,
+MOLO1 runs it. **From Gate D** the command is `tw-connect $TW $i [dev]` (§0.3, step 4): no `<str>`,
 no bootstrap; the dev tree is in `/data/twin/<account>`, the public tree in `/home/<account>`, and
-ORX installs each one when it sends it (§0.3, steps 1 and 2).
+ORX installs each one when it sends it (§0.3, the pipeline's initiate and configure).
 
 ## 2. What changes
 
@@ -343,14 +374,15 @@ What the 0.7.0 scripts lack, and what LocalVariables and ProfileKeys give them. 
 - **The spec (F1).** AdditionalSpecs §8.16 takes §0: the names, who works where, the four steps, the
   hand-overs and the bash rule. §8.16.6's `ht-$TW` form goes. The digest gains one line for each
   `MUST` of §0.2 and §0.4.
-- **tw-orx is ORX's (TW2, D14).** `tw-orx init|publish|register $TW $i [--dry-run]`, run by ORX with
-  sudo. `init` is step 1: asys and genkey for `$TWX`, then the dev recipe written (D15) and installed
-  in `/data/twin/$TWX`. `publish` ends step 2: the public recipe written and installed in
-  `/home/$TWX`, refused while DEVX's configuration has not executed. `register` is step 4: the State
-  recorded. Each install runs, as `$TWX`, with an agent in deploy mode (the orx, devx and usrx keys,
+- **tw-orx is ORX's (TW2, D14).** `tw-orx instantiate|initiate|publish|register $TW $i [--dry-run]`,
+  run by ORX with sudo. `instantiate` is step 1 of §0.3, what HTBS's `twin instantiate` calls: asys and
+  genkey for `$TWX`. `initiate` is the pipeline's first stage: the dev recipe written (D15) and
+  installed in `/data/twin/$TWX`. `publish` ends the configure stage: the public recipe written and
+  installed in `/home/$TWX`, refused while DEVX's configuration has not executed. `register` is the
+  last stage: the State recorded. Each install runs, as `$TWX`, with an agent in deploy mode (the orx, devx and usrx keys,
   ProfileKeys) and `DATA=/data/twin/$TWX` (LocalVariables §2.2), exported as `CGSDATA`, which is also
   the by-hand form. A tree already installed is pulled, not bootstrapped again.
-- **tw-connect opens steps 2 and 3 (TW2).** `tw-connect $TW $i [dev]`: `$i` is required, and `ht-$TW`
+- **tw-connect is step 4's host side (TW2).** `tw-connect $TW $i [dev]`: `$i` is required, and `ht-$TW`
   and `dev <str>` are refused with a message naming the new form. It runs the key helper (D12), then
   `tw-serve`, which runs `htas-dev` in the dev tree (group `devx-$TWX`) or `pixi run htas` in the
   public tree (group `usrx-$TWX`), with the session's arguments. `tw-serve` no longer bootstraps: it
@@ -364,11 +396,13 @@ What the 0.7.0 scripts lack, and what LocalVariables and ProfileKeys give them. 
 - **The hand-overs (D17)** use the places, and HTAS's own channels where it has them.
 - **The by-hand path (§0.4).** Every script of `share/tw/` gains `--dry-run`, which prints the plain
   commands it would run, as `asys plan` already does.
-- **The docs (DD).** A new `TUTOS/Deploy-a-twin.md` gives the four steps with their bash.
-  `TUTOS/Groups-logins-ACL.md` and `TUTOS/Install-a-GATE.md` point to it. The README's
-  three-perspective table says what each profile runs: ORX runs `tw-orx init`, `publish` and
-  `register`; DEVX runs `tw-connect $TW $i dev`, then `htas-dev`; USRX runs `tw-connect $TW $i`, then
-  `pixi run htas`.
+- **The docs (DD).** The owner's word of 2026-12-22: **the README shows the twin's four steps, and
+  the dev section shows the four install steps.** The README's introduction becomes `host-connect`,
+  then the four steps of §0.3, one line each, with what ORX, DEVX and USRX each run (HTBS's commands,
+  and the host side of each). The four install verbs of wave B (D5) and `asys update` (HostEntry) move
+  to the README's dev section. A new `TUTOS/Deploy-a-twin.md` gives the steps and the pipeline with
+  their bash, and names HTBS's `twin deploy manual` as the by-hand deployment.
+  `TUTOS/Groups-logins-ACL.md` and `TUTOS/Install-a-GATE.md` point to it.
 
 ## 3. Acceptance
 
@@ -387,12 +421,12 @@ What the 0.7.0 scripts lack, and what LocalVariables and ProfileKeys give them. 
 | 11 | **Closure on MOLO1**: a fresh `asys plan` after the apply ends `0 to add, 0 to change`, groups and ACLs included; `molo1-groups.sh`'s dry run proposes no action; then it is retired (D10) | the owner's run, quoted | wave C |
 | 12 | GateLevels and Htb1Takeover agree with this plan; anything another Operating Space must change is a ticket in `dependencies/<name>/`; nothing is written outside this tree | the report | lead |
 | 13 | The eight steps, the integrity guard clean, `cgitsync status` `errors=0`, `check-public` passes | the orchestrator's quote | orchestrator |
-| 14 | **ORX's three commands**: `tw-orx init $TW $i` makes `$TWX` through asys and genkey, writes `$TW-dev-$i.cgs` in `/var/twin/$TWX` (D15) and installs it, as `$TWX`, in `/data/twin/$TWX`; `tw-orx publish $TW $i` writes and installs `$TW-$i.cgs` in `/home/$TWX` (D11), each with `DATA=/data/twin/$TWX`, and refuses while DEVX's configuration has not executed; `tw-orx register $TW $i` records the cycle's State; run again, each changes nothing; one pair of recipes serves MOLO1 and HTB1 | `tests/test_role_tw_connect.py`, the scripts' lint; on MOLO1 | TW2 |
+| 14 | **ORX's four commands**: `tw-orx instantiate $TW $i` makes `$TWX` through asys and genkey; `tw-orx initiate $TW $i` writes `$TW-dev-$i.cgs` in `/var/twin/$TWX` (D15) and installs it, as `$TWX`, in `/data/twin/$TWX`; `tw-orx publish $TW $i` writes and installs `$TW-$i.cgs` in `/home/$TWX` (D11), each with `DATA=/data/twin/$TWX`, and refuses while DEVX's configuration has not executed; `tw-orx register $TW $i` records the cycle's State; run again, each changes nothing; one pair of recipes serves MOLO1 and HTB1 | `tests/test_role_tw_connect.py`, the scripts' lint; on MOLO1 | TW2 |
 | 15 | **The keys**: `tw-orx`'s agent holds the orx, devx and usrx keys, a dev session the devx and usrx keys, a usr session the usrx key, each with a lifetime; `$TWX` reads no key file; each sudoers line passes `visudo -cf`; `sudo -l -U <devx login>` lists only `tw-serve` and `tw-keys` | `tests/test_role_tw_connect.py`; `ssh-add -l` in each mode on MOLO1 | TW2 |
-| 16 | **Steps 2 and 3**: `tw-connect` requires `$i` and refuses `ht-$TW` and `dev <str>`, naming the new form; a dev session runs only `htas-dev`, in the dev tree, as group `devx-$TWX`; a usr session only `pixi run htas`, in the public tree, as group `usrx-$TWX`; neither runs cgitsync; what `htas-dev` executed reaches ORX, and the request of `htas` reaches DEVX, as D17 says | `tests/test_role_tw_connect.py`; on MOLO1 | TW2 |
+| 16 | **Step 4's host side**: `tw-connect` requires `$i` and refuses `ht-$TW` and `dev <str>`, naming the new form; a dev session runs only `htas-dev`, in the dev tree, as group `devx-$TWX`; a usr session only `pixi run htas`, in the public tree, as group `usrx-$TWX`; neither runs cgitsync; what `htas-dev` executed reaches ORX, and the request of `htas` reaches DEVX, as D17 says | `tests/test_role_tw_connect.py`; on MOLO1 | TW2 |
 | 17 | **The ACLs of §0.2** (D16): `/data/twin/$TWX` names `devx-$TWX`, `/home/$TWX` names `usrx-$TWX`; a USRX login is refused a read of `/data/twin/$TWX`; §1's order (ACLs before removals) holds | `tests/test_role_twin_host.py`; `getfacl -p` on MOLO1 | TH2 |
 | 18 | **By hand** (§0.4): each `tw-orx` verb's and `tw-connect`'s `--dry-run`, `genkey twin-key create --dry-run` and `asys plan` print the plain commands; on MOLO1, a twin deployed by hand from `TUTOS/Deploy-a-twin.md` alone leaves `asys plan` at `0 to add, 0 to change`, `genkey twin-key list` showing its three keys and `cgitsync status` at `errors=0` in both trees, and its State registered | the owner's run, quoted | R2 |
-| 19 | **Closure of wave D on MOLO1**: the four steps, automatic, for `synthcase 1`: initiate, configure with `htas-dev`, ask with `htas`, register; `tw-connect synthcase 1 dev` and `tw-connect synthcase 1` each reach their place and CLI and are refused the rest; the TUTOS and the README name only commands that exist | the owner's run, quoted; the orchestrator's link check | R2, DD |
+| 19 | **Closure of wave D on MOLO1**: for `synthcase 1`, the four steps through HTBS's `twin` once TwinCli is merged, else through the host commands: instantiate, reach, interact (initiate, configure with `htas-dev`, publish, ask with `htas`, register), request; the README opens with the twin's four steps and its dev section holds the install steps; `tw-connect synthcase 1 dev` and `tw-connect synthcase 1` each reach their place and CLI and are refused the rest; the TUTOS and the README name only commands that exist | the owner's run, quoted; the orchestrator's link check | R2, DD |
 | 20 | AdditionalSpecs §8.16 and the digest say §0: the names, who reaches what, the four steps and the bash rule; §8.16.6's `ht-$TW` form is gone | the diff | F1 |
 
 ## 4. The lanes
@@ -571,12 +605,12 @@ Asked when wave D starts (owner answer of 2026-12-22, above):
 
   *Recommendation: (a). G3 and GD then do not wait for two other Operating Spaces, and wave D reaches
   HTB1 like any later release.* **Blocks:** the roadmap's rows of Htb1Takeover, and G3.
-- **D14 — ORX's commands** (§0.3: initiate, publish, register).
+- **D14 — ORX's commands** (§0.3: instantiate, then the pipeline's initiate, publish and register).
   - (a) One script `share/tw/tw-orx`, installed as `/usr/local/sbin/tw-orx` (root, `0755`), run by ORX
-    with sudo, with three verbs, `init`, `publish` and `register`: each the bash of its step in
-    `TUTOS/Deploy-a-twin.md`, line for line. `init` calls asys and genkey; all three call cgitsync as
-    `$TWX`.
-  - (b) Three asys verbs in `cli.py`.
+    with sudo, with four verbs, `instantiate`, `initiate`, `publish` and `register`: each the bash of
+    its step in `TUTOS/Deploy-a-twin.md`, line for line. `instantiate` calls asys and genkey; the other
+    three call cgitsync as `$TWX`.
+  - (b) Four asys verbs in `cli.py`.
 
   *Recommendation: (a). asys plans the host and never runs a twin's tasks (§8.13.2), and a script ORX
   reads on the host is the by-hand path itself.* **Blocks:** TW2.
@@ -645,6 +679,9 @@ Asked when wave D starts (owner answer of 2026-12-22, above):
 - Applying the hardening of D8.
 - The code of `cgitsync mount` and of `genkey twin-key`: the plans `DPT-CG-DEV3-LocalVariables` and
   `DPT-SK-DEV4-ProfileKeys`, in their own Operating Spaces.
+- HTBS's commands (`twin host-connect`, `instantiate`, `reach`, `interact`, `request`,
+  `deploy manual`) and its register: `DPT-HTBS-DEV1-TwinCli`, in HTBS. The login's entry (`asys
+  update`, `asys-profile`, `asys register`): HostEntry (1-2).
 - HTAS's channels for the hand-overs of §0.3 (`htas-dev` to ORX, `htas` to DEVX): HTAS's. If D17 (a)
   finds one missing, F1 writes the request in `dependencies/HydrologicalTwinAlphaSeries/`.
 - Any file of another Operating Space. If HTBS's `.cgs` needs a change because §8.13.2 now holds
