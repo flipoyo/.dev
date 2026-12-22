@@ -257,3 +257,23 @@ because every other lane would add to them.
 - `identity add`, `show`, `bind`, `token`, and `doctor`: GitIdentities.
 - git-crypt in GPG mode and the `pro`/`perso` flag: `HT-BETA_2-1_DEV4_GitCryptGpg`.
 - adminSys's `asys hosts` commands (they call `crypt-run`). Any change of the UniversalKey bytes.
+
+## 8. Delivered, and what is still pending (written when the ticket was archived, 2026-12-22)
+
+- **Delivered.** G1 shipped as 2.0.0 and 2.0.1: `bck-up create` and `load`, `wallet push` and `pull` as
+  their short forms, the snap `bw` repaired, one wallet item per backup titled `<TS>-<label>.bck.ukey`
+  with the archive `<TS>-<uid>.bck.ukey` attached. G2 shipped as 2.1.0: `crypt-add --from-wallet`,
+  `crypt-unlock --remain` and the default relock, `crypt-run`, `identity list`, rules S13 to S15 and
+  `docs/secrets.md`. The decisions D1 to D11 were answered as proposed, with these changes made after
+  the first real use: the item title and the attachment name differ, and the e-mail appears only in the
+  title (owner, 2026-12-22); no printed line pairs an e-mail with a uid (S15).
+- **Owner checks still pending** (the fakes cannot prove them): G1-owner, with the real `bw`, a round
+  trip `bck-up create --to-wallet` then `bck-up load --from-wallet` into a fresh `HOME`, then
+  `genkey list --file`; G2-owner, a real `crypt-add --from-wallet` for `adminSys-secrets` with no file
+  left in the home or temporary folders, then `crypt-run secrets -- asys hosts list` leaving it locked,
+  and that the interpreter the relock uses can import `sshKeyGen`.
+- **Follow-ups, none started.** D10: `local-memory-clean-up` removing a leftover archive file, as a
+  flag, in a later patch. A typed flag on `GitCryptError` in place of the string match that picks the
+  tmpfs fallback, and a direct import of the wallet names in `__init__.py`. A command that recalls the
+  other e-mails an owner uses, protected by the master password: it belongs to `GitIdentities` and needs
+  the owner's design, since S15 forbids printing an e-mail beside a uid.
