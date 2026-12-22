@@ -24,6 +24,8 @@
 
 *Branch: HT-BETA*
 
+> **Dropped — 2026-12-22, owner's decision.** sshKeyGen is agnostic of git identities: it does not know git identities, accounts, signing keys or tokens, so this plan (its `identities` and `fingerprints` tables in the index, `genkey identity add`, `show`, `bind` and `token`, `doctor`, `push-key`, and the move of the config writer out of `keygen.py`) is not part of sshKeyGen.
+
 ## Abstract — read this first
 
 **The one-line version.** genkey learns **identities**: a named profile that ties a commit

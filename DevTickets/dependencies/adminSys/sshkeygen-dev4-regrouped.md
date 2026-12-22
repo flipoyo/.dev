@@ -13,11 +13,11 @@ in its own tickets, every step its roadmap tickets needed first:
 | `HT-BETA_1-5_DEV4_GenkeySecretHandling` (step 1), and sshKeyGen's own WalletArchive (1-1), which it waited for | `HT-BETA_1-1_DEV4_GenkeySecretHandling`, step 1: one sealed archive of the whole store, to a file or to the wallet (the snap `bw` repaired), a git-crypt key and the master password from the wallet with no file, relock by default and `crypt-run`, `genkey identity list` (the identity help) | `ready` |
 | `HostLevelKeys` (step 2), and sshKeyGen's own UkeyHostDeploy (1-2) | `HT-BETA_1-2_DEV4_HostKeys`: the index of Host records, `genkey deploy`, `adopt`, one key one name, and `--level NAME`, an **opaque label** per (server, label): genkey checks its shape (1 to 16 lower case letters and digits) and knows no vocabulary of levels, roles or profiles, so nothing waits for G7 or for another project's spelling | `ready` (both waves), after step 1 (delivered) |
 | `HT-BETA_2-1_DEV4_GitCryptGpg` (step 2) | the same name, **GPG mode only** (making and sealing GPG keys, `add-gpg-user`, removal by rotation, `crypt-migrate`); the `pro`/`perso` flag and its proof to a host **left sshKeyGen** (owner, 2026-12-22) and there is no `profile` field in HostKeys | `ready` (step 1 is delivered; it shares `cli.py` with HostKeys) |
-| GitIdentities (not on this road) | `HT-BETA_1-3_GitIdentities`, still not on this road | — |
+| GitIdentities (not on this road) | dropped (owner, 2026-12-22): sshKeyGen is agnostic of git identities, accounts and signing keys, so it is not part of sshKeyGen | — |
 
 **What the roadmap needs.** The DEV4 row of its roles table, the sshKeyGen rows of its tables, the node
 `HT-BETA_1-5_DEV4_GenkeySecretHandling` of its graph, its working point on sshKeyGen's order of work (now
-GenkeySecretHandling, HostKeys, GitIdentities, then GitCryptGpg), and point 24 (a level or role in sshKeyGen's
+GenkeySecretHandling, HostKeys, then GitCryptGpg; GitIdentities is dropped), and point 24 (a level or role in sshKeyGen's
 plan names: **sshKeyGen carries none**: HostKeys takes an opaque label and no token constant) name the tickets above. `wallet pull --deploy`, which the
 roadmap may quote, becomes `bck-up load --deploy` (`wallet pull --deploy` stays a short form); `wallet push` and `wallet pull` stay as short forms.
 
