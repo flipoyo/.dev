@@ -40,9 +40,9 @@ each person's private key in their own sealed store.
 **Who it is for.** The lead and the orchestrator of `implement GitCryptGpg`, DEV4 in the roadmap
 TowardsHTBS (step 2, priority 2, no deadline), and the owner.
 
-**What you need to do with it.** `HT-BETA_1-1_DEV4_GenkeySecretHandling` is delivered; wait for
-`HT-BETA_1-2_DEV4_HostKeys` to be merged only because the two plans share `cli.py` and `__init__.py`
-(HostKeys' lane owns them first). Nothing else waits. Answer §4 when `implement GitCryptGpg` starts.
+**What you need to do with it.** `HT-BETA_1-1_DEV4_GenkeySecretHandling` (2.1.0) and
+`HT-BETA_1-2_DEV4_HostKeys` (2.2.0 and 2.3.0) are delivered: the plan is ready, nothing waits. Answer §4
+when `implement GitCryptGpg` starts.
 
 ```mermaid
 graph LR
@@ -103,7 +103,7 @@ files, the CHANGELOG heading, this ticket or the specs. `cli.py` has one owner (
 
 | Step | What | Gate |
 |---|---|---|
-| **Before G0** | GenkeySecretHandling delivered; HostKeys merged (shared `cli.py`) | the blob seal and the relock are in `HT-BETA` |
+| **Before G0** | GenkeySecretHandling and HostKeys delivered | the blob seal, the relock and the index are in `HT-BETA` |
 | **G0** | Orchestrator, after §4 | I1 and I2 in AdditionalSpecs; `cgitsync status` errors=0 |
 | **W1** | L1, L2, L3 at once | per lane: lint and its tests; GPG tests with the real `gpg` in a scratch `GNUPGHOME` |
 | **G1** | The lead merges L1, L2, L3 into `HT-BETA` | whole suite, fixtures open unchanged; tutorials test; an end-to-end test with a real git-crypt and a real `gpg` in a temporary repository and a second temporary `HOME` for another host: the data and secrets repositories unlocked by GPG users only, no symmetric key left in the store or on the host; release (§4 D4) |
