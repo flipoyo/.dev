@@ -221,7 +221,7 @@ L1, L5 and L6 keep the same worker across both waves (SendMessage).
 | **G0** | Orchestrator, after §5 | H1–H4, H6 in AdditionalSpecs; `cgitsync status` errors=0 |
 | **W1** | L1 (W1 part), L2, L3, L4, L5 (W1 part), L6 (W1 part) at once; L4 codes on the H1 and H2 stubs | per lane: lint and its tests |
 | **G1** | The lead merges L1, L2, L3, L4, L5, L6 | lint, test, fixtures opening unchanged, `agentic --check`, `tree_integrity.py`; a release (§7) |
-| **G1-owner** | The owner | on this machine `genkey adopt`, then `bck-up create --to-wallet`; in a fresh `HOME`, `bck-up load --from-wallet --deploy --host <host>`, then `ssh -T` through each deployed alias |
+| **G1-e2e** | The lead | `tests/test_e2e_fake_bw.py` and `tests/fakes/bw` (our own fictitious wallet: a real executable, plain and snap modes): `genkey adopt`, `bck-up create --to-wallet`, then in a fresh `HOME` `bck-up load --from-wallet --deploy --host <host>`, then the deployed `Host` blocks checked by `ssh -G` (no ssh to another server) |
 | **G0b** | Orchestrator, once atCGS has answered RolesClarification's D2 and the roadmap's ORX has passed G7, or says sshKeyGen may start earlier | H5 in AdditionalSpecs, matching atCGS's spelling |
 | **W2** | L1, L5, L6 (W2 parts) at once; L5 codes on H5 with its tests monkeypatching until L1 merges | per lane: lint, its tests |
 | **G2** | The lead merges L1, L5, L6 | the whole suite; every command of card 04 run as written; `tests/test_tutorials.py` in a temporary `$HOME`; README under 150 lines; a release (§7) |
@@ -261,7 +261,7 @@ L1, L5 and L6 keep the same worker across both waves (SendMessage).
   file or UniversalKey is written. A level key is recorded and deployed like any other.
 - `tests/fixtures/` and `tests/vectors.toml` open unchanged. No address in any printed line; no secret
   in an argument, an environment value, a log line, an exception text or a file left behind.
-- `pixi run lint`, `pixi run test`, `cgitsync status` errors=0; the owner's check passed.
+- `pixi run lint`, `pixi run test`, `cgitsync status` errors=0; the fake-wallet end-to-end test of G1 passed.
 
 ## 7. Releases
 

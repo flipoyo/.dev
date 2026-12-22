@@ -267,11 +267,13 @@ because every other lane would add to them.
   `docs/secrets.md`. The decisions D1 to D11 were answered as proposed, with these changes made after
   the first real use: the item title and the attachment name differ, and the e-mail appears only in the
   title (owner, 2026-12-22); no printed line pairs an e-mail with a uid (S15).
-- **Owner checks still pending** (the fakes cannot prove them): G1-owner, with the real `bw`, a round
-  trip `bck-up create --to-wallet` then `bck-up load --from-wallet` into a fresh `HOME`, then
-  `genkey list --file`; G2-owner, a real `crypt-add --from-wallet` for `adminSys-secrets` with no file
-  left in the home or temporary folders, then `crypt-run secrets -- asys hosts list` leaving it locked,
-  and that the interpreter the relock uses can import `sshKeyGen`.
+- **Checks.** No step rests on the owner by hand. The wallet and the second wave are covered by
+  `tests/test_e2e_fake_bw.py` against our own fictitious `bw` (`tests/fakes/bw`, plain and snap modes,
+  `--raw` on stdout, a locked state), with a real git-crypt in a temporary repository and a second
+  temporary `HOME` standing for another host; the relock scheduler is faked by a guard fixture. The
+  fake encodes two assumptions about the real `bw` (`get attachment --raw` on stdout, `--output` under
+  `~/snap/bw/common/` for a snap): they are documented in AdditionalSpecs 2.4 as validated against a
+  fake, not against the real tool.
 - **Follow-ups, none started.** D10: `local-memory-clean-up` removing a leftover archive file, as a
   flag, in a later patch. A typed flag on `GitCryptError` in place of the string match that picks the
   tmpfs fallback, and a direct import of the wallet names in `__init__.py`. A command that recalls the

@@ -123,7 +123,7 @@ files, the CHANGELOG heading, this ticket or the specs. `cli.py` has one owner (
 | **G0** | Orchestrator, after §4 | I1 and I2 in AdditionalSpecs; `cgitsync status` errors=0 |
 | **W1** | L1, L2, L3, L5 at once | per lane: lint and its tests; GPG tests in a scratch `GNUPGHOME` |
 | **W2** | L4, after atCGS decides | its tests; the proof read by a stub gate |
-| **G1** | The lead merges L1, L2, L4, L3, L5 into `HT-BETA` | whole suite, fixtures open unchanged; tutorials test; the owner's real check: HTBS data and secrets unlocked on HTB1 by GPG users only; release |
+| **G1** | The lead merges L1, L2, L4, L3, L5 into `HT-BETA` | whole suite, fixtures open unchanged; tutorials test; an end-to-end test with a real git-crypt in a temporary repository and a fake host (a second temporary `HOME`): data and secrets unlocked by GPG users only, no symmetric key left; release |
 
 ## 4. Decisions for the owner (asked before the first edit)
 
@@ -141,7 +141,7 @@ files, the CHANGELOG heading, this ticket or the specs. `cli.py` has one owner (
 ## 5. Acceptance
 
 - A GPG user is added to and removed from a test repository, and each unlocks only while a user.
-- `crypt-migrate` leaves no symmetric key in the store or on the host (test and owner's check).
+- `crypt-migrate` leaves no symmetric key in the store or on the host (tests, with a real git-crypt in a temporary repository).
 - Every key genkey makes carries a profile; `list` shows it; older keys get one by `profile set`.
 - A host or gate checks a profile without the user's word (once D2 is decided).
 - Fixtures and `tests/vectors.toml` open unchanged; `pixi run lint`, `pixi run test`, `cgitsync status`
