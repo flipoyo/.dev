@@ -20,7 +20,7 @@
 > plans are **both archived**: ComplexGitSync's `DPT-CG-DEV3-LocalVariables` (a `.cgs` variable
 > `DATA`, set per install) and sshKeyGen's `DPT-SK-DEV4-ProfileKeys` (temporary keys per profile,
 > given to a session by `genkey twin-key agent`). Both were planned from MetaDevSpace on 2026-12-22,
-> each rank 1-1 in its pile and on this roadmap. This plan is now archived at Gate D, not at Gate C.
+> LocalVariables at rank 1-1 in ComplexGitSync, ProfileKeys at rank 1-4 in sshKeyGen (after the plans the owner is running there), both on this roadmap. This plan is now archived at Gate D, not at Gate C.
 
 > **Owner spec — 2026-12-22 (the twin deployment protocol).** Rigorous; it overrides every line of
 > this plan that differs, and §0 states it. HTBS is the twins' execution environment. A twin is named
