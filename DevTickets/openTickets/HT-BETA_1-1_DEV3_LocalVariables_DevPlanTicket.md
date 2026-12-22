@@ -63,7 +63,7 @@ graph LR
     P -->|".cgs default, else '.'"| V
     V -->|"resolve"| T["GitTree<br/>absolute path of each repository"]
     P -->|"template only"| S[".gts / State<br/>'$DATA/x', same hash on every host"]
-    A["tw-orx init, publish, ORX<br/>(adminSys)"] -.->|"sets DATA for the account"| M
+    A["tw-orx initiate, publish, ORX<br/>(adminSys)"] -.->|"sets DATA for the account"| M
 
     classDef here fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     class V here;
@@ -191,7 +191,7 @@ cgitsync initialise recipe.cgs DATA=...      the same, nested
   sets an ACL on a place it did not clone. A clone under a directory with a default ACL inherits it, as
   `git clone` does.
 - **tw-orx sets the value.** In 0.7.0, adminSys's `tw-serve` bootstrapped at each connection. From
-  adminSys's wave D (AccessProfiles §0.3), ORX does it as `$TWX`. `tw-orx init $TW $i` bootstraps
+  adminSys's wave D (AccessProfiles §0.3), ORX does it as `$TWX`. `tw-orx initiate $TW $i` bootstraps
   `$TW-dev-$i.cgs` in `/data/twin/$TWX` (initiate, for DEVX). Once DEVX's `htas-dev` has executed,
   `tw-orx publish $TW $i` bootstraps `$TW-$i.cgs` in `/home/$TWX` (for USRX). `tw-orx register` records
   the cycle's State with cgitsync, and its hash does not depend on `DATA` (row 4). It exports `CGSDATA` (sudo resets the environment) with the value that reaches
