@@ -10,6 +10,10 @@
 > HTB1 must replay MOLO1's layout, and since 2026-12-21 that layout holds these profiles. So does
 > GD, through Htb1Takeover (G3).
 
+> **Owner answer, F0 — 2026-12-22 (naming).** `$TW-$i`, never `TWi`: account `ht-$TW-$i`, or `ht-$TW`
+> with no `$i` (the latest generation); recipe `.config/$TW-$i.cgs` or `.config/$TW.cgs`; D6 becomes
+> `tw-connect $TW [$i] [dev <str>]`. Frozen in AdditionalSpecs §8.16.6.
+
 > **From** three short tickets, archived in this change:
 > [shortTicket-adminSys](../archive/.closedUserTicket/20261222_shortTicket-adminSys.md) (the
 > request, in French),
@@ -88,8 +92,8 @@ graph TD
 
 ## 1. The model, as MOLO1 runs it (2026-12-21)
 
-The archived tutorial is the reference. It names roles only (ORX, DEV1, DEVj, TWi); the logins
-stay in the host's declaration. `TWi` is a twin's account (`ht-<name>-<i>` on MOLO1).
+The archived tutorial is the reference. It names roles only (ORX, DEV1, DEVj, `$TW-$i`); the logins
+stay in the host's declaration. `$TW` is a twin's name (its project name), `$i` its generation; the account is `ht-$TW-$i`, or `ht-$TW` for the latest generation (owner, 2026-12-22). Below, `<account>` is that account.
 
 **Profiles.** Each login is given one profile, and the profile carries the rights. Linux cannot
 nest groups, so the nesting is a cascade of memberships.
@@ -104,38 +108,39 @@ nest groups, so the nesting is a cascade of memberships.
 
 | Group | Members | Gives |
 |---|---|---|
-| `TWi` | the account only, **no human login** | `/var/twin/TWi`, the sensitive data |
-| `devx-TWi` | the account TWi, and the members of as-devx | `/data/twin/TWi`; `tw-connect` in dev mode |
-| `usrx-TWi` | the members of as-usrx | `tw-connect` in usr mode |
+| `<account>` | the account only, **no human login** | `/var/twin/<account>`, the sensitive data |
+| `devx-<account>` | the account, and the members of as-devx | `/data/twin/<account>`; `tw-connect` in dev mode |
+| `usrx-<account>` | the members of as-usrx | `tw-connect` in usr mode |
 
 **ACLs** (tutorial §3; N levels from the security map):
 
 | Directory | Level | Mode | as-orx | as-devx | as-usrx |
 |---|---|---|---|---|---|
-| `/var/twin/TWi` | N2 | `0750` + ACL | `rX` | — | — |
-| `/var/lib/twin-keys/TWi` | N3 | `2750`, group as-orx | read (group) | — | — |
-| `/data/twin/TWi` | N4 | `2770` + ACL | `rwX` | `rwX` | — |
-| `/home/TWi`, the directory itself | N5 | `0700` + ACL | via sudo | `rX` | `rX` |
-| `/home/TWi/*` and `/home/TWi/.config` | N5 | + ACL and default ACL | via sudo | `rwX` | `rX` |
-| `/home/TWi/.ssh`, `.gnupg`, `.cgs` | N1 | `0700`, **no ACL** | via sudo | — | — |
+| `/var/twin/<account>` | N2 | `0750` + ACL | `rX` | — | — |
+| `/var/lib/twin-keys/<account>` | N3 | `2750`, group as-orx | read (group) | — | — |
+| `/data/twin/<account>` | N4 | `2770` + ACL | `rwX` | `rwX` | — |
+| `/home/<account>`, the directory itself | N5 | `0700` + ACL | via sudo | `rX` | `rX` |
+| `/home/<account>/*` and `/home/<account>/.config` | N5 | + ACL and default ACL | via sudo | `rwX` | `rX` |
+| `/home/<account>/.ssh`, `.gnupg`, `.cgs` | N1 | `0700`, **no ACL** | via sudo | — | — |
 | `/home/<login>`, `/home/as-*` | N6 | `0700` (D2 for `/home/as-*`) | — | — | — |
 
 Three rules come with it: a home directory is **never** group-writable (sshd's StrictModes refuses
 a key login otherwise, and the ACL mask counts as group bits); `.ssh`, `.gnupg` and `.cgs` never
 carry an ACL; **ACLs are set before anyone is removed from a group**, so that no one loses access in
 between. USRX still never reads `/data` (digest, AdditionalSpecs §8.13.2): no ACL of
-`/data/twin/TWi` names as-usrx or `usrx-TWi`.
+`/data/twin/<account>` names as-usrx or `usrx-<account>`.
 
-**Acting as the twin.** A profile never gets a shell as TWi. It runs only `tw-serve`, through
+**Acting as the twin.** A profile never gets a shell as an account. It runs only `tw-serve`, through
 `/etc/sudoers.d/tw-connect`:
 
 ```
-%as-devx           ALL=(TWi : devx-TWi) NOPASSWD: /usr/local/lib/tw/tw-serve <name> <i> dev *
-%as-usrx, %as-devx ALL=(TWi : usrx-TWi) NOPASSWD: /usr/local/lib/tw/tw-serve <name> <i> usr
+%as-devx           ALL=(<account> : devx-<account>) NOPASSWD: /usr/local/lib/tw/tw-serve <account> <recipe> dev *
+%as-usrx, %as-devx ALL=(<account> : usrx-<account>) NOPASSWD: /usr/local/lib/tw/tw-serve <account> <recipe> usr
 ```
 
-The user's command is `tw-connect <name> <i>` (usr mode) or `tw-connect <name> <i> dev <str>` (dev
-mode). It interprets `/home/TWi/.config/<name>.cgs` or `<name>-dev-<str>.cgs`. ORX keeps full sudo.
+The user's command is `tw-connect $TW [$i]` (usr mode) or `tw-connect $TW [$i] dev <str>` (dev
+mode; MOLO1's `<name> <i>` is `$TW $i`). It interprets `/home/<account>/.config/<recipe>.cgs` or
+`<recipe>-dev-<str>.cgs`, `<recipe>` being `$TW-$i` or `$TW`. ORX keeps full sudo.
 
 ## 2. What changes
 
@@ -179,8 +184,8 @@ mode). It interprets `/home/TWi/.config/<name>.cgs` or `<name>-dev-<str>.cgs`. O
   the declared twins; `/var/lib/twin-keys/<account>`. The command's arguments are set by D6.
 - **Four verbs** (D4, D5). Each prints its plan, asks, then applies; `plan` and `apply` keep
   running everything. `twin-ready` is read-only and reports from three sides: ORX (the plan is
-  empty), DEVX (writes `/data/twin/TWi`, may run `tw-serve … dev`), USRX (may run `tw-serve … usr`,
-  is refused `/data/twin/TWi`).
+  empty), DEVX (writes `/data/twin/<account>`, may run `tw-serve … dev`), USRX (may run `tw-serve … usr`,
+  is refused `/data/twin/<account>`).
 
 ### 2.3 The docs (wave B)
 
@@ -191,8 +196,8 @@ mode). It interprets `/home/TWi/.config/<name>.cgs` or `<name>-dev-<str>.cgs`. O
   names are set by F0.
 - **README.md** becomes straightforward. Under the title and the graph comes an introduction with
   **the four commands only**, one line each, then one table that says what ORX, DEVX and USRX each
-  run and get (ORX runs the four; DEVX runs `tw-connect <twin> dev <str>`; USRX runs
-  `tw-connect <twin>`). The long `asys` paragraph of §3 moves to `TUTOS/Install-a-GATE.md`, and the
+  run and get (ORX runs the four; DEVX runs `tw-connect $TW [$i] dev <str>`; USRX runs
+  `tw-connect $TW [$i]`). The long `asys` paragraph of §3 moves to `TUTOS/Install-a-GATE.md`, and the
   README links to it. §5's table lists the two new TUTOS.
 - **TUTOS/Install-a-GATE.md**: *Persons and logins* becomes *Profiles and logins*; steps 4 to 6
   use the verbs.
@@ -206,7 +211,7 @@ mode). It interprets `/home/TWi/.config/<name>.cgs` or `<name>-dev-<str>.cgs`. O
 |---|---|---|---|
 | 1 | `as-orx`, `as-devx`, `as-usrx` are made as locked users and as groups, with the cascade of §1; the names are reserved | tests; on MOLO1 `getent group`, `id` of each, `passwd -S` shows `L` | PF, TH |
 | 2 | A declaration with `[[person]]` is refused with its reason; the profile lists of D1 are read | `tests/test_schema.py`, `tests/test_load.py` | PF |
-| 3 | `devx-TWi` = TWi plus the members of as-devx; `usrx-TWi` = the members of as-usrx; the group `TWi` holds no human login | `tests/test_role_twin_host.py`; `getent group` on MOLO1 | TH |
+| 3 | `devx-<account>` = the account plus the members of as-devx; `usrx-<account>` = the members of as-usrx; the group `<account>` holds no human login | `tests/test_role_twin_host.py`; `getent group` on MOLO1 | TH |
 | 4 | The ACLs of §1 are planned and checked; no home is group-writable; `.ssh`, `.gnupg` and `.cgs` have none; ACLs come before any removal from a group | tests (order asserted); `getfacl -p` on MOLO1 | RS, TH |
 | 5 | tw-connect: the scripts are installed from the repository; the sudoers rule passes `visudo -cf` before it is written; `sudo -l -U <devx login>` lists only `tw-serve` | `tests/test_role_tw_connect.py`; on MOLO1 | TW |
 | 6 | The four verbs exist, each plans before it applies, and `twin-ready` changes nothing and reports ORX, DEVX and USRX | `tests/test_cli.py`, `tests/test_readiness.py`; run on MOLO1 | CV |
@@ -318,7 +323,8 @@ Asked with `AskUserQuestion` in wave 0, before F0.
     accepted as long as its users need it.
 
   *Recommendation: (b). The declaration knows accounts, not names, and a twin such as `htas` has no
-  `<i>`.* **Blocks:** TW.
+  `<i>`.* **Blocks:** TW. **Settled 2026-12-22, then corrected by the owner:** `tw-connect $TW [$i] [dev <str>]`
+  (see the naming answer at the head); the account is resolved, not typed.
 - **D7 — Reserved names.**
   - (a) Exactly `as-orx`, `as-devx` and `as-usrx`, as logins and as accounts.
   - (b) Any name starting with `as-`.
@@ -334,7 +340,7 @@ Asked with `AskUserQuestion` in wave 0, before F0.
 
   *Recommendation: (a), with (b) as a later short ticket. Mount options are set at install
   (docs/01), and nothing on the road to GD needs them.* **Blocks:** DT, CV.
-- **D9 — How deep `TreeAcl` checks `/home/TWi`.**
+- **D9 — How deep `TreeAcl` checks `/home/<account>`.**
   - (a) The directory, its default ACL, and its first-level entries, at each plan. New files
     inherit through the default ACL, and `twin-ready --deep` walks the whole tree.
   - (b) The whole tree at each plan.
@@ -350,7 +356,7 @@ Asked with `AskUserQuestion` in wave 0, before F0.
 
 ## 6. Risks
 
-- **The first apply on MOLO1 removes logins** from `devx-TWi` and `usrx-TWi` if the profile lists
+- **The first apply on MOLO1 removes logins** from `devx-<account>` and `usrx-<account>` if the profile lists
   do not match what `molo1-groups.sh` made. Before the first apply, R1 compares the plan's `~` lines
   with `getent group`. ACLs come before removals (§1), so access does not drop in between.
 - **ACLs on a twin's home and sshd.** A wrong mask makes the home group-writable, and key logins

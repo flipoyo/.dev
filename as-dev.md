@@ -153,6 +153,8 @@ Do all of these as part of the change, not as a follow-up. The shape is
 | `.config/as.cgs`, the server install | `TUTOS/Config-server-Infra-DigitalTwin.md`, README *A server of the HydrologicalTwin infrastructure* |
 | `.config/as-dev-beta.cgs` | this file's *Bootstrapping*, `AgenticManifest.md` |
 | `pixi.toml` tasks or environments | README §3, this file's *Commands* |
+| `share/tw/*` (`tw-connect`, `tw-serve`), `roles/tw_connect.py` | `AdditionalSpecs.md` §8.16.6, `TUTOS/Groups-logins-ACL.md`, `TUTOS/Install-a-GATE.md`; `pixi run lint` reaches `share/tw` (`common/check-syntax.sh`) |
+| An `asys` verb (`users`, `system`, `rebuild`, `twin-ready`) or `[host]` profile key | `AdditionalSpecs.md` §8.2, §8.16.3, §8.16.7; README (the four commands), `TUTOS/Install-a-GATE.md`, `docs/02-accounts-and-access.md`; `bin/sys` forwards only `plan` and `apply` |
 | A version bump (step 4) | the four `bump-version` targets (`pixi.toml`, `pyproject.toml`, `lib/common.sh`, the README title), written by the script, and `CHANGELOG.md` (step 5) |
 
 ## The pair rule — this project's fill-in
@@ -197,16 +199,16 @@ rules.
 
 [DevSpecs.md](../../.distant/dev-sync/DevSpecs.md) *Testing* is the rule.
 
-- The bash scripts have no test suite: `pixi run lint` (syntax and shellcheck) and
+- The bash scripts have no test suite: `pixi run lint` (syntax and shellcheck, on `bin lib common os` and, since 0.7.0, `share/tw`) and
   `pixi run sys detect` are their gate. The Python package has one, `tests/`, run by
   `pixi run test` on fakes (`tests/fakes.py`); `tests/guards/` holds the static rules (no
   OS name outside `os/rhel.py` and `os/debian.py`, no access to a key or a token) and
   `tests/containers/` the harness for disposable AlmaLinux and Debian containers, which
   skips itself when no podman or docker exists. A test never edits `sys.modules`, and never
   holds a whole private-key armor line (`check-public` blocks it): a fixture builds it from
-  two strings. The guards allow exactly two things: the module path
-  `adminsys.resources.service` in the OS-name guard, and the one string `.ukey` in
-  `roles/twin_host.py` (the empty key directory, `.cgs/.ukey`) in the secret guard, plus the refusal
+  two strings. The guards allow exactly two things (plus `.gnupg`, below): the module path
+  `adminsys.resources.service` in the OS-name guard, and the exact strings `.ukey` (the empty key directory, `.cgs/.ukey`) and `.gnupg`
+  (the ACL exclusion list, AdditionalSpecs §8.16.8) in `roles/twin_host.py` in the secret guard, plus the refusal
   markers in `resources/omniscience.py` and `resources/authorized_key.py`. The `py`
   environment pins no ruff version; `[tool.ruff.lint] select` in `pyproject.toml` does.
 - A command that changes a machine is tested on a disposable machine or
