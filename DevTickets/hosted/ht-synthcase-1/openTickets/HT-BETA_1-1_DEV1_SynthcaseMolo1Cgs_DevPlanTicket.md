@@ -18,12 +18,16 @@
 > `/data/twin/$TWX` with `htas-dev` only, and USRX in `/home/$TWX` with `htas` only. The pipeline is
 > static, hypercube recomposition only, and has four steps. At each step ORX writes the next level's
 > `.cgs` once something has executed:
-> - **initiate**: ORX receives `TW` and `i`, makes `$TWX`, and sends `synthcase-dev-1.cgs` to DEVX;
+> - **initiate**: once ORX has instantiated `$TWX`, ORX sends `synthcase-dev-1.cgs` to DEVX;
 > - **configure**: DEVX runs `htas-dev`, reported to ORX, and ORX sends the public `synthcase-1.cgs`
 >   to USRX;
 > - **ask**: USRX runs `htas`, sent to DEVX;
 > - **register**: ORX records the state with cgitsync.
 >
+> A person uses the twin through HTBS's `pixi run twin` (HTBS's plan `DPT-HTBS-DEV1-TwinCli`):
+> `host-connect`, then **instantiate** (ORX) or **reach**, **interact** (a pipeline request for ORX)
+> and **request** (`htas`, `htas-dev`). Test 12's `tools/deploy.sh` becomes HTBS's
+> `twin deploy manual`, generic for any twin; the twin's own copy stays until DEV1 removes it.
 > Each step can also be done by hand in bash. This tree never writes ht-synthcase-1. For this plan:
 > - **Point 2:** the `.cgs` is a pair of templates in the project repository's `.config/`.
 >   `synthcase-dev-1.cgs` is the dev tree, which ORX installs in `/data/twin/ht-synthcase-1` for

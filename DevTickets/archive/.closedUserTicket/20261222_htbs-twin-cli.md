@@ -84,3 +84,5 @@ graph LR
 
 What HTBS codes against is adminSys's: AccessProfiles §0 and wave D, and HostEntry. HTBS never writes
 in adminSys, genkey or cgitsync.
+
+*Transferred 2026-12-22 to HydrologicalTwinBetaSeries: `HydrologicalTwinBetaSeries_HT-BETA`, `DevTickets/shortTickets/htbs-twin-cli.md` (`transfer ticket`, from MetaDevSpace).*
