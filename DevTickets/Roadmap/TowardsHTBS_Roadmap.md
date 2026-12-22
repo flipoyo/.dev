@@ -8,7 +8,8 @@
 
 Read this first; the rest of the document is the reference. Only `ready` tickets (§3) start.
 The critical path to GD (2027-01-06): `DPT-HS-DEV1-SynthcaseMolo1Cgs` and `DPT-AS-DEV2-AccessProfiles`, then `DPT-AS-DEV2-Htb1Takeover` (G3),
-then `DPT-HS-DEV1-SynthcaseSplitTwin`.
+then `DPT-HS-DEV1-SynthcaseSplitTwin`. Since 2026-12-22 DPT-AS-DEV2-AccessProfiles is archived only after its wave D, which waits for
+`DPT-CG-DEV3-LocalVariables` and `DPT-SK-DEV4-ProfileKeys`; its D13 says whether Htb1Takeover waits for that or only for its Gate C.
 
 A ticket is cited as `<DPT|ST>-<OSp>-<ROLE>-<name>`: where to do what is in the label (§2).
 
@@ -23,9 +24,9 @@ ticket, and update this roadmap (row `done`). The steps are in the STOP block of
 |---|---|---|---|
 | **ORX** | No transfer left: every request is a plan or a short ticket in its receiver (2026-12-20). Open questions ahead (§7 points 2, 23, 24) | Answer DPT-AT-DEV3-RolesClarification's D2 (§7 point 2); hold G3 when DPT-AS-DEV2-Htb1Takeover is archived | DPT-AS-ORX-HostAdminCheck (1-5), DPT-AS-ORX-PocCheck (1-6), GD, DPT-AS-ORX-TowardsHtbsCheck (2-2) |
 | **DEV1** | `DPT-HS-DEV1-SynthcaseMolo1Cgs`: port to MOLO1 what ran on HTB1. It unblocks everyone else. Still to plan, in HTBS: `ST-HTBS-DEV1-htbs-gated-release` (cut in two by `ST-HTBS-DEV1-htbs-gated-release-split`) and `ST-HTBS-DEV1-htbs-poc-on-htb1` | `DPT-HS-DEV1-SynthcaseSplitTwin` (needs G3, DPT-AS-DEV2-CawaqsToolchain, `DPT-HS-DEV2-SynthcaseCawaqsHtBeta`, split-twin-hosts) | `1-2` (G3), `ST-HTBS-DEV1-htbs-poc-on-htb1` (GD, G3), `ST-HTBS-DEV1-htbs-gated-release` parts A and B |
-| **DEV2** | In adminSys's rank order: DPT-AS-DEV2-AccessProfiles (1-1, answer its D1 to D10 first, then bring MOLO1's four files), DPT-AS-DEV2-CawaqsToolchain (1-2), DPT-AS-DEV2-SplitTwinHosts (1-3, answer its D1 to D4 first). Elsewhere, ready: `DPT-HS-DEV2-SynthcaseCawaqsHtBeta` (ht-synthcase-1); all four feed GD | DPT-AS-DEV2-Htb1Takeover (1-4) as soon as DEV1 finishes `DPT-HS-DEV1-SynthcaseMolo1Cgs` and DPT-AS-DEV2-AccessProfiles is archived; archiving DPT-AS-DEV2-Htb1Takeover reaches G3; then `ST-AS-DEV2-synthcase-docs` | DPT-AS-DEV2-GateLevels (2-1), `ST-AS-DEV2-identity-profiles` (step 2) |
-| **DEV3** | Plans written and ready, step 2, no deadline: `DPT-AT-DEV3-RolesClarification`, `ST-AT-DEV3-omniscience-identities-main`, `DPT-CG-DEV3-InclusionProofForVerify` (point 1) | `DPT-AT-DEV3-HtbsOnAtcgs` (written, waiting) once DPT-AT-DEV3-RolesClarification, `DPT-CG-DEV3-InclusionProofForVerify`, `ST-HTBS-DEV1-htbs-gated-release` part A and `DPT-SK-DEV4-GitCryptGpg` point 2 are done | everything else |
-| **DEV4** | `DPT-SK-DEV4-GenkeySecretHandling` (step 1, ready). sshKeyGen regrouped its plans on 2026-12-20: it absorbs WalletArchive | `DPT-SK-DEV4-HostKeys` wave 1, then `DPT-SK-DEV4-GitCryptGpg` (step 2, no deadline) | `DPT-SK-DEV4-HostKeys` wave 2 (G7) |
+| **DEV2** | In adminSys's rank order: DPT-AS-DEV2-AccessProfiles (1-1: waves A and B merged in 0.7.0, wave C on MOLO1 now; wave D, the second pass of tw-connect, once `DPT-CG-DEV3-LocalVariables` and `DPT-SK-DEV4-ProfileKeys` are archived; answer its D13 before Gate C), DPT-AS-DEV2-CawaqsToolchain (1-2), DPT-AS-DEV2-SplitTwinHosts (1-3, answer its D1 to D4 first). Elsewhere, ready: `DPT-HS-DEV2-SynthcaseCawaqsHtBeta` (ht-synthcase-1); all four feed GD | DPT-AS-DEV2-Htb1Takeover (1-4) as soon as DEV1 finishes `DPT-HS-DEV1-SynthcaseMolo1Cgs` and DPT-AS-DEV2-AccessProfiles is archived; archiving DPT-AS-DEV2-Htb1Takeover reaches G3; then `ST-AS-DEV2-synthcase-docs` | DPT-AS-DEV2-GateLevels (2-1), `ST-AS-DEV2-identity-profiles` (step 2) |
+| **DEV3** | `DPT-CG-DEV3-LocalVariables` (step 1, ready, ComplexGitSync 1-1): DPT-AS-DEV2-AccessProfiles's wave D waits for it. Then plans written and ready, step 2, no deadline: `DPT-AT-DEV3-RolesClarification`, `ST-AT-DEV3-omniscience-identities-main`, `DPT-CG-DEV3-InclusionProofForVerify` (point 1) | `DPT-AT-DEV3-HtbsOnAtcgs` (written, waiting) once DPT-AT-DEV3-RolesClarification, `DPT-CG-DEV3-InclusionProofForVerify`, `ST-HTBS-DEV1-htbs-gated-release` part A and `DPT-SK-DEV4-GitCryptGpg` point 2 are done | everything else |
+| **DEV4** | `DPT-SK-DEV4-ProfileKeys` (step 1, ready, sshKeyGen 1-1): DPT-AS-DEV2-AccessProfiles's wave D waits for it. Then `DPT-SK-DEV4-GenkeySecretHandling` (step 1, ready). sshKeyGen regrouped its plans on 2026-12-20: it absorbs WalletArchive | `DPT-SK-DEV4-HostKeys` wave 1, then `DPT-SK-DEV4-GitCryptGpg` (step 2, no deadline) | `DPT-SK-DEV4-HostKeys` wave 2 (G7) |
 
 ## Abstract — read this first
 
@@ -84,6 +85,7 @@ graph TD
         H21B["htbs-gated-release, part B: ALIVE, encrypted DVC data, the release"]
     end
     subgraph SK["sshKeyGen (DEV4)"]
+        PKX["DPT-SK-DEV4-ProfileKeys"]
         K14["DPT-SK-DEV4-GenkeySecretHandling"]
         HLK["DPT-SK-DEV4-HostKeys"]
         K24["DPT-SK-DEV4-GitCryptGpg"]
@@ -94,6 +96,7 @@ graph TD
         A22["DPT-AT-DEV3-HtbsOnAtcgs"]
     end
     subgraph CG["ComplexGitSync (DEV3)"]
+        LVX["DPT-CG-DEV3-LocalVariables"]
         IP["DPT-CG-DEV3-InclusionProofForVerify"]
     end
     G3{{"G3 HTB1 administered"}}
@@ -111,6 +114,8 @@ graph TD
     G4 --> CT
     G4 --> AP
     AP --> HB
+    LVX -->|"wave D"| AP
+    PKX -->|"wave D"| AP
     AP -.-> GL
     S11 --> HB
     S11 --> S13
@@ -164,7 +169,7 @@ graph TD
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
     class G4 done;
-    class S11,S06,AP,CT,STH,K14,RC,OIM,IP ready;
+    class S11,S06,AP,CT,STH,K14,RC,OIM,IP,LVX,PKX ready;
     class K24,S12,S13,HB,SD,PC,HC,GL,IPR,CK,H04,H21A,H21B,HLK,A22,G3,GD,G5,G6,G7,G8,G9,G10 waiting;
 ```
 
@@ -183,8 +188,8 @@ A role is a lane of work, not a person. Each ticket names one.
 | **ORX** | This roadmap, ticket reviews and ranks, the gates G1 to G10 and GD, archiving, the three checks | the owner | the one who decides what the road is |
 | **DEV1** | The twins' content: HTAS, cawaqsviz, ht-synthcase-1 (stage 0a), HTBS, then HTBS's part of step 2 | a second person | built and ran the twins on HTB1 (tests 8 to 11); merged HTAS's and cawaqsviz's server work |
 | **DEV2** | adminSys: hosts, takeovers, GateLevels; since 2026-12-18 the twins' toolchain (DPT-AS-DEV2-CawaqsToolchain, `DPT-HS-DEV2-SynthcaseCawaqsHtBeta`, `DPT-CW-DEV2-CawaqsReadmeToolchain`) | the owner | the hosts and what a host gives a twin; toolchain holds no hydrology, so GD leans less on DEV1 |
-| **DEV3** | atCGS, and the ComplexGitSync work the road needs (step 2) | the owner | the owner writes both tools |
-| **DEV4** | sshKeyGen: git-crypt keys (step 0), then GPG mode and keys per (host, level) (step 2) | the owner | the owner writes the keys tool |
+| **DEV3** | atCGS, and the ComplexGitSync work the road needs (step 1: DPT-CG-DEV3-LocalVariables; step 2) | the owner | the owner writes both tools |
+| **DEV4** | sshKeyGen: git-crypt keys (step 0), a twin's temporary keys per profile (step 1, DPT-SK-DEV4-ProfileKeys), then GPG mode and keys per (host, level) (step 2) | the owner | the owner writes the keys tool |
 
 ORX, DEV1 and DEV2 are also the names of the accounts of the proof of concept on HTB1. For GD, ORX
 on HTB1 holds the twin's private data in `/var` and runs a USRX's execution request.
@@ -245,7 +250,7 @@ One table per Operating Space, in the order of the critical path. Columns: **Ste
 
 | Step | Ticket | Kind | Role | Status | Waits for | Unblocks | Needs |
 |---|---|---|---|---|---|---|---|
-| 1 | [DPT-AS-DEV2-AccessProfiles](../openTickets/HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) | plan | DEV2 | ready | — | DPT-AS-DEV2-Htb1Takeover; DPT-AS-DEV2-GateLevels (re-decides its per-twin derivation) | The access model MOLO1 runs since 2026-12-21, taken over by `asys`: profiles as-orx, as-devx, as-usrx (host-wide, `[[person]]` refused), the twins' ACLs, tw-connect; two TUTOS; a README that deploys in four `asys` verbs, from the ORX, DEVX and USRX side |
+| 1 | [DPT-AS-DEV2-AccessProfiles](../openTickets/HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) | plan | DEV2 | ready (waves A, B merged in 0.7.0; wave C on MOLO1); wave D waiting | wave D: DPT-CG-DEV3-LocalVariables; DPT-SK-DEV4-ProfileKeys | DPT-AS-DEV2-Htb1Takeover (at Gate C or Gate D, its D13); DPT-AS-DEV2-GateLevels (re-decides its per-twin derivation) | The access model MOLO1 runs since 2026-12-21, taken over by `asys`: profiles as-orx, as-devx, as-usrx (host-wide, `[[person]]` refused), the twins' ACLs, tw-connect; two TUTOS; a README that deploys in four `asys` verbs, from the ORX, DEVX and USRX side. Wave D: tw-connect installs with `DATA` and gives a session its profile's keys only |
 | 1 | [DPT-AS-DEV2-CawaqsToolchain](../openTickets/HT-BETA_1-2_DEV2_CawaqsToolchain_DevPlanTicket.md) | plan | DEV2 | ready | — | DPT-HS-DEV1-SynthcaseSplitTwin | The `build` role on MOLO1, GD's safety net; AdditionalSpecs §8.13.2: a twin builds from its pixi environment |
 | 1 | [DPT-AS-DEV2-SplitTwinHosts](../openTickets/HT-BETA_1-3_DEV2_SplitTwinHosts_DevPlanTicket.md) | plan | DEV2 | ready | — | DPT-HS-DEV1-SynthcaseSplitTwin | AdditionalSpecs §8.13.8 for one twin on two hosts, spec only: what runs as whom, the key between the twin's accounts and its direction (D1), HTB1's temporary writes (D2, D3), the HTAS account on MOLO1 (D4) |
 | 1 | [DPT-AS-DEV2-Htb1Takeover](../openTickets/HT-BETA_1-4_DEV2_Htb1Takeover_DevPlanTicket.md) | plan | DEV2 | waiting | DPT-HS-DEV1-SynthcaseMolo1Cgs; DPT-AS-DEV2-AccessProfiles | G3; DPT-AS-ORX-HostAdminCheck | HTB1 saved, then restructured to MOLO1's layout so the MOLO1 deployment replays there. Read its *Proved on MOLO1* first; AlmaLinux not run yet |
@@ -280,6 +285,7 @@ Nothing open. Done: DPT-CW-DEV2-CawaqsReadmeToolchain (DEV2, cawaqs 4.4.4, 2026-
 
 | Step | Ticket | Kind | Role | Status | Waits for | Unblocks | Needs |
 |---|---|---|---|---|---|---|---|
+| 1 | DPT-SK-DEV4-ProfileKeys | plan | DEV4 | ready | — | DPT-AS-DEV2-AccessProfiles (wave D) | ORX makes with genkey temporary keys per twin and profile in `/var/lib/twin-keys/<account>`: as-orx for the private/distant repositories, as-devx for the private/local ones, as-usrx for the project's (github.com, `htas1` by default); a session gets its profile's keys by an agent with a lifetime; `list`, `revoke`, `expire` |
 | 1 | DPT-SK-DEV4-GenkeySecretHandling | plan | DEV4 | ready | — | DPT-SK-DEV4-HostKeys (wave 1); DPT-SK-DEV4-GitCryptGpg | One sealed archive of the whole store, to a file or to the wallet; a git-crypt key and the master password from the wallet with no file and no clipboard; relock by default and `crypt-run`; `genkey identity list`. It absorbs sshKeyGen's WalletArchive |
 | 1, 2 | DPT-SK-DEV4-HostKeys | own | DEV4 | wave 1 waiting for GenkeySecretHandling; wave 2 waiting for G7 | wave 1 DPT-SK-DEV4-GenkeySecretHandling; wave 2 G7 and atCGS's spelling of the tokens | DPT-SK-DEV4-GitCryptGpg (wave 1); DPT-AS-DEV2-GateLevels (wave 2) | Wave 1: the index of Host records, `genkey deploy`, `adopt`, one key one name (it absorbs UkeyHostDeploy). Wave 2: one key per (host, level), never a repository key (the former HostLevelKeys) |
 | 2 | DPT-SK-DEV4-GitCryptGpg | plan | DEV4 | waiting | DPT-SK-DEV4-GenkeySecretHandling; DPT-SK-DEV4-HostKeys wave 1 | ST-AS-DEV2-identity-profiles; part B of `ST-HTBS-DEV1-htbs-gated-release`; DPT-AS-ORX-TowardsHtbsCheck | git-crypt in GPG mode, no key left on a host; an `id` class flagging each key `pro` or `perso`, using the `profile` field HostKeys freezes |
@@ -296,6 +302,7 @@ Nothing open. Done: DPT-CW-DEV2-CawaqsReadmeToolchain (DEV2, cawaqs 4.4.4, 2026-
 
 | Step | Ticket | Kind | Role | Status | Waits for | Unblocks | Needs |
 |---|---|---|---|---|---|---|---|
+| 1 | DPT-CG-DEV3-LocalVariables | plan | DEV3 | ready | — | DPT-AS-DEV2-AccessProfiles (wave D) | A `.cgs` declares `local_var = { DATA = ... }` and places repositories at `$DATA/...`; each install sets the value with `cgitsync mount DATA=<path>` (or `CGSDATA`, `"."` by default); the State keeps the template, so one recipe serves every host |
 | 2 | DPT-CG-DEV3-InclusionProofForVerify | plan | DEV3 | ready (point 1; point 2 waits for `DPT-AT-DEV3-HtbsOnAtcgs` point 4) | — | `DPT-AT-DEV3-HtbsOnAtcgs` | The ComplexGitSync side of step 7 of atCGS's note; an install restricted to the identity profiles it admits |
 
 ### Done
@@ -384,7 +391,7 @@ the same number, with its date. The history of this roadmap is in the Log §1.
 
 2. **DPT-AT-DEV3-RolesClarification's D2** (atCGS) asks the spelling ORX, DEVX, USRX, which the owner used for
    step 1. Closed by DPT-AT-DEV3-RolesClarification: answer it the same way or HostLevels's names change.
-3. **sshKeyGen's order of work** (regrouped 2026-12-20): DPT-SK-DEV4-GenkeySecretHandling, DPT-SK-DEV4-HostKeys,
+3. **sshKeyGen's order of work** (regrouped 2026-12-20; DPT-SK-DEV4-ProfileKeys first since 2026-12-22): DPT-SK-DEV4-ProfileKeys, DPT-SK-DEV4-GenkeySecretHandling, DPT-SK-DEV4-HostKeys,
    GitIdentities (not on this road), then DPT-SK-DEV4-GitCryptGpg. HostKeys wave 2 waits for G7; ORX reads at each
    review whether sshKeyGen starts it earlier. Closed by DPT-AS-DEV2-GateLevels.
 <!-- the numbers skip settled points: a new list keeps them -->

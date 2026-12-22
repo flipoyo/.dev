@@ -14,6 +14,14 @@
 > with no `$i` (the latest generation); recipe `.config/$TW-$i.cgs` or `.config/$TW.cgs`; D6 becomes
 > `tw-connect $TW [$i] [dev <str>]`. Frozen in AdditionalSpecs §8.16.6.
 
+> **Owner answer — 2026-12-22 (tw-connect waits for two plans).** Waves A and B landed in adminSys
+> 0.7.0 (`share/tw/tw-connect` and `tw-serve`, as MOLO1 ran them). Wave C, the closure on MOLO1, is the
+> owner's. The lane TW comes back in a new **wave D** (§2.4), which rewrites `tw-connect` once two
+> plans are **both archived**: ComplexGitSync's `DPT-CG-DEV3-LocalVariables` (a `.cgs` variable
+> `DATA`, set per install) and sshKeyGen's `DPT-SK-DEV4-ProfileKeys` (temporary keys per profile,
+> given to a session by `genkey twin-key agent`). Both were planned from MetaDevSpace on 2026-12-22,
+> each rank 1-1 in its pile and on this roadmap. This plan is now archived at Gate D, not at Gate C.
+
 > **From** three short tickets, archived in this change:
 > [shortTicket-adminSys](../archive/.closedUserTicket/20261222_shortTicket-adminSys.md) (the
 > request, in French),
@@ -60,8 +68,10 @@ risk to the host it administers.
 orchestrator and workers of the `implement AccessProfiles` run. DEV1, who logs in to MOLO1 as a
 member of as-devx.
 
-**What you need to do with it.** Pile 1, rank 1, ready. In wave 0, answer D1 to D10 and bring
-MOLO1's four files into the session. Run it before Htb1Takeover.
+**What you need to do with it.** Pile 1, rank 1. Waves A and B are merged (0.7.0); wave C is the
+owner's run on MOLO1. Wave D waits for `DPT-CG-DEV3-LocalVariables` and `DPT-SK-DEV4-ProfileKeys` to
+be archived; answer D11 to D13 when it starts. D13 decides whether Htb1Takeover waits for Gate C or
+for Gate D.
 
 ```mermaid
 graph TD
@@ -82,10 +92,14 @@ graph TD
     end
     B --> GB{{"Gate B: docs match the scripts<br/>release patch"}}
     GB --> C["Wave C, owner on MOLO1<br/>apply changes nothing; molo1-groups.sh retired"]
-    C --> GC{{"Gate C: archived<br/>Htb1Takeover ready"}}
+    C --> GC{{"Gate C: the model closed on MOLO1"}}
+    LV["DPT-CG-DEV3-LocalVariables<br/>archived"] --> D
+    PK["DPT-SK-DEV4-ProfileKeys<br/>archived"] --> D
+    GC --> D["Wave D, TW2 then DD<br/>tw-connect with DATA and profile keys"]
+    D --> GDD{{"Gate D: run on MOLO1, archived"}}
 
     classDef gate fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
-    class F0,GA,GB,GC gate;
+    class F0,GA,GB,GC,GDD gate;
 ```
 
 ---
@@ -205,6 +219,27 @@ mode; MOLO1's `<name> <i>` is `$TW $i`). It interprets `/home/<account>/.config/
   **docs/06** §1, §2 and §5 (the throwaway DEVX and USRX test logins are removed, as on MOLO1);
   **TUTOS/Config-server-Infra-DigitalTwin.md**, *Declaring the server as a GATE*.
 
+### 2.4 tw-connect, second pass (wave D)
+
+What the 0.7.0 scripts lack, and what the two plans give them. The lane TW2 codes against their frozen
+interfaces, cited here and not frozen again.
+
+- **The data place, through `DATA`** (LocalVariables §2.2, §3). `tw-serve` installs the twin at a
+  fixed place of the account's home (D11), and passes `DATA=<that place's path to
+  /data/twin/<account>>` to `cgitsync bootstrap`. Every entry of the recipe written `$DATA/...` then
+  lands under `/data/twin/<account>`, made by asys with its ACLs, and the recipe is the same file on
+  MOLO1 and HTB1. `tw-serve` never sets an ACL and never writes the recipe.
+- **The profile's keys, by an agent** (ProfileKeys §2.3, I1). Before `tw-serve`, `tw-connect` runs a
+  root helper through a sudoers line of its own (D12), which calls `genkey twin-key agent $TW [$i]
+  --mode usr|dev --lifetime <t>`. Usr mode gets the usrx key, dev mode the devx and usrx keys (the
+  cascade, ProfileKeys D1). The socket is handed to `tw-serve`, which sets `SSH_AUTH_SOCK` and the
+  session's ssh config (sudo resets the environment). The account reads no key file.
+- **No other change.** The arguments `tw-connect $TW [$i] [dev <str>]`, the accounts, the groups and
+  the first sudoers rule stay as §1 says.
+- **The docs.** `TUTOS/Groups-logins-ACL.md` and `TUTOS/Install-a-GATE.md` gain the step where ORX
+  makes a twin's three keys (`genkey twin-key create`, ProfileKeys §2.4); the README's
+  three-perspective table says what each profile's session reaches.
+
 ## 3. Acceptance
 
 | # | Row | Evidence | Lane |
@@ -222,6 +257,10 @@ mode; MOLO1's `<name> <i>` is `$TW $i`). It interprets `/home/<account>/.config/
 | 11 | **Closure on MOLO1**: a fresh `asys plan` after the apply ends `0 to add, 0 to change`, groups and ACLs included; `molo1-groups.sh`'s dry run proposes no action; then it is retired (D10) | the owner's run, quoted | wave C |
 | 12 | GateLevels and Htb1Takeover agree with this plan; anything another Operating Space must change is a ticket in `dependencies/<name>/`; nothing is written outside this tree | the report | lead |
 | 13 | The eight steps, the integrity guard clean, `cgitsync status` `errors=0`, `check-public` passes | the orchestrator's quote | orchestrator |
+| 14 | `tw-serve` bootstraps at the place of D11 with `DATA`, so every `$DATA` entry lands under `/data/twin/<account>`; one recipe serves MOLO1 and HTB1 | `tests/test_role_tw_connect.py`, the scripts' lint; on MOLO1 | TW2 |
+| 15 | A usr-mode session holds only the usrx key, a dev-mode one the devx and usrx keys, each in an agent with a lifetime; the account reads no key file; the helper's sudoers line passes `visudo -cf` and `sudo -l -U <devx login>` lists only `tw-serve` and the helper | `tests/test_role_tw_connect.py`; `ssh-add -l` in each mode on MOLO1 | TW2 |
+| 16 | The TUTOS and the README say how ORX makes a twin's keys and what each profile's session reaches; every command named exists | the files; the orchestrator's link check | DD |
+| 17 | **Closure of wave D on MOLO1**: `tw-connect synthcase 1` and `tw-connect synthcase 1 dev <str>` install ht-synthcase-1 with its data under `/data/twin/<account>`, each clones what its profile may and is refused the rest | the owner's run, quoted | R2 |
 
 ## 4. The lanes
 
@@ -240,6 +279,9 @@ launch prompt.
 | B | **DT** TUTOS | Gate A | new `TUTOS/Groups-logins-ACL.md`, new `TUTOS/Host-security-levels.md`, `TUTOS/Install-a-GATE.md` | row 8 |
 | B | **DR** README and docs | Gate A | `README.md`, `docs/02-accounts-and-access.md`, `docs/06-data-on-a-host.md`, `TUTOS/Config-server-Infra-DigitalTwin.md` | rows 9, 10 |
 | C | **R1** run on MOLO1 | Gate B | nothing in the repository but the *Ran on* lines and docs/06 §5's evidence, after the run; the root steps are the owner's | row 11 |
+| D | **TW2** tw-connect, second pass | Gate C; `DPT-CG-DEV3-LocalVariables` and `DPT-SK-DEV4-ProfileKeys` archived | `share/tw/tw-connect`, `share/tw/tw-serve`, the new helper in `share/tw/` (D12), `src/adminsys/roles/tw_connect.py`, `tests/test_role_tw_connect.py` | rows 14, 15 |
+| D | **DD** docs | TW2 merged | `TUTOS/Groups-logins-ACL.md`, `TUTOS/Install-a-GATE.md`, `README.md` | row 16 |
+| D | **R2** run on MOLO1 | DD merged | nothing in the repository but the *Ran on* lines, after the run; `genkey twin-key create` and the root steps are the owner's | row 17 |
 
 **Interfaces frozen by F0**, which two lanes share:
 
@@ -270,9 +312,17 @@ the other. `README.md` is DR's in wave B and R1's in wave C.
   Release proposed: **minor** (0.7.0), because a declaration with `[[person]]` is now refused.
 - *Gate B*: rows 8 to 10, every link resolving, every command named in a document present in the
   scripts. Release: patch.
-- *Gate C*: row 11 quoted from the owner's run, rows 12 and 13. Release: patch, docs only. This
-  plan is archived and the roadmap updated in the same change. Its row turns `done`, and
-  Htb1Takeover loses it from its *Waits for*.
+- *Gate C*: row 11 quoted from the owner's run, rows 12 and 13. Release: patch, docs only. The
+  plan stays open for wave D. If D13 is (a), Htb1Takeover loses this plan from its *Waits for* here.
+- *Gate D*: rows 14 to 17, row 17 quoted from the owner's run. Release proposed: **minor** (0.8.0), a
+  new sudoers line and a changed `tw-serve`. This plan is archived and the roadmap updated in the same
+  change: its row turns `done`, and, if D13 is (b), Htb1Takeover loses it from its *Waits for*.
+
+**Wave D's interfaces** are the two plans', frozen in their own Operating Spaces: LocalVariables §2.2
+(`bootstrap ... NAME=PATH`, `CGS<NAME>`), ProfileKeys I1 and the output line of `genkey twin-key
+agent`. TW2 reads them from their released specs before it starts; a change there is a new ticket
+here. `TUTOS/Install-a-GATE.md` and `README.md` are R1's in wave C, then DD's in wave D, one after
+the other.
 
 ## 5. Decisions for the owner
 
@@ -354,8 +404,37 @@ Asked with `AskUserQuestion` in wave 0, before F0.
   *Recommendation: (a). Two tools that write the same groups end up disagreeing.* **Blocks:**
   wave C.
 
+Asked when wave D starts (owner answer of 2026-12-22, above):
+
+- **D11 — Where `tw-serve` installs the twin, and so the value of `DATA`.** A value of `DATA` counts
+  from the install's root (LocalVariables D2).
+  - (a) `bootstrap --cgs-path /home/<account>`, so the install is `/home/<account>/<target>` and
+    `DATA=../../../data/twin/<account>`.
+  - (b) The standalone default, `/home/<account>/.cgs/<target>-<timestamp>`, and `tw-serve` computes
+    the relative path each time.
+
+  *Recommendation: (a). One fixed place per recipe makes the value a constant, and `twin-ready` can
+  check it.* **Blocks:** TW2.
+- **D12 — The key helper.**
+  - (a) A new script `share/tw/tw-keys`, installed as `/usr/local/lib/tw/tw-keys` (root, `0755`), the
+    only one that calls `genkey twin-key agent`, through its own sudoers line per mode.
+  - (b) The sudoers line names `genkey twin-key agent` directly, from asys's install of sshKeyGen.
+
+  *Recommendation: (a). The sudoers rule then names one fixed script with fixed arguments, as for
+  `tw-serve`, and genkey's install place can change without touching sudoers.* **Blocks:** TW2.
+- **D13 — What Htb1Takeover waits for.** It waits for this plan to be archived, which is now Gate D,
+  after LocalVariables and ProfileKeys.
+  - (a) Gate C only: HTB1 replays MOLO1's model (profiles, groups, ACLs, the 0.7.0 tw-connect), and
+    wave D is replayed on HTB1 by its own `asys apply`.
+  - (b) Gate D: HTB1 is taken over only with the final tw-connect.
+
+  *Recommendation: (a). G3 and GD then do not wait for two other Operating Spaces, and wave D reaches
+  HTB1 like any later release.* **Blocks:** the roadmap's rows of Htb1Takeover, and G3.
+
 ## 6. Risks
 
+- **G3 slides behind wave D.** Htb1Takeover waits for this plan to be archived (Gate D), so for
+  LocalVariables and ProfileKeys too, unless D13 is (a). Ask D13 before Gate C.
 - **The first apply on MOLO1 removes logins** from `devx-<account>` and `usrx-<account>` if the profile lists
   do not match what `molo1-groups.sh` made. Before the first apply, R1 compares the plan's `~` lines
   with `getent group`. ACLs come before removals (§1), so access does not drop in between.
@@ -381,5 +460,7 @@ Asked with `AskUserQuestion` in wave 0, before F0.
 - The worked example of ht-synthcase-1 in docs/06: short ticket synthcase-docs, which follows this
   plan's docs/06.
 - Applying the hardening of D8.
+- The code of `cgitsync mount` and of `genkey twin-key`: the plans `DPT-CG-DEV3-LocalVariables` and
+  `DPT-SK-DEV4-ProfileKeys`, in their own Operating Spaces.
 - Any file of another Operating Space. If HTBS's `.cgs` needs a change because §8.13.2 now holds
   ACLs, F0 writes the request in `dependencies/HydrologicalTwinBetaSeries/`.
