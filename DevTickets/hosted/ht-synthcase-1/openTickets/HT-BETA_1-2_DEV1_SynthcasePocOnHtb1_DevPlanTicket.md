@@ -11,6 +11,25 @@
 > plan [Molo1FirstDemo](../../../archive/20261218_Molo1FirstDemo_DevPlanTicket.md).
 > Implemented in the repository `gitlab.com:htas1/ht-synthcase-1`, by DEV1. This tree never writes it.
 
+> **Owner spec — 2026-12-22 (the twin deployment protocol)**, stated in adminSys's AccessProfiles §0
+> (roadmap TowardsHTBS; `pixi run xos roadmap TowardsHTBS`) and binding here. `TWX=ht-$TW-$i`, with
+> `i` always given, is the twin's user and group: `ht-synthcase-1` is `TW=synthcase`, `i=1`. ORX
+> orchestrates the pipeline from `/var/twin/$TWX` with cgitsync, genkey and asys only. DEVX works in
+> `/data/twin/$TWX` with `htas-dev` only, and USRX in `/home/$TWX` with `htas` only. The pipeline is
+> static, hypercube recomposition only, and has four steps. At each step ORX writes the next level's
+> `.cgs` once something has executed:
+> - **initiate**: ORX receives `TW` and `i`, makes `$TWX`, and sends `synthcase-dev-1.cgs` to DEVX;
+> - **configure**: DEVX runs `htas-dev`, reported to ORX, and ORX sends the public `synthcase-1.cgs`
+>   to USRX;
+> - **ask**: USRX runs `htas`, sent to DEVX;
+> - **register**: ORX records the state with cgitsync.
+>
+> Each step can also be done by hand in bash. This tree never writes ht-synthcase-1. For this plan:
+> - **Point 1:** "the twin as its own account, called by the ORX account" is the four steps. The twin
+>   runs as `ht-synthcase-1`: DEVX configures with `htas-dev`, USRX asks with `htas`, and ORX
+>   initiates and registers, never running `htas` or `htas-dev` itself. The answer place follows
+>   adminSys's SplitTwinHosts D5.
+
 ## Abstract — read this first
 
 **The one-line version.** Test 10 did most of the proof on HTB1 (points 2, 4, 6, 7, point 3 served from

@@ -11,6 +11,32 @@
 > [Molo1FirstDemo](../../../archive/20261218_Molo1FirstDemo_DevPlanTicket.md) (answers D5, D6).
 > Implemented in the repository `gitlab.com:htas1/ht-synthcase-1`, by DEV1. This tree never writes it.
 
+> **Owner spec — 2026-12-22 (the twin deployment protocol)**, stated in adminSys's AccessProfiles §0
+> (roadmap TowardsHTBS; `pixi run xos roadmap TowardsHTBS`) and binding here. `TWX=ht-$TW-$i`, with
+> `i` always given, is the twin's user and group: `ht-synthcase-1` is `TW=synthcase`, `i=1`. ORX
+> orchestrates the pipeline from `/var/twin/$TWX` with cgitsync, genkey and asys only. DEVX works in
+> `/data/twin/$TWX` with `htas-dev` only, and USRX in `/home/$TWX` with `htas` only. The pipeline is
+> static, hypercube recomposition only, and has four steps. At each step ORX writes the next level's
+> `.cgs` once something has executed:
+> - **initiate**: ORX receives `TW` and `i`, makes `$TWX`, and sends `synthcase-dev-1.cgs` to DEVX;
+> - **configure**: DEVX runs `htas-dev`, reported to ORX, and ORX sends the public `synthcase-1.cgs`
+>   to USRX;
+> - **ask**: USRX runs `htas`, sent to DEVX;
+> - **register**: ORX records the state with cgitsync.
+>
+> Each step can also be done by hand in bash. This tree never writes ht-synthcase-1. For this plan:
+> - **Point 2:** the `.cgs` is a pair of templates in the project repository's `.config/`.
+>   `synthcase-dev-1.cgs` is the dev tree, which ORX installs in `/data/twin/ht-synthcase-1` for
+>   DEVX. `synthcase-1.cgs` is the public tree, which ORX writes once DEVX has configured and installs
+>   in `/home/ht-synthcase-1` for USRX. ORX fills both from the templates (AccessProfiles D15). The
+>   data entries are written `$DATA/...` (ComplexGitSync's LocalVariables, `DATA=/data/twin/$TWX`),
+>   and only the dev recipe declares them (LocalVariables D8). The only host-specific value is still
+>   the alias.
+> - **Point 3:** git access goes through the agent of sshKeyGen's ProfileKeys once that plan is
+>   archived; until then, `.ukey` as written.
+> - **Point 5:** the answer lands where adminSys's SplitTwinHosts D5 puts it (`/home/ht-synthcase-1`
+>   if (a)), not necessarily in a USRX login's home.
+
 ## Abstract — read this first
 
 **The one-line version.** DEV1 cuts a new branch of ht-synthcase-1 whose `.cgs` installs the twin on
