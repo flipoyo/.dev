@@ -18,3 +18,5 @@ The expectation looks like the one of the State loaded from the ledger (`source=
 - The user guide's pin section could end with that command, as the last step.
 
 Needed by: a development workspace's merge of its `4X` line into `main`, which wants the tool fixed on the release branch and a quiet `status` (example: CaWaQS's Merge4XIntoMain roadmap, gate G2b). Nothing waits for it.
+
+*Transferred 2026-12-22 to ComplexGitSync: `ComplexGitSync_HT-BETA`, `DevTickets/shortTickets/HT-BETA-20261202_ToolPinWarning.md` (`transfer ticket`, from MetaDevSpace).*

@@ -26,3 +26,5 @@ A generic proposal for ComplexGitSync HT-BETA, seen with cgitsync 9.0.2 (HT-BETA
 - The dry run lists five conflicting files and cannot go on. Offer `--strategy-option theirs|ours` on `merge`, passed to `git merge -X`, with the plan saying so.
 
 Needed by: a development workspace closing its `4X` line into `main` (example: CaWaQS 4.4.0, Merge4XIntoMain).
+
+*Transferred 2026-12-22 to ComplexGitSync: `ComplexGitSync_HT-BETA`, `DevTickets/shortTickets/HT-BETA-20261202_PairGateOwnerBypass.md` (`transfer ticket`, from MetaDevSpace).*
