@@ -4,7 +4,7 @@
 
 *Branch: HT-BETA*
 
-> **From the owner** (short ticket [cgs-local-variables](../archive/.closedUserTicket/20261222_cgs-local-variables.md),
+> **From the owner** (short ticket [cgs-local-variables](../.closedUserTicket/20261222_cgs-local-variables.md),
 > sent by MetaDevSpace on 2026-12-22, `merge request ... following roadmap TowardsHTBS`). On the roadmap
 > TowardsHTBS (adminSys), step 1, so it carries the role `DEV3`.
 
