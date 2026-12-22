@@ -18,6 +18,21 @@
 > MOLO1's layout holds the profiles as-orx, as-devx and as-usrx, the twins' ACLs and tw-connect, and
 > HTB1 replays it through `asys`, not with `molo1-groups.sh`. Read D3 below in that light.
 
+> **Owner spec — 2026-12-22 (the twin deployment protocol)**, stated in
+> [AccessProfiles](HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) §0 and binding here.
+> `TWX=ht-$TW-$i`, with `i` always given, is the twin's user and group. ORX orchestrates the pipeline
+> from `/var/twin/$TWX` with cgitsync, genkey and asys only. DEVX works in `/data/twin/$TWX` with
+> `htas-dev` only, and USRX in `/home/$TWX` with `htas` only. The pipeline has four steps, and ORX
+> writes each level's `.cgs` once the level before it has executed: **initiate** (ORX); **configure**
+> (DEVX, `htas-dev`, reported to ORX); **ask** (USRX, `htas`, sent to DEVX); **register** (ORX,
+> cgitsync). Each step can also be done by hand in bash. For this plan:
+> - HTB1's twins take the four steps with the same pair of recipes as MOLO1 (`$TW-dev-$i.cgs`,
+>   `$TW-$i.cgs`), changed only by the ssh alias (row 8). If AccessProfiles D13 is (a), this plan
+>   replays 0.7.0's `tw-connect`, and the four steps reach HTB1 with AccessProfiles' Gate D. If it is
+>   (b), row 8 runs the four steps.
+> - Once `TUTOS/Deploy-a-twin.md` exists (AccessProfiles' Gate D), its by-hand path is the fallback
+>   for any step that fails during the takeover.
+
 > **Replaces** the HTB1 run of [HostTakeover](../archive/20261216_HostTakeover_DevPlanTicket.md),
 > split on 2026-12-16 (short ticket
 > [molo1-first-deployment](../archive/.closedUserTicket/20261216_molo1-first-deployment.md)).
@@ -176,7 +191,7 @@ never by its address.
 | 5 | The state was saved | rule 1's record, quoted before the first apply |
 | 6 | genkey's place | `genkey where` as each twin's account finds `/home/<account>/.cgs/.ukey` |
 | 7 | Nothing private is published | `bin/sys check-public` clean on the committed tree |
-| 8 | MOLO1's deployment replays on HTB1 by the server's name alone | `SynthcaseMolo1Cgs`'s `.cgs`, with only the SSH alias `molo1` changed to `htb1` (the diff quoted), installs ht-synthcase-1 on HTB1 as the twin's account; `findmnt` or `realpath` of each mount puts it in the same place as on MOLO1; a fresh `asys plan` after it still ends `0 to add, 0 to change`. Run by whoever D5 names |
+| 8 | MOLO1's deployment replays on HTB1 by the server's name alone | `SynthcaseMolo1Cgs`'s two recipes (`synthcase-dev-1.cgs` and `synthcase-1.cgs`, AccessProfiles §0), with only the SSH alias `molo1` changed to `htb1` (the diff quoted), install ht-synthcase-1 on HTB1 as the twin's account: by 0.7.0's `tw-connect` if AccessProfiles D13 is (a), by `tw-orx init` and `publish` if (b); `findmnt` or `realpath` of each mount puts it in the same place as on MOLO1; a fresh `asys plan` after it still ends `0 to add, 0 to change`. Run by whoever D5 names |
 
 ## 3. The lanes
 

@@ -21,6 +21,19 @@
 >
 > GD comes after G3 (HTB1 in MOLO1's layout: Htb1Takeover archived). Its archiving is the gate G5.
 
+> **Owner spec — 2026-12-22 (the twin deployment protocol)**, stated in
+> [AccessProfiles](HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) §0 and binding here.
+> `TWX=ht-$TW-$i`, with `i` always given, is the twin's user and group. ORX orchestrates the pipeline
+> from `/var/twin/$TWX` with cgitsync, genkey and asys only. DEVX works in `/data/twin/$TWX` with
+> `htas-dev` only, and USRX in `/home/$TWX` with `htas` only. The pipeline has four steps, and ORX
+> writes each level's `.cgs` once the level before it has executed: **initiate** (ORX); **configure**
+> (DEVX, `htas-dev`, reported to ORX); **ask** (USRX, `htas`, sent to DEVX); **register** (ORX,
+> cgitsync). Each step can also be done by hand in bash. For this plan:
+> - Row 3 reads the pipeline as the four steps: ORX orchestrates it and registers its State, and
+>   the twin's own CLIs run it. The owner's *"sequences of `pixi run htas` and `htas-dev`, then
+>   `pixi run cgitsync`"* is that order: `htas-dev` by DEVX, `htas` by USRX, cgitsync by ORX.
+> - Row 2's answer place follows SplitTwinHosts D5.
+
 > **Owner answers — 2026-12-18** (Molo1FirstDemo, MetaDevSpace, D1, D5, D8): the twin computes on
 > HTB1; public data are served by MOLO1, private data sit in `HTB1:/var`, held by ORX; the output
 > `.bin` go to MOLO1's store, DEVX only. G3 is HTB1 in MOLO1's layout and comes before GD. **GD** is
@@ -102,8 +115,8 @@ means point N of HTBS's `htbs-poc-on-htb1`.
 |---|---|---|
 | 0 | **GD**, stage 0a: the split twin shown | On 2027-01-06, a USRX's execution request from a laptop returns an answer computed on HTB1 from `/var`, its `.bin` published to MOLO1's store and served by DEVX's HTAS on MOLO1, by the infrastructure `.cgs` of `0-5`; rehearsed on 2027-01-05. Quoted: the request and the answer's GeoPackage, for the rehearsal and the day; a USRX refused a read of MOLO1's `/data/twin/<account>`; HTB1's `/data/twin/<account>` empty after the run; `/var/twin/<account>` read only by the twin's account |
 | 1 | cawaqsviz reaches the twin | from an Ubuntu laptop, cawaqsviz (merged) sends the request of tests 9 and 10 (`CHECKS/mask_request.json`) to the HTAS server on HTB1 (HTAS `HT-BETA` 1.3.0, `htas-remote-merge`) and shows the result, first for ht-synthcase-1, then for HTBS (`cawaqsviz-to-htbs`) |
-| 2 | The data are where the levels protect them | HTBS's `.cgs` puts each mount on `/var`, `/data` or `/home/<login>/twin` as AdditionalSpecs §8.13 says (point 1); a USRX is refused a read of `/data/twin/<account>` and finds the HTAS answer in `/home/<login>/twin/<account>` |
-| 3 | The pipeline runs as ORX and publishes on `/data` | the sequence `pixi run htas` or `htas-dev`, then `pixi run cgitsync`, run on HTB1; the `.bin` under `/data/twin/<account>`, owned as §8.13 says (point 2) |
+| 2 | The data are where the levels protect them | HTBS's `.cgs` puts each mount on `/var`, `/data` or `/home/<login>/twin` as AdditionalSpecs §8.13 says (point 1); a USRX is refused a read of `/data/twin/<account>` and finds the HTAS answer where SplitTwinHosts D5 puts it (`/home/$TWX` if (a), `/home/<login>/twin/<account>` if (b)) |
+| 3 | The pipeline is orchestrated by ORX and publishes on `/data` | on HTB1, the four steps of AccessProfiles §0.3: ORX initiates (`tw-orx init`); DEVX configures with `htas-dev`; ORX publishes the public `.cgs`; USRX asks with `htas`; ORX registers the State with cgitsync. ORX runs no `htas` and no `htas-dev`. The `.bin` are under `/data/twin/$TWX`, owned as §8.13 says (point 2) |
 | 4 | Each change of state is a State | the State ids cgitsync recorded, one per sequence (point 2) |
 | 5 | A State is recomposed elsewhere | the same State recomposed on an Ubuntu laptop and on MOLO1, its `.bin` regenerated or fetched as point 3 says |
 | 6 | Each `.bin` is graded | for each `.bin`, HTB1 and MOLO1 against the original Ubuntu one: **premium twin**, **accepted twin** with the distance and the threshold, or **twin in progress** (point 4) |

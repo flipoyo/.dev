@@ -10,6 +10,21 @@
 > it waits for nothing. DEV1's `HT-BETA_1-3_DEV1_SynthcaseSplitTwin` waits for it, and so GD
 > (2027-01-06).
 
+> **Owner spec — 2026-12-22 (the twin deployment protocol)**, stated in
+> [AccessProfiles](HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) §0 and binding here.
+> `TWX=ht-$TW-$i`, with `i` always given, is the twin's user and group. ORX orchestrates the pipeline
+> from `/var/twin/$TWX` with cgitsync, genkey and asys only. DEVX works in `/data/twin/$TWX` with
+> `htas-dev` only, and USRX in `/home/$TWX` with `htas` only. The pipeline has four steps, and ORX
+> writes each level's `.cgs` once the level before it has executed: **initiate** (ORX); **configure**
+> (DEVX, `htas-dev`, reported to ORX); **ask** (USRX, `htas`, sent to DEVX); **register** (ORX,
+> cgitsync). Each step can also be done by hand in bash. For this plan:
+> - §2 item 2 reads: on HTB1, ORX orchestrates from `/var/twin/$TWX` and never runs `htas` or
+>   `htas-dev` itself. The computation is DEVX's level, `htas-dev` run as `$TWX` in
+>   `/data/twin/$TWX`. A USRX's request is sent by `htas` to DEVX's HTAS, and the answer goes to ORX,
+>   which registers the State.
+> - Where the answer lands is a new decision, D5: the spec puts USRX in `/home/$TWX`, not in a
+>   per-person place.
+
 > **From** the short ticket
 > [split-twin-hosts](../archive/.closedUserTicket/20261220_split-twin-hosts.md) (owner,
 > 2026-12-18, answering D1, D5 and D7 of Molo1FirstDemo in MetaDevSpace). Its places table and
@@ -115,8 +130,9 @@ as whom*, which gets a pointer to §8.13.8.
    for a person (owner, D7). What goes the other way is D1. No key of a person is used by a run.
 4. **The temporary writes.** What counts as temporary (D3), who deletes HTB1's
    `/data/twin/<account>` after a run, and the check that it is empty (D2).
-5. **The answer.** Which account writes `/home/<usrx>/twin/<account>` (`<login>:<account>`,
-   `2770`) on MOLO1, and so what the HTAS server runs as (D4).
+5. **The answer.** Where it lands (D5: `/home/$TWX`, as AccessProfiles §0.3 step 3 says, or
+   `/home/<usrx>/twin/<account>`, `<login>:<account>`, `2770`), which account writes it on MOLO1, and
+   so what the HTAS server runs as (D4).
 6. **What never moves.** `/var/twin/<account>` never leaves HTB1: neither the push nor the spool
    carries any file of it. The `.bin` are data: DEVX only, on both hosts.
 
@@ -185,6 +201,16 @@ Asked with `AskUserQuestion` in wave 0, before the first edit.
 
   *Recommendation: (a). No mode changes and the server does not hang on a person.* **Blocks:** §2
   item 5.
+- **D5 — Where the answer lands** (owner spec of 2026-12-22, AccessProfiles §0.3 step 3: USRX works
+  in `/home/$TWX`).
+  - (a) `/home/$TWX`, in the public tree, read by `usrx-$TWX`, and by ORX at the register step. The
+    per-person place `/home/<usrx>/twin/<account>` leaves §8.13.2, and AccessProfiles D3 is asked
+    again.
+  - (b) `/home/<usrx>/twin/<account>`, `<login>:<account>`, `2770`, as §8.13.2 says today.
+
+  *Recommendation: (a). It is where the spec puts USRX, with one place per twin instead of one per
+  person, and ORX registers the answer without reading a person's home.* **Blocks:** §2 item 5, and
+  PocCheck row 2.
 
 ## 6. Out of scope
 

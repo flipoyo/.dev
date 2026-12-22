@@ -12,6 +12,19 @@
 > G6, which opens step 2. [HostTakeover](../archive/20261216_HostTakeover_DevPlanTicket.md) was
 > split into Molo1Takeover and Htb1Takeover on 2026-12-16.
 
+> **Owner spec — 2026-12-22 (the twin deployment protocol)**, stated in
+> [AccessProfiles](HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) §0 and binding here.
+> `TWX=ht-$TW-$i`, with `i` always given, is the twin's user and group. ORX orchestrates the pipeline
+> from `/var/twin/$TWX` with cgitsync, genkey and asys only. DEVX works in `/data/twin/$TWX` with
+> `htas-dev` only, and USRX in `/home/$TWX` with `htas` only. The pipeline has four steps, and ORX
+> writes each level's `.cgs` once the level before it has executed: **initiate** (ORX); **configure**
+> (DEVX, `htas-dev`, reported to ORX); **ask** (USRX, `htas`, sent to DEVX); **register** (ORX,
+> cgitsync). Each step can also be done by hand in bash. For this plan:
+> - Row 2 checks each twin's groups and places as §0.2 names them. Its old wording, levels per twin,
+>   went with AccessProfiles' host-wide profiles.
+> - Row 8 (new) checks the by-hand path on HTB1. It is owed, not failed, until AccessProfiles'
+>   Gate D.
+
 ## Abstract — read this first
 
 **The one-line version.** ORX checks step 1 as a whole, on the two hosts, after the four DEV2 plans
@@ -64,12 +77,13 @@ graph LR
 | # | Point | Evidence |
 |---|---|---|
 | 1 | Nothing left to do | a fresh `asys plan` on `$HTB1` and on `$MOLO1` ends `0 to add, 0 to change` |
-| 2 | Levels per twin | on HTB1, with HTAS, ht-synthcase-1 and HTBS declared, a DEVX of one twin is refused a write in the other's `/data/twin/<account>`; a USRX is refused a read of either |
+| 2 | Each twin's groups and places | on HTB1, with HTAS, ht-synthcase-1 and HTBS declared, each `$TWX` has its user and group, `devx-$TWX`, `usrx-$TWX`, and `/var/twin/$TWX`, `/data/twin/$TWX` and `/home/$TWX` as AccessProfiles §0.2 says; a USRX login is refused a read of every `/data/twin/$TWX`; a person reaches a twin's account only through `tw-connect` |
 | 3 | Data in place | `docs/06-data-on-a-host.md` matches `ls -l` and `getfacl` of every place on both hosts |
 | 4 | Addresses hidden | in the secrets repository, `git-crypt status -e` lists `hosts.toml` and the declarations; `cgitsync status` shows it `unlocked` on the admin's machine only; `bin/sys check-public` clean |
 | 5 | DEV1's work runs | DEV1 confirms that HTAS on HTB1 answers as before the takeover: `CHECKS/mask_request.json` sent to test 10's server `htas10` gives the same GeoPackage SHA-256 (Htb1Takeover row 2) |
 | 6 | One install path | both hosts were reached from `asys-dev-beta.cgs` only, as the CHANGELOG's *Ran on* says |
 | 7 | genkey's places | on both hosts, each twin account has `/home/<account>/.cgs/.ukey`, `0700`, and no `/home/<account>/.ukey`; the secrets repository is unlocked by `genkey crypt-unlock` on the admin's machine; `ssh` reaches both hosts with their login and port as Molo1Takeover's D6 decided |
+| 8 | A twin by hand | on HTB1, one twin's four steps done by hand from `TUTOS/Deploy-a-twin.md` alone (AccessProfiles §0.4): a fresh `asys plan` still ends `0 to add, 0 to change`, `genkey twin-key list` shows its three keys, `cgitsync status` gives `errors=0` in both trees, and its State is registered. Owed until AccessProfiles' Gate D |
 
 ## 3. The lane
 
