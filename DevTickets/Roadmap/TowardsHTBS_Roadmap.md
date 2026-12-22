@@ -13,12 +13,9 @@ then `DPT-HS-DEV1-SynthcaseSplitTwin`. Since 2026-12-22 DPT-AS-DEV2-AccessProfil
 
 A ticket is cited as `<DPT|ST>-<OSp>-<ROLE>-<name>`: where to do what is in the label (§2).
 
-**Tomorrow morning (2026-12-21), owner, DEV2:** close DPT-AS-DEV2-CawaqsToolchain. The work is merged (0.6.8) but
-nothing has run on MOLO1. `"build"` is already added to MOLO1's roles and committed in `secrets/`
-(commit `7fc5870`, owner, 2026-12-20). What is left, on MOLO1: `cgitsync pull` of the `asys-TS` `.cgs`
-to bring that commit, then `asys plan`, `asys apply` twice, and the five `--version` checks as
-`ht-synthcase-1`. Only after that: "Ran on" in `README.md` and `TUTOS/Install-a-GATE.md`, archive the
-ticket, and update this roadmap (row `done`). The steps are in the STOP block of the ticket.
+**Closed 2026-12-22 by the owner, without the run:** DPT-AS-DEV2-CawaqsToolchain is archived. The `build` role is declared on MOLO1
+(`secrets/`, commit `7fc5870`) but **never applied**: the safety net of GD is declared, not proved. The run (plan, apply twice,
+five `--version` checks) is for whoever applies MOLO1 next.
 
 | Role | Do now | Then | Not yet |
 |---|---|---|---|
@@ -243,8 +240,8 @@ One table per Operating Space, in the order of the critical path. Columns: **Ste
 |---|---|---|---|---|---|---|---|
 | 1 | DPT-HS-DEV1-SynthcaseMolo1Cgs | plan | DEV1 | ready | — | DPT-AS-DEV2-Htb1Takeover; DPT-HS-DEV1-SynthcaseSplitTwin; ST-AS-DEV2-synthcase-docs | Port to MOLO1 what ran on HTB1: branch `MOLO1`, deploying the twin as its account; HTB1 replays it by changing only the server name |
 | 0 | DPT-HS-DEV1-SynthcasePocOnHtb1 | plan | DEV1 | waiting | G3 | `ST-HTBS-DEV1-htbs-poc-on-htb1`; DPT-AS-ORX-PocCheck | Point 1: final layout and the twin's account on HTB1; point 3: the `ext*` keys of the gis repository. Tests 10 and 11 did the rest |
-| 0 | DPT-HS-DEV1-SynthcaseSplitTwin | plan | DEV1 | waiting | DPT-HS-DEV1-SynthcaseMolo1Cgs; G3; DPT-AS-DEV2-CawaqsToolchain; DPT-HS-DEV2-SynthcaseCawaqsHtBeta; DPT-AS-DEV2-SplitTwinHosts | GD; DPT-AS-ORX-PocCheck | Infrastructure `.cgs` of the split twin: private data in `HTB1:/var` held by ORX, public data and the `.bin` on MOLO1, a spooled USRX request |
-| 0 | DPT-HS-DEV2-SynthcaseCawaqsHtBeta | plan | DEV2 | ready | — | DPT-HS-DEV1-SynthcaseSplitTwin; DPT-AS-DEV2-CawaqsToolchain | cawaqs `HT-BETA` built by pixi, not `C365`; the inputs ported. Point 7 asks DEV1 to fold HT-BETA_1-2 into HT-BETA_1-3 |
+| 0 | DPT-HS-DEV1-SynthcaseSplitTwin | plan | DEV1 | waiting | DPT-HS-DEV1-SynthcaseMolo1Cgs; G3; DPT-HS-DEV2-SynthcaseCawaqsHtBeta; DPT-AS-DEV2-SplitTwinHosts | GD; DPT-AS-ORX-PocCheck | Infrastructure `.cgs` of the split twin: private data in `HTB1:/var` held by ORX, public data and the `.bin` on MOLO1, a spooled USRX request |
+| 0 | DPT-HS-DEV2-SynthcaseCawaqsHtBeta | plan | DEV2 | ready | — | DPT-HS-DEV1-SynthcaseSplitTwin | cawaqs `HT-BETA` built by pixi, not `C365`; the inputs ported. Point 7 asks DEV1 to fold HT-BETA_1-2 into HT-BETA_1-3 |
 
 ### adminSys (here) — `.agent/.local/.dev/DevTickets/`, `openTickets/` and `shortTickets/`
 
@@ -252,7 +249,6 @@ One table per Operating Space, in the order of the critical path. Columns: **Ste
 |---|---|---|---|---|---|---|---|
 | 1 | [DPT-AS-DEV2-AccessProfiles](../openTickets/HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) | plan | DEV2 | ready (waves A, B merged in 0.7.0; wave C on MOLO1); wave D waiting | wave D: DPT-CG-DEV3-LocalVariables; DPT-SK-DEV4-ProfileKeys | DPT-AS-DEV2-Htb1Takeover (at Gate C or Gate D, its D13); DPT-AS-DEV2-GateLevels (re-decides its per-twin derivation) | The access model MOLO1 runs since 2026-12-21, taken over by `asys`: profiles as-orx, as-devx, as-usrx (host-wide, `[[person]]` refused), the twins' ACLs, tw-connect; two TUTOS; a README that deploys in four `asys` verbs, from the ORX, DEVX and USRX side. Wave D builds the twin deployment protocol of its §0 (owner spec, 2026-12-22): `TWX=ht-$TW-$i`, `i` always given; four steps, initiate (ORX), configure (DEVX, `htas-dev`), ask (USRX, `htas`), register (ORX, cgitsync), with ORX writing each level's `.cgs`; every step also done by hand in bash; `tw-orx` for ORX, `tw-connect $TW $i [dev]` for the sessions |
 | 1 | [DPT-AS-DEV2-HostEntry](../openTickets/HT-BETA_1-2_DEV2_HostEntry_DevPlanTicket.md) | plan | DEV2 | ready | — | DPT-HTBS-DEV1-TwinCli (wave C) | A login enters an administered host: `asys update` to the latest release, `asys-profile` gives the profile, an unknown login is refused with a registration request that ORX accepts with `asys register` (USRX by default); no registration, no access |
-| 1 | [DPT-AS-DEV2-CawaqsToolchain](../openTickets/HT-BETA_1-3_DEV2_CawaqsToolchain_DevPlanTicket.md) | plan | DEV2 | ready | — | DPT-HS-DEV1-SynthcaseSplitTwin | The `build` role on MOLO1, GD's safety net; AdditionalSpecs §8.13.2: a twin builds from its pixi environment |
 | 1 | [DPT-AS-DEV2-SplitTwinHosts](../openTickets/HT-BETA_1-4_DEV2_SplitTwinHosts_DevPlanTicket.md) | plan | DEV2 | ready | — | DPT-HS-DEV1-SynthcaseSplitTwin | AdditionalSpecs §8.13.8 for one twin on two hosts, spec only: what runs as whom, the key between the twin's accounts and its direction (D1), HTB1's temporary writes (D2, D3), the HTAS account on MOLO1 (D4) |
 | 1 | [DPT-AS-DEV2-Htb1Takeover](../openTickets/HT-BETA_1-5_DEV2_Htb1Takeover_DevPlanTicket.md) | plan | DEV2 | waiting | DPT-HS-DEV1-SynthcaseMolo1Cgs; DPT-AS-DEV2-AccessProfiles | G3; DPT-AS-ORX-HostAdminCheck | HTB1 saved, then restructured to MOLO1's layout so the MOLO1 deployment replays there. Read its *Proved on MOLO1* first; AlmaLinux not run yet |
 | 1 | [ST-AS-DEV2-synthcase-docs](../shortTickets/synthcase-docs.md) | short | DEV2 | waiting | DPT-HS-DEV1-SynthcaseMolo1Cgs | — | The worked example of ht-synthcase-1 in `docs/06`; `TUTOS` step 6 checked on a real twin |
@@ -324,6 +320,7 @@ Full cells of these rows are in the [Log](TowardsHTBS_Log.md) §3.
 | [cawaqsviz-to-htbs](../archive/.closedUserTicket/20261218_cawaqsviz-to-htbs.md) | cawaqsviz | cawaqsviz 004.15 | 2026-12-18 |
 | [synthcase-readiness](../archive/.closedUserTicket/20261218_synthcase-readiness.md) | ht-synthcase-1 | none, short ticket | 2026-12-18 |
 | DPT-CW-DEV2-CawaqsReadmeToolchain | cawaqs | cawaqs 4.4.4 | 2026-12-20 |
+| [CawaqsToolchain](../archive/20261222_CawaqsToolchain_DevPlanTicket.md) | adminSys | adminSys 0.6.8, closed by the owner without the run on MOLO1 | 2026-12-22 |
 
 ## 4. The gates
 
@@ -436,8 +433,8 @@ the same number, with its date. The history of this roadmap is in the Log §1.
     a real host:** AlmaLinux and RHEL (dnf, firewalld, EPEL, SELinux), a group-writable `/opt/adminSys`. Closed by DPT-AS-DEV2-Htb1Takeover.
 <!-- the numbers skip settled points: a new list keeps them -->
 
-21. **DPT-AS-DEV2-CawaqsToolchain waits for the owner's run on MOLO1** (2026-12-20; planned for the morning of 2026-12-21).
-    Merged as 0.6.8, not archived: its rows 3 and 4 have no evidence yet. Closed by DPT-AS-DEV2-CawaqsToolchain's archiving.
+21. **DPT-AS-DEV2-CawaqsToolchain is closed without evidence** (2026-12-22, owner). Merged as 0.6.8; rows 3 and 4 never ran on MOLO1.
+    The `build` role is declared, not applied: GD's safety net is unproved until MOLO1's next apply.
 <!-- the numbers skip settled points: a new list keeps them -->
 
 22. **Open for the split twin** (2026-12-18). Where the serving HTAS on MOLO1 puts its `temp_directory`, and where

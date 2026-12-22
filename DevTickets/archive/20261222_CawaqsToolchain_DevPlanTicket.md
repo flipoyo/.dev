@@ -6,6 +6,13 @@
 
 *Revised: 2026-12-22 — rank 1-3, moved down one when HostEntry took 1-2 (owner).*
 
+> **CLOSED 2026-12-22 by the owner's decision, without the run on MOLO1.** The work is merged (0.6.8); rows 3 and 4 were
+> **never run on a host**, so there is no evidence and the "To run, not ran" blocks of `README.md` and `TUTOS/Install-a-GATE.md`
+> stay as they are. The owner closed the ticket because the run was blocked by MOLO1's declaration (0.7.0 refuses `[[person]]`,
+> see AccessProfiles), a matter apart from the build role. The `build` role is declared on MOLO1 (secrets commit `7fc5870`)
+> and has not been applied; the safety net of GD is therefore **declared, not proved**. Whoever applies MOLO1 next
+> runs `asys plan` and `asys apply` twice, then the five `--version` checks, and writes the result in `TUTOS/Install-a-GATE.md`.
+
 > **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), step 1, role DEV2, held by the
 > owner (`asys`). Ranked 1-1, first in DEV2's order of work (re-ranked 2026-12-20 by the owner, from 1-7:
 > it is ready, and Htb1Takeover, now 1-3, waits for DEV1's `SynthcaseMolo1Cgs`). It runs as soon as D1 and D2 are answered.
