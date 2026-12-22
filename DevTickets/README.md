@@ -33,7 +33,7 @@ Every other Operating Space's tickets are on its own planning branch, `<project>
 | What | Branch |
 |---|---|
 | protoTw's root repository | `HT-BETA` (light: `.cgs`, pixi files, `.gitignore`, `README.md`) |
-| every member | its own `HT-BETA`, written by `pixi run xos members` (cawaqsviz, ht-synthcase-1: their own line, not written) |
+| every member | its own `HT-BETA`, written by `pixi run xos members` (cawaqsviz: its own line, not written; ht-synthcase-1 on `HT-BETA` since 2026-12-22, its tickets still hosted) |
 | this `.dev`, `.localSpec`, `.claude`, `.omniscience` | `MetaDevSpace_HT-BETA` |
 | the memory | `ComplexGitSync_MetaDevSpace_HT-BETA` (a standalone install) |
 

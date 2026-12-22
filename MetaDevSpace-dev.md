@@ -79,8 +79,8 @@ here. Once per clone, in the root and in each `.agent/.local` mount an agent wri
 | **A member** | adminSys, sshKeyGen, atCGS, ComplexGitSync, cawaqs, HydrologicalTwinAlphaSeries, HydrologicalTwinBetaSeries, each on its own `HT-BETA` | `pixi run xos commit <member> -m "..."` (`xos members commit` is kept one minor, then removed) | the member's own `CLAUDE.md` and `.localSpec`, read with `pixi run xos open <OSp> --repo .claude` and `--repo .localSpec` (the `CLAUDE.md` link at a member's root points into a mount that is not cloned here); they win for the member's files |
 | **Another OSp's planning** | `.xos/<repo>/<OSp>/`, a worktree of `<project>_HT-BETA` | `pixi run xos commit <OSp> -m "..."` (its `.xos/` worktrees); a transfer: `xos transfer --apply --commit` | that OSp's rules; written only by `merge request` or an owner's word naming it ([MetaDevSpace.md](../.localSpec/MetaDevSpace.md) §2) |
 
-cawaqsviz and ht-synthcase-1 are on their own line and are never written; their tickets are hosted in
-`DevTickets/hosted/<member>/`. A member's work that needs its own spec or planning changed becomes a
+cawaqsviz is on its own line and is never written; ht-synthcase-1 is on its own `HT-BETA` since
+2026-12-22. The tickets of both are hosted in `DevTickets/hosted/<member>/`. A member's work that needs its own spec or planning changed becomes a
 dependency ticket, `DevTickets/dependencies/<OSp>/`, never an edit of that OSp's planning.
 
 ## Before committing — this project's own fill-ins
