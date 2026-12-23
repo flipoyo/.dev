@@ -43,17 +43,19 @@ graph TD
 ## Commands
 
 A root `pixi.toml`, the Pixi manifest that holds the version, beside a
-`pyproject.toml` kept for the Python build. Never bare `pip`/`venv`. Each
-mounted repository (`cawaqs`) keeps its own `pixi.toml`: run it with
-`pixi run -m <path> <task>`, never from here.
+`pyproject.toml` kept for the Python build. Never bare `pip`/`venv`.
 
 ```bash
-pixi install -e dev                  # create/update the environment, with cgitsync
+pixi install                         # the default environment: htbs, cgitsync and genkey
+pixi install -e dev                  # the same, plus asys (adminSys, private: needs ssh access to it)
+pixi run htbs tw-connect NAME        # the local client; --dry-run prints each step as bash
 pixi run test                        # pytest, tests/
+pixi run -e dev test                 # the same suite in the dev environment
 pixi run lint                        # ruff check src tests
 pixi run cgitsync status             # the tree; must end with errors=0
 pixi run cgitsync version diagnose   # how the tree is versioned; reads only
 pixi run agentic --help              # the owner commands; --check: they match the orders of CLAUDE.md
+pixi run -e dev asys --version       # the back end's tool; htbs never runs it
 python3 .agent/.distant/dev-sync/scripts/tree_integrity.py   # the integrity guard, from a repository root
 ```
 
@@ -65,9 +67,9 @@ in every repository of the tree.
 ### Bootstrapping a working checkout
 
 A plain `git clone` gets the root but no mount. Bootstrap the developer
-spec, `.config/htbs-dev-beta.cgs`; its header lists the install commands in
-order (bootstrap, `branch create HT-BETA --private`, `checkout HT-BETA`,
-`self-history adopt`, `push --private`).
+spec, `.config/htbs-dev-beta.cgs`, then adopt the twin's history once
+(`cgitsync self-history adopt`). The `.cgs` carries no header: the commands
+are here.
 
 ```bash
 pixi run -e dev cgitsync bootstrap .config/htbs-dev-beta.cgs HydrologicalTwinBetaSeries
@@ -85,8 +87,8 @@ root and in the three `.agent/.local` mounts
 The private/local mounts (`.agent/.local/*`, `.omniscience`) are on
 `HydrologicalTwinBetaSeries_HT-BETA`, derived by `cgitsync` from the tree;
 the distant ones stay on `main`; HTAS and ComplexGitSync are Pixi
-packages pinned in `pixi.toml`, and CaWaQS is pinned by its tag, never
-written from this tree. A new HTBS branch of `.dev`, `.localSpec` and `.claude` starts from
+packages pinned in `pixi.toml`, and CaWaQS is not in the tree on
+`HT-BETA`. A new HTBS branch of `.dev`, `.localSpec` and `.claude` starts from
 `HydrologicalTwinBetaSeries_HT-BETA`, never from another project's branch:
 a seed brings its tickets and its history with it.
 
@@ -137,6 +139,7 @@ document on its right.
 | A version bump (step 4) | The four copies of [Versioning.md](Versioning.md), never anything else |
 | `pixi.toml` tasks, the install | README *Installation* and *Development*, this file's *Commands* |
 | `src/`: a public symbol | `AdditionalSpecs.md` §4 |
+| `src/`: a command, option, exit code or printed output of `htbs` | `TUTOS/Tw-connect.md`, `docs/tw-connect.md`, README *Usage*, `AdditionalSpecs.md` §4.1 |
 
 ## The pair rule — this project's fill-in
 
