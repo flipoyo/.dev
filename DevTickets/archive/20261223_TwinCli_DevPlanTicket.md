@@ -4,13 +4,19 @@
 
 *Branch: HT-BETA*
 
+> **Superseded 2026-12-23** by [TwConnect](../openTickets/HT-BETA_1-1_DEV1_TwConnect_DevPlanTicket.md) (`pixi run htbs tw-connect NAME`),
+> planned from the short ticket [poc-twin](.closedUserTicket/20261223_poc-twin.md) (owner, 2026-12-23). Not implemented.
+> TwConnect carries over the registration request, the faked ssh and the by-hand rule; the four steps and
+> `twin deploy manual` (§2.4) stay here for a later plan. The names `ht-$TW-$i` of this plan are replaced by
+> `TW = PREFIX-NAME` and `TWX = NAME-$i`.
+
 > **Roadmap:** TowardsHTBS (adminSys; `pixi run xos roadmap TowardsHTBS` from MetaDevSpace), step 1,
 > role DEV1. Ranked **1-1**, first in HTBS's pile. Its waves A and B wait for nothing: they code
 > against adminSys's frozen interfaces, with stubs. Its run on MOLO1 (wave C) waits for adminSys's
 > HostEntry to be archived and for AccessProfiles' Gate D. It is not on the critical path to GD
 > (2027-01-06).
 
-> **From** the short ticket [htbs-twin-cli](../archive/.closedUserTicket/20261222_htbs-twin-cli.md),
+> **From** the short ticket [htbs-twin-cli](.closedUserTicket/20261222_htbs-twin-cli.md),
 > sent by MetaDevSpace on 2026-12-22 and archived in this change. It holds the owner's words. DEV1,
 > HTBS's line owner, agreed that it be planned here (owner, 2026-12-22).
 
