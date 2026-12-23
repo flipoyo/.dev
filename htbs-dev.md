@@ -49,8 +49,10 @@ A root `pixi.toml`, the Pixi manifest that holds the version, beside a
 pixi install                         # the default environment: htbs, cgitsync and genkey
 pixi install -e dev                  # the same, plus asys (adminSys, private: needs ssh access to it)
 pixi run htbs tw-connect NAME        # the local client; --dry-run prints each step as bash
-pixi run test                        # pytest, tests/
-pixi run -e dev test                 # the same suite in the dev environment
+pixi run test                        # the unit tests alone, tests/unit; never the network
+pixi run test-integration            # the hermetic tier, tests/integration: the real htbs in a sandbox, fake GATE; never the network
+HTBS_LIVE=1 pixi run test-live       # the live tier: gitlab.com; owner only (the MOLO1 case also needs HTBS_LIVE_GATE=1)
+pixi run -e dev test                 # the unit tests in the dev environment
 pixi run lint                        # ruff check src tests
 pixi run cgitsync status             # the tree; must end with errors=0
 pixi run cgitsync version diagnose   # how the tree is versioned; reads only
@@ -60,7 +62,7 @@ python3 .agent/.distant/dev-sync/scripts/tree_integrity.py   # the integrity gua
 ```
 
 **There is no CI**: the agent runs the gate on its own machine before every
-commit and push. The gate is `pixi run lint`, `pixi run test`,
+commit and push. The gate is `pixi run lint`, `pixi run test`, `pixi run test-integration`,
 `cgitsync status` and the integrity guard, which the `pre-commit` hook runs
 in every repository of the tree.
 
@@ -137,7 +139,8 @@ document on its right.
 | `.config/`: an Operating Space added, removed or changed | README *Operating Spaces*, `AdditionalSpecs.md` §2, the `.cgs` header comments, `AgenticManifest.md` when an `.agent/` mount changes |
 | A component added, moved to a Pixi dependency, or removed | `AdditionalSpecs.md` §1, README introduction |
 | A version bump (step 4) | The four copies of [Versioning.md](Versioning.md), never anything else |
-| `pixi.toml` tasks, the install | README *Installation* and *Development*, this file's *Commands* |
+| `pixi.toml` tasks, the install | README *Installation* and *Development*, this file's *Commands* and *Testing* |
+| `tests/integration/` (a fixture, a shim, a case) | this file's *Testing* |
 | `src/`: a public symbol | `AdditionalSpecs.md` §4 |
 | `src/`: a command, option, exit code or printed output of `htbs` | `TUTOS/Tw-connect.md`, `docs/tw-connect.md`, README *Usage*, `AdditionalSpecs.md` §4.1 |
 
@@ -179,5 +182,13 @@ the owner's intent.
 
 [DevSpecs.md](../../.distant/dev-sync/DevSpecs.md) *Testing* is the rule.
 
-- Unit tests: `tests/unit/`. `pytest` runs with `pythonpath = ["src"]`.
-- No test reaches the network.
+- Unit tests: `tests/unit/`, `pixi run test`. `pytest` runs with `pythonpath = ["src"]`.
+- Integration tests: `tests/integration/`. **Hermetic tier** (`pixi run test-integration`): the real `htbs`,
+  genkey and git-crypt in a sandbox (a temporary `HOME`, `ssh -F`, shims first on the `PATH`), a fake GATE;
+  every fake (keys, ukeys, registry, local spaces, processes) is destroyed after each test, and a session
+  check proves the real `~/.ssh`, `~/.cgs` and agent are untouched. The FAKE keys and the encrypted FAKE
+  registry are made once by `tests/integration/make_fakes.py` into `tests/integration/.fakes/`, ignored by
+  git. It needs `git-crypt >= 0.7`, which `pixi.toml` holds. **Live tier** (`HTBS_LIVE=1 pixi run test-live`):
+  gitlab.com for C1 and C13, MOLO1 for C5 only with `HTBS_LIVE_GATE=1`; **the owner runs it, no agent sets
+  either variable.**
+- Only the live tier reaches the network; the unit and hermetic tiers never do.

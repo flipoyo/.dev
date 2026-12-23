@@ -10,7 +10,7 @@
 > Gate C.
 >
 > **Re-ranked 2026-12-23 from 1-1 to 1-2** (owner, `write DevPlanTicket`): the plan
-> TwConnectIntegration comes first. Its live tier is the harness wave C runs (rows 10 and 11).
+> TwConnectIntegration comes first. Its live tier covers the cases that end at the request I1 (no ukey, an unregistered ukey); a served case at MOLO1 is not in it (owner, 2026-12-23): wave C (rows 10 and 11) is run by DEV1 and ORX with the keys.
 
 > **Roadmap:** TowardsHTBS (adminSys; `pixi run xos roadmap TowardsHTBS` from MetaDevSpace), milestone
 > M1 on MOLO1, role DEV1, with DEV2 as ORX for the host side of the run. Ranked **1-1**, first in
