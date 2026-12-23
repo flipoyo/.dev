@@ -8,6 +8,9 @@
 > are done, and Gates A and B passed: HTBS 0.4.0, one release for both, no tag. Wave C (R1, rows 10
 > and 11, the POC on MOLO1) waits for L0 and for adminSys to deliver §2.4. The plan is archived at
 > Gate C.
+>
+> **Re-ranked 2026-12-23 from 1-1 to 1-2** (owner, `write DevPlanTicket`): the plan
+> TwConnectIntegration comes first. Its live tier is the harness wave C runs (rows 10 and 11).
 
 > **Roadmap:** TowardsHTBS (adminSys; `pixi run xos roadmap TowardsHTBS` from MetaDevSpace), milestone
 > M1 on MOLO1, role DEV1, with DEV2 as ORX for the host side of the run. Ranked **1-1**, first in
