@@ -34,3 +34,5 @@ profile. That account must reach its repositories with a key that says which pro
 
 **Who waits for it.** adminSys's plan AccessProfiles (`DPT_AS_AccessProfiles`), wave D, and its lane `tw-keys`; then the run of a twin on MOLO1 in the roadmap TowardsHTBS (milestone M1). Role DEV4. The first wave
 is enough for adminSys: ssh keys, the agent, `list`, `revoke`, `expire`, `--dry-run`. Open for the plan: whether genkey also registers the public key on the provider as a deploy key, or prints it for ORX.
+
+*Transferred 2026-12-22 to sshKeyGen: `sshKeyGen_HT-BETA`, `DevTickets/shortTickets/genkey-temp-keys.md` (`transfer ticket`, from MetaDevSpace).*
