@@ -23,23 +23,23 @@ The three-step roadmap, with its ten gates, is archived word for word in
 ```mermaid
 graph LR
     subgraph M1["M1 — MOLO1, run by hand with the .cgs"]
-        S11["DPT_HS_SynthcaseMolo1Cgs"]
-        S06["DPT_HS_SynthcaseCawaqsHtBeta"]
-        TK["ST_SK_genkey-temp-keys"]
+        S11["DPT_HS_SynthcaseMolo1Cgs<br/>DEV1"]
+        S06["DPT_HS_SynthcaseCawaqsHtBeta<br/>DEV2"]
+        TK["DPT_SK_TempKeys<br/>DEV4"]
     end
     subgraph AUTO["The same run by command"]
-        HE["DPT_AS_HostEntry"]
-        AP["DPT_AS_AccessProfiles (wave D)"]
-        TC["DPT_HTBS_TwinCli"]
+        HE["DPT_AS_HostEntry<br/>DEV2"]
+        AP["DPT_AS_AccessProfiles wave D<br/>DEV2"]
+        TC["DPT_HTBS_TwinCli<br/>DEV1"]
     end
     subgraph M2["M2 — HTB1 rebuilt, the pipeline run there from scratch"]
-        HB["DPT_AS_Htb1Takeover"]
-        PO["DPT_HS_SynthcasePocOnHtb1"]
-        H04["ST_HTBS_htbs-poc-on-htb1"]
-        HC["DPT_AS_HostAdminCheck"]
-        PC["DPT_AS_PocCheck"]
+        HB["DPT_AS_Htb1Takeover<br/>DEV2"]
+        PO["DPT_HS_SynthcasePocOnHtb1<br/>DEV1"]
+        H04["ST_HTBS_htbs-poc-on-htb1<br/>DEV1"]
+        HC["DPT_AS_HostAdminCheck<br/>ORX"]
+        PC["DPT_AS_PocCheck<br/>ORX"]
     end
-    S11 --> GM1{{"M1 shown by hand"}}
+    S11 --> GM1{{"M1 shown by hand<br/>ORX holds the gate"}}
     S06 --> GM1
     TK --> GM1
     TK --> AP
@@ -47,11 +47,11 @@ graph LR
     AP --> TC
     GM1 --> HB
     AP -.->|"point 29"| HB
-    HB --> G3{{"G3 HTB1 administered"}}
+    HB --> G3{{"G3 HTB1 administered<br/>ORX"}}
     HB --> HC
     G3 --> PO
     G3 --> H04
-    PO --> GD{{"GD pipeline from scratch on HTB1"}}
+    PO --> GD{{"GD pipeline from scratch on HTB1<br/>ORX"}}
     H04 --> GD
     GD --> PC
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
@@ -60,7 +60,7 @@ graph LR
     class HB,PO,H04,HC,PC,G3,GD,GM1 waiting;
 ```
 
-*State of 2026-12-22. Blue: ready. Grey: waiting. An edge reads "must be done before". Done: G1, G2, G4 (MOLO1 administered, 2026-12-16).*
+*State of 2026-12-22. Blue: ready. Grey: waiting. The last line of each box is the role the task is allocated to (ORX the owner's review role; DEV1 twins and HTBS, DEV2 adminSys, DEV3 atCGS and ComplexGitSync, DEV4 sshKeyGen). An edge reads "must be done before". Done: G1, G2, G4 (MOLO1 administered, 2026-12-16).*
 
 **M1 is shown by hand when** ORX writes the twin's `.cgs` (dev and public), makes the profiles' temporary keys, and runs the four steps of AccessProfiles §0 in bash on MOLO1:
 X with a ukey is given its profile, the work is done over ssh with the profile's keys, HTBS records the state change, and X without a ukey reads the reports only.
@@ -78,14 +78,14 @@ Cited as `<DPT|ST>_<OSp>_<task>`: a planning ticket or a short ticket, the Opera
 |---|---|---|---|---|
 | DPT_HS_SynthcaseMolo1Cgs | DEV1 | ready | — | The twin's dev and public `.cgs` for MOLO1, deployed as its account |
 | DPT_HS_SynthcaseCawaqsHtBeta | DEV2 | ready | — | cawaqs `HT-BETA` built by pixi, so the twin has its compilers |
-| ST_SK_genkey-temp-keys | DEV4 | ready (written, to transfer) | — | Temporary keys per opaque label, served by an agent for a lifetime; `list`, `revoke`, `expire`, `--dry-run` |
+| DPT_SK_TempKeys | DEV4 | ready (plan written; D1 to D4, D7 for the owner) | — | Temporary ssh keys per name, an agent for a lifetime; `list`, `revoke`, `expire`, `--dry-run`; release 2.5.0 |
 
 ### The same run by command
 
 | Ticket | Role | Status | Waits for | What it does |
 |---|---|---|---|---|
 | [DPT_AS_HostEntry](../openTickets/HT-BETA_1-2_DEV2_HostEntry_DevPlanTicket.md) | DEV2 | ready | — | `asys update`, `asys-profile`, `asys register`: no registration, no access |
-| [DPT_AS_AccessProfiles](../openTickets/HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) | DEV2 | ready (A, B merged; C on MOLO1); D waits | wave D: ST_SK_genkey-temp-keys | Wave D is the twin protocol of its §0 with `tw-orx`, `tw-connect` and the lane `tw-keys` |
+| [DPT_AS_AccessProfiles](../openTickets/HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) | DEV2 | ready (A, B merged; C on MOLO1); D waits | wave D: DPT_SK_TempKeys | Wave D is the twin protocol of its §0 with `tw-orx`, `tw-connect` and the lane `tw-keys` |
 | DPT_HTBS_TwinCli | DEV1 | ready (A, B); C waits | wave C: HostEntry; AccessProfiles Gate D | `pixi run twin`: `host-connect`, instantiate or reach, interact, request; `twin deploy manual` |
 | [ST_AS_synthcase-docs](../shortTickets/synthcase-docs.md) | DEV2 | waiting | DPT_HS_SynthcaseMolo1Cgs | The worked example of ht-synthcase-1 in `docs/06` |
 
