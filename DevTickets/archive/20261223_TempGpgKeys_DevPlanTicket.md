@@ -40,8 +40,7 @@ graph TD
 - **GPG mode** (`gpg.py`, 2.4.0): `throwaway_home` (a fresh 0700 folder on a tmpfs with `trust-model always`, the agent stopped and the folder overwritten and removed whatever happens, S19), `make_key(name)`, `add_user`,
   `remove_user` (the user's file removed **and the repository key rotated**, S20), `unlock(work_tree, record)` (the secret from stdin into a throwaway home, `git-crypt unlock` with no argument), `users`. The persistent
   GPG key of a repository is sealed in `<uid>.gpg.ukey` under the master password; **a temporary key is not**: it belongs to a session that has no master password.
-- **Facts read with the real tools before this plan** (gpg 2.2.27, git-crypt 0.6.0): `gpg --quick-generate-key <user-id> default default seconds=43200` gives a primary key that expires after 12 hours (the
-  encryption subkey carries no end date of its own); `git-crypt add-gpg-user` **refuses a key whose primary has expired** (`Unusable public key`); a user file already in the repository is not removed by any expiry.
+- **Facts read with the real tools** (gpg 2.2.27, git-crypt 0.6.0 and 0.8.0, which agreed; G0, 2026-12-23): `--quick-generate-key ... seconds=<n>` gives the primary key an end date (the subkey has none); `git-crypt add-gpg-user` **refuses an ended key** (`Unusable public key`); a secret imported from stdin into a throwaway home unlocks; **an ended secret key still unlocks a repository it was added to before its end**, so **genkey's own check of `expires` is the only refusal of `temp unlock`**; after `crypt-remove-user` a fresh clone is closed to the ended key, an older commit is not (AdditionalSpecs 2.9).
 
 ## 2. What must hold
 
@@ -49,7 +48,7 @@ graph TD
   no token; `--dry-run` prints plain bash; **a key is taken out before its files go**; genkey never uses the caller's own agent.
 - **The GPG secret rests only in `secret.gpg`, mode 0600 in a 0700 folder, with no passphrase** (it ends; a tmpfs folder is advised and not required, as for S21). It is never in `<uid>.gpg.ukey`, never in the UniversalKey,
   the archive or the wallet. It enters a throwaway home from **stdin** only (S19) and no other file, argument, environment value, log line or exception text holds it.
-- **Expiry revokes nothing already read.** The end date makes `expire` remove the secret and makes the key's own expiry refuse a **new** `add-gpg-user`; it does **not** remove the user's file from a repository: that stays until
+- **Expiry revokes nothing already read, and does not close the repository by itself.** The end date makes `expire` remove the secret and makes the key's own expiry refuse a **new** `add-gpg-user`; an ended secret key **still unlocks** a repository it was added to (verified), so `temp unlock` refuses an ended key by genkey's own check. It does **not** remove the user's file from a repository: that stays until
   `crypt-remove-user` removes it **and rotates the key** (S20). Every `revoke` and `expire` of a GPG key says so, with the exact command, and says that what the person already read and the old history stay readable.
 - **genkey does not know the repository's folder**: a temporary key is for a repository by name. The admin adds and removes the user with the commands of 2.4.0 on their own clone; this plan adds no network and no automation across them.
 - Vocabulary: person or account, repository, name; no profile, twin, account rule, login or git-identity word. No printed line pairs an e-mail with a uid (S15). The four existing rules S21 to S24 stay and are extended, not weakened.
@@ -138,3 +137,10 @@ One release after `FinalCleanup`'s, **`MINOR` 2.7.0**: a new value of an option 
 
 Registering a key anywhere; adding or removing a user of a repository on the caller's behalf or across machines; a network call; the persistent GPG key of a repository (2.4.0, `<uid>.gpg.ukey`); a passphrase on the temporary key; signing; a recorded work tree path;
 any other project's vocabulary; any step that waits for the owner by hand.
+
+## 9. Delivered (written when the ticket was archived, 2026-12-23)
+
+- **Delivered in release 2.7.0:** `temp create --kind gpg|ssh`, `temp unlock`, `temp run`, `revoke --kind`, the KIND column and `kind` json key; `tempgpg.py`; card 09, docs, AdditionalSpecs 2.9 with S26 to S28 and the digest.
+- **Review:** one blocking defect (the fallback timer of `temp run` was cancelled even when the relock was skipped) was fixed and tested; an ended key on an open repository now says ended. The dry-run heredoc keeps a literal fingerprint placeholder, frozen in 2.9.
+- **Said plainly:** an ended GPG key still unlocks a repository it was added to; the end date is genkey's own; only `crypt-remove-user` rotation closes it.
+- **Follow-ups, none started:** make `fmt` and `utc` public instead of the private `temp._fmt` and `temp._utc` imports; `cli._temp_cap` should call `tempgpg.relock_minutes`; from FinalCleanup, a plain import of `ARCHIVE_KIND` in `cli.py` and the unused `CleanOptions` twin in `cleanup/report.py`.
