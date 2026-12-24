@@ -71,6 +71,12 @@
 >   local client needs them; `asys` (adminSys, private, over ssh), on `HT-BETA`, is the back end's
 >   and goes in the `dev` feature. The tests live in `tests/unit/`.
 
+> **Amended 2026-12-24** (short ticket htbs-gate-side, points 1 to 3; owner: fix the client for
+> MOLO1). htbs never runs `ssh-copy-id`: a refused key gets I1 at once. Nobody logs in as `as-usrx`,
+> a locked profile: X has a personal login, member of it. htbs assumes no forced command (GateServe
+> D1, adminSys). Where §2.2, §2.3 and the diagram say otherwise, this block wins. Point 4, the branch,
+> is ORX's in L0.
+
 ## Abstract — read this first
 
 **The one-line version.** HTBS gets its command, `pixi run htbs`, and its first verb, `tw-connect NAME`.
