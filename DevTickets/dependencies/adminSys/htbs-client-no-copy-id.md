@@ -19,3 +19,9 @@ Nothing, unless GateServe D1 ends on something other than an ordinary command ru
 ## Still open
 
 The branch: htbs accepts `HT-BETA` or `main` only. It is for ORX to settle in lane L0.
+
+## TwConnect is closed without the MOLO1 run
+
+On 2026-12-24 the owner closed TwConnect and dropped its wave C (rows 10 and 11, the run on MOLO1).
+That run was milestone M1 of TowardsHTBS, and it has not happened. For ORX: update the M1 row of the
+roadmap, and the wait GateServe has on that run.

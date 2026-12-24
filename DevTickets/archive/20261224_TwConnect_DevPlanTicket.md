@@ -4,6 +4,12 @@
 
 *Branch: HT-BETA*
 
+> **Closed — 2026-12-24, on the owner's order** ("drop it no real case run", then "archive the ticket
+> on my command"). Waves 0 to B and the client fix of 2026-12-24 landed (htbs 0.7.1; `pixi run test`
+> 487 passed, `pixi run test-integration` 42 passed). **Wave C is dropped: rows 10 and 11 were never
+> run.** htbs has not been run against a real GATE, and nothing below is evidence that it was. No
+> other ticket takes rows 10 and 11 over. Lane L0 and the roadmap row of milestone M1 are ORX's.
+
 > **Status — 2026-12-23: open.** Waves 0, F0, A1 (NAMES, LOCAL, WHOIS, CLI), A2 (CONNECT) and B (DOC)
 > are done, and Gates A and B passed: HTBS 0.4.0, one release for both, no tag. Wave C (R1, rows 10
 > and 11, the POC on MOLO1) waits for L0 and for adminSys to deliver §2.4. The plan is archived at
@@ -16,10 +22,10 @@
 > M1 on MOLO1, role DEV1, with DEV2 as ORX for the host side of the run. Ranked **1-1**, first in
 > HTBS's pile: it takes the rank of TwinCli, which it supersedes.
 
-> **From** the short ticket [poc-twin](../archive/.closedUserTicket/20261223_poc-twin.md), sent by
+> **From** the short ticket [poc-twin](.closedUserTicket/20261223_poc-twin.md), sent by
 > MetaDevSpace on 2026-12-23 and archived in this change. It holds the owner's words and answers.
 
-> **Supersedes** [TwinCli](../archive/20261223_TwinCli_DevPlanTicket.md) (`pixi run twin`), archived in
+> **Supersedes** [TwinCli](20261223_TwinCli_DevPlanTicket.md) (`pixi run twin`), archived in
 > this change. Carried over: the registration request (adminSys HostEntry I1), ssh faked in the tests,
 > no address in any tracked file, every step printable as plain bash. Left there for a later plan: the
 > four steps and `twin deploy manual` (TwinCli §2.4).
