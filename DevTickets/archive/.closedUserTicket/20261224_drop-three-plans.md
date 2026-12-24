@@ -23,3 +23,5 @@ Archive three plans with the banner `> **Dropped — 2026-12-24, owner's decisio
 HTBS 0.7.0 is the twin API on the client side: a person types `htbs tw-connect NAME`, and the GATE does the rest. The three plans deployed the twin by hand, host by host.
 
 Nothing already done in the repository ht-synthcase-1 is undone: its tests 8 to 12 and release T10 stay, and `ht-synthcase` was made from it.
+
+*Transferred 2026-12-24 to ht-synthcase-1: `MetaDevSpace_HT-BETA`, `DevTickets/hosted/ht-synthcase-1/shortTickets/drop-three-plans.md` (`transfer ticket`, from MetaDevSpace).*

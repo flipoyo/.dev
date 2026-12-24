@@ -20,3 +20,5 @@
 ## Who waits
 
 M1 waits for none of the four: without point 1, X sees a failed copy, then the request. GateServe codes against `docs/tw-connect.md` §6 and §7 as released in 0.7.0. Tell adminSys before you change either.
+
+*Transferred 2026-12-24 to HydrologicalTwinBetaSeries: `HydrologicalTwinBetaSeries_HT-BETA`, `DevTickets/shortTickets/htbs-gate-side.md` (`transfer ticket`, from MetaDevSpace).*

@@ -129,7 +129,7 @@ Cited as `<DPT|ST>_<OSp>_<task>`: a planning ticket or a short ticket, the Opera
 | Ticket | Role | Status | Waits for | What it does |
 |---|---|---|---|---|
 | [DPT_AS_AccessProfiles](../openTickets/HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) | DEV2 | ready (Gate C) | — | The closure of the profiles and ACLs on MOLO1; it ends there, wave D is dropped |
-| DPT_AS_GateServe | DEV2 | ready (to plan from HTBS's request `htbs-tw-connect-gate`) | its run on MOLO1: AccessProfiles Gate C | The GATE side of `tw-connect`: registration by key, the state counter, the delivery to each profile, the answer |
+| [DPT_AS_GateServe](../openTickets/HT-BETA_1-2_DEV2_GateServe_DevPlanTicket.md) | DEV2 | ready (plan written; D1 to D8 for the owner) | its run on MOLO1: AccessProfiles Gate C | The GATE side of `tw-connect`: registration by key, the state counter, the delivery to each profile, the answer |
 | DPT_HTBS_TwConnect, lane L0 | ORX | ready (`ht-synthcase` exists) | — | Left: `ht-synthcase-pipeline`, the branch (point 33) and the two temporary keys |
 | DPT_HTBS_TwConnect, wave C | DEV1 | waiting | L0; GateServe | The run on MOLO1, host level and repository level: **M1** |
 
@@ -192,7 +192,7 @@ Held by ORX, dated when reached.
 ## 6. Points still open
 
 21. **CawaqsToolchain is closed without evidence** (2026-12-22, owner). Rows 3 and 4 never ran on MOLO1: the `build` role is declared, not applied, until MOLO1's next apply.
-30. **Which repository gets cawaqs `HT-BETA`?** SynthcaseCawaqsHtBeta changes ht-synthcase-1, and L0 makes `ht-synthcase` from it. Proposed: L0 now, for M1; the cawaqs change then lands in `ht-synthcase`, for M2.
+30. **Which repository gets cawaqs `HT-BETA`?** SynthcaseCawaqsHtBeta changes ht-synthcase-1, and L0 was to make `ht-synthcase` from it; the tips of its two branches are not commits of ht-synthcase-1 (2026-12-24). Proposed: L0 now, for M1; the cawaqs change then lands in `ht-synthcase`, for M2.
 31. **Does M1 also show a DEVX?** The client accepts both profiles; TwConnect D7 serves a USRX only in the proof of concept. Proposed: a USRX is enough for M1, a DEVX (`htas-dev`) is shown by GD.
 32. **PocCheck and HostAdminCheck still check the old layout** (the split twin, the four steps). ORX rewrites their rows once M1 is reached.
 33. **The branch of `ht-synthcase`.** On 2026-12-24 it has `main` and `1-poc-06.01`, no `HT-BETA`; htbs accepts only `HT-BETA` or `main` from a GATE. Proposed: ORX pushes `HT-BETA` from `1-poc-06.01`, in L0.
