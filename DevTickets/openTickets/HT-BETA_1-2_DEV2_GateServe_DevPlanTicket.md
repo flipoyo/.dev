@@ -6,7 +6,12 @@
 
 > **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), milestone M1, role DEV2, held by the
 > owner. Ranked **1-2**, on the critical path: HTBS's TwConnect wave C (M1) waits for it. Ready: waves 0 to B
-> run on fakes. Wave C, on MOLO1, waits for AccessProfiles Gate C.
+> run on fakes and in `tests/sandbox`. Wave C, on MOLO1, waits for D9.
+
+> **Owner answer — 2026-12-24, later.** AccessProfiles is dropped with no run on MOLO1: *"I don't want to
+> break MOLO1 now"*, and the tests are to be hardened rather than a real run planned. So every lane of wave
+> A proves its rows in `tests/sandbox` too (real `apply`, `sudo`, ACLs), and nothing is applied on MOLO1
+> before the owner answers D9.
 
 > **From** the short ticket [htbs-tw-connect-gate](../archive/.closedUserTicket/20261224_htbs-tw-connect-gate.md),
 > sent by HTBS (TwConnect §2.4), and closed in this change.
@@ -135,7 +140,8 @@ reads a private key (AdditionalSpecs §5): it calls the agent through one helper
 
 ## 3. How it meets the other plans
 
-- **AccessProfiles** (1-1) ends at its Gate C. This plan changes AdditionalSpecs §8.16.6 (`tw-connect`).
+- **AccessProfiles** is dropped (archived 2026-12-24). This plan changes AdditionalSpecs §8.16.6
+  (`tw-connect`). MOLO1 never received the 0.7.0 model through `asys`.
 - **HostEntry** (1-3) keeps `asys update`. `cli.py` is edited by both plans: one after the other.
 - **Htb1Takeover** (1-5) brings this to HTB1 by `asys apply`, for GD.
 - **GateLevels** (2-1, 2027) replaces the declaration by atCGS as the source of the profiles.
@@ -177,7 +183,7 @@ reads a private key (AdditionalSpecs §5): it calls the agent through one helper
 | A | **HOST** | F0 | new `share/host/asys-profile`, new `src/adminsys/roles/host_entry.py`, `src/adminsys/roles/gate.py`, `src/adminsys/roles/twin_host.py`, `src/adminsys/roles/ssh_harden.py`, and their four test files | 7, 8 |
 | A | **CLI** | F0 | `src/adminsys/cli.py`, `tests/test_cli.py` | the verbs `tw-connect`, `twin install`, `register`, `unregister` |
 | B | **DOC** | Gate A | new `TUTOS/Serve-a-twin.md`, `TUTOS/Install-a-GATE.md`, `docs/02-accounts-and-access.md`, `README.md` | 11 |
-| C | **R1** | Gate B; AccessProfiles Gate C; TwConnect lane L0 | nothing but the *Ran on* lines; the root steps are the owner's | 12 |
+| C | **R1** | Gate B; D9; TwConnect lane L0 | nothing but the *Ran on* lines; the root steps are the owner's | 12 |
 
 **Interfaces frozen by F0:**
 - the sudo command and what it reads (WAY → SERVE);
@@ -218,6 +224,10 @@ Asked with `AskUserQuestion` in wave 0. A recommendation is never the answer.
 - **D8 — The unix account of a twin.** (a) as-orx owns `/var/.cgs`, and no account is made per state.
   (b) One account per twin, `ht-NAME`. *Recommendation: (a). A state is not a user, and the declaration would
   change at each `i`.*
+- **D9 — How is MOLO1 served without breaking it?** Asked before wave C. MOLO1 runs a hand-made setup, and
+  an `asys apply` of the gate role would replace its groups, ACLs and `tw-connect`. (a) By hand, from the
+  by-hand path of §2.7, with no `asys apply` on MOLO1. (b) `asys apply` after the plan is read and MOLO1's
+  state saved. *No recommendation: it is the owner's host.*
 
 ## 7. Risks
 

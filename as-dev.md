@@ -214,4 +214,12 @@ rules.
 - A command that changes a machine is tested on a disposable machine or
   container of the family it targets, never on the workstation; the report
   says on which family it ran, and that it did not run on the other.
+- `tests/sandbox/` is such a disposable machine, and needs no root and no container engine: a
+  user namespace with its own `/etc`, `/home`, `/var` and `/data`, on the host's kernel and
+  read-only `/usr`. The real `asys apply`, `setfacl`, `sudo`, `tw-connect` and `tw-serve` run
+  there, and the tests judge what each person is then allowed. A change to a role, a resource or
+  `share/tw/` adds its test there. It runs with `pixi run test` and skips, with its reason, where
+  user namespaces or `newuidmap` are missing; a skipped sandbox is said in the report. It has no
+  systemd and no package manager, and its "rhel" case is detection and commands on this kernel,
+  not an AlmaLinux run.
 - `os/debian` is untested (README §6): a change there says so in the report.

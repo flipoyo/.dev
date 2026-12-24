@@ -16,7 +16,7 @@
 > (2027-01-06).
 
 > **Owner spec — 2026-12-22 (the twin deployment protocol)**, stated in
-> [AccessProfiles](../openTickets/HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) §0 and binding here.
+> [AccessProfiles](../archive/20261224_AccessProfiles_DevPlanTicket.md) §0 and binding here.
 > `TWX=ht-$TW-$i`, with `i` always given, is the twin's user and group. ORX orchestrates the pipeline
 > from `/var/twin/$TWX` with cgitsync, genkey and asys only. DEVX works in `/data/twin/$TWX` with
 > `htas-dev` only, and USRX in `/home/$TWX` with `htas` only. The pipeline has four steps, and ORX

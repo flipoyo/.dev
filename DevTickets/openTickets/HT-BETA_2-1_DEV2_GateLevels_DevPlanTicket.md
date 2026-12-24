@@ -13,7 +13,7 @@
 > Their design, their acceptance lines and their decisions are carried here unchanged in substance.
 > The only change is that the hosts are now HTB1 and MOLO1, administered since step 1.
 
-> **Amended by [AccessProfiles](HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) (owner,
+> **Amended by [AccessProfiles](../archive/20261224_AccessProfiles_DevPlanTicket.md) (owner,
 > 2026-12-22).** From AccessProfiles on, machine levels are host-wide profiles: as-orx, as-devx and
 > as-usrx, declared per host. `[[person]]` is refused. Three things in this plan rest on per-twin
 > levels and are re-decided before F1: §1 *Derivation, per twin, never widened*; acceptance row 3

@@ -4,6 +4,14 @@
 
 *Branch: HT-BETA*
 
+> **Dropped — 2026-12-24, owner's decision.** *"The real run will be done on HTB1 once demo is done on
+> MOLO1. I don't want to break MOLO1 now."* Waves A and B stay, released in 0.7.0. Wave C, the closure on
+> MOLO1, was never run and will not be: its rows 11 and 12 go to
+> [Htb1Takeover](../openTickets/HT-BETA_1-5_DEV2_Htb1Takeover_DevPlanTicket.md). Wave D was already
+> dropped. D10 falls with wave C: `molo1-groups.sh` stays on MOLO1, which keeps its hand-made setup.
+> In place of a real run the owner asked for harder tests: `tests/sandbox/`, which found and led to the
+> fix of four defects of 0.7.0 (CHANGELOG).
+
 > **Roadmap:** [TowardsHTBS](../Roadmap/TowardsHTBS_Roadmap.md), step 1, role DEV2, held by the
 > owner. Ranked **1-1**, first in pile 1 (owner, 2026-12-22: "mandatory for speeding up the HTBS
 > roadmap"). Ready: it waits for nothing, since G4 is reached. Htb1Takeover waits for it, because

@@ -70,7 +70,6 @@ sshKeyGen and ComplexGitSync know no profile: genkey takes an opaque label.
 ```mermaid
 graph LR
     subgraph M1["M1: MOLO1 serves htbs"]
-        AP["DPT_AS_AccessProfiles Gate C<br/>DEV2"]
         GS["DPT_AS_GateServe<br/>DEV2"]
         L0["DPT_HTBS_TwConnect lane L0<br/>ORX"]
         TC["DPT_HTBS_TwConnect wave C<br/>DEV1"]
@@ -85,7 +84,6 @@ graph LR
     end
     TK["DPT_SK_TempKeys, TempGpgKeys<br/>DEV4"] --> GS
     CL["htbs client 0.7.0<br/>DEV1"] --> TC
-    AP --> GS
     GS --> TC
     L0 --> TC
     TC --> GM1{{"M1 served by MOLO1<br/>ORX"}}
@@ -101,7 +99,7 @@ graph LR
     classDef ready fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     classDef waiting fill:#E0E0E0,color:#222,stroke:#777,stroke-width:1px;
     class TK,CL done;
-    class AP,GS,L0,HE,CQ ready;
+    class GS,L0,HE,CQ ready;
     class TC,HB,H04,HC,PC,G3,GD,GM1 waiting;
 ```
 
@@ -128,8 +126,7 @@ Cited as `<DPT|ST>_<OSp>_<task>`: a planning ticket or a short ticket, the Opera
 
 | Ticket | Role | Status | Waits for | What it does |
 |---|---|---|---|---|
-| [DPT_AS_AccessProfiles](../openTickets/HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) | DEV2 | ready (Gate C) | — | The closure of the profiles and ACLs on MOLO1; it ends there, wave D is dropped |
-| [DPT_AS_GateServe](../openTickets/HT-BETA_1-2_DEV2_GateServe_DevPlanTicket.md) | DEV2 | ready (plan written; D1 to D8 for the owner) | its run on MOLO1: AccessProfiles Gate C | The GATE side of `tw-connect`: registration by key, the state counter, the delivery to each profile, the answer |
+| [DPT_AS_GateServe](../openTickets/HT-BETA_1-2_DEV2_GateServe_DevPlanTicket.md) | DEV2 | ready (plan written; D1 to D8 for the owner) | its run on MOLO1: its D9 | The GATE side of `tw-connect`: registration by key, the state counter, the delivery to each profile, the answer |
 | DPT_HTBS_TwConnect, lane L0 | ORX | ready (`ht-synthcase` exists) | — | Left: `ht-synthcase-pipeline`, the branch (point 33) and the two temporary keys |
 | DPT_HTBS_TwConnect, wave C | DEV1 | waiting | L0; GateServe | The run on MOLO1, host level and repository level: **M1** |
 
@@ -152,6 +149,7 @@ Cited as `<DPT|ST>_<OSp>_<task>`: a planning ticket or a short ticket, the Opera
 | [DPT_AS_SplitTwinHosts](../archive/20261224_SplitTwinHosts_DevPlanTicket.md), DPT_HS_SynthcaseSplitTwin | The demonstration is one GATE at a time; a twin across two hosts is not on this road |
 | DPT_HS_SynthcaseMolo1Cgs | The GATE delivers the twin, from `ht-synthcase`; no recipe is written per host |
 | DPT_HS_SynthcasePocOnHtb1 | GD is the same served command with HTB1 as the GATE |
+| [DPT_AS_AccessProfiles](../archive/20261224_AccessProfiles_DevPlanTicket.md) Gate C | No run on MOLO1 now, so as not to break it; its closure moved to Htb1Takeover. Waves A and B stay (0.7.0) |
 | AccessProfiles wave D (`tw-orx`, `tw-keys`, the four steps) | GateServe replaces it |
 
 ### Parked — atCGS gating, in 2027
@@ -185,7 +183,7 @@ Held by ORX, dated when reached.
 - **Start only a `ready` ticket**, or the part its *Waits for* cell names as free.
 - **Gate R, roadmap first.** A change of this roadmap is committed and pushed (`pixi run xos commit adminSys`) before any request is written or transferred because of it.
 - **Archiving an adminSys ticket of this road updates the roadmap in the same change.**
-- **No `asys apply` on HTB1 before DPT_AS_Htb1Takeover.** It saves HTB1 first; DEV1 is told before the first apply. Every recipe runs on MOLO1 first.
+- **No `asys apply` on MOLO1 before GateServe's D9 is answered. No `asys apply` on HTB1 before DPT_AS_Htb1Takeover.** It saves HTB1 first; DEV1 is told before the first apply. Every recipe runs on MOLO1 first.
 - **One contract between client and GATE:** the request and the answer HTBS documents in `docs/tw-connect.md` (§6, §7). Whoever changes one side sends a request to the other first.
 - **htbs never runs asys, and asys never runs on X's machine.**
 

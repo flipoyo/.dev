@@ -87,7 +87,7 @@ Cited as `<DPT|ST>_<OSp>_<task>`: a planning ticket or a short ticket, the Opera
 | Ticket | Role | Status | Waits for | What it does |
 |---|---|---|---|---|
 | [DPT_AS_HostEntry](../openTickets/HT-BETA_1-2_DEV2_HostEntry_DevPlanTicket.md) | DEV2 | ready | — | `asys update`, `asys-profile`, `asys register`: no registration, no access |
-| [DPT_AS_AccessProfiles](../openTickets/HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) | DEV2 | ready (A, B merged; C on MOLO1); D waits | wave D: DPT_SK_TempKeys | Wave D is the twin protocol of its §0 with `tw-orx`, `tw-connect` and the lane `tw-keys` |
+| [DPT_AS_AccessProfiles](../archive/20261224_AccessProfiles_DevPlanTicket.md) | DEV2 | ready (A, B merged; C on MOLO1); D waits | wave D: DPT_SK_TempKeys | Wave D is the twin protocol of its §0 with `tw-orx`, `tw-connect` and the lane `tw-keys` |
 | DPT_HTBS_TwinCli | DEV1 | ready (A, B); C waits | wave C: HostEntry; AccessProfiles Gate D | `pixi run twin`: `host-connect`, instantiate or reach, interact, request; `twin deploy manual` |
 | [ST_AS_synthcase-docs](../shortTickets/synthcase-docs.md) | DEV2 | waiting | DPT_HS_SynthcaseMolo1Cgs | The worked example of ht-synthcase-1 in `docs/06` |
 

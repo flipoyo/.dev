@@ -16,17 +16,24 @@
 > before GD.
 >
 > *Added 2026-12-22 (owner, plan AccessProfiles, re-ranked 1-4):* it also waits for
-> [AccessProfiles](HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) archived. Since 2026-12-21,
+> [AccessProfiles](../archive/20261224_AccessProfiles_DevPlanTicket.md) archived. Since 2026-12-21,
 > MOLO1's layout holds the profiles as-orx, as-devx and as-usrx, the twins' ACLs and tw-connect, and
 > HTB1 replays it through `asys`, not with `molo1-groups.sh`. Read D3 below in that light.
 
-> **Owner answer — 2026-12-24 (it wins over every line below).** This plan waits for **M1**: MOLO1 serves
+> **Owner answer — 2026-12-24, later (it wins over every line below).** HTB1 is where the access model of
+> 0.7.0 **runs for real the first time**, after M1. AccessProfiles is dropped and its closure is rows 9
+> and 10 here, on HTB1. MOLO1 keeps its hand-made setup: nothing of this plan touches it. Before H1,
+> `pixi run test` passes at the commit HTB1 installs, **no `tests/sandbox` test skipped**. The sandbox is
+> not AlmaLinux: it has no systemd, no `dnf`, no SELinux, and only the detection and commands of the
+> RHEL family, on an Ubuntu kernel.
+
+> **Owner answer — 2026-12-24 (it wins over every line below this one).** This plan waits for **M1**: MOLO1 serves
 > `htbs tw-connect synthcase`. `SynthcaseMolo1Cgs` and AccessProfiles wave D are dropped, so row 8 no longer
 > replays a recipe: G3 is HTB1 in MOLO1's layout, able to serve the same command. The keys come back with
 > `genkey bck-up load --deploy` (sshKeyGen 2.3.0 or later).
 
 > **Owner spec — 2026-12-22 (the twin deployment protocol)**, stated in
-> [AccessProfiles](HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) §0 and binding here.
+> [AccessProfiles](../archive/20261224_AccessProfiles_DevPlanTicket.md) §0 and binding here.
 > `TWX=ht-$TW-$i`, with `i` always given, is the twin's user and group. ORX orchestrates the pipeline
 > from `/var/twin/$TWX` with cgitsync, genkey and asys only. DEVX works in `/data/twin/$TWX` with
 > `htas-dev` only, and USRX in `/home/$TWX` with `htas` only. The pipeline has four steps, and ORX
@@ -199,6 +206,8 @@ never by its address.
 | 6 | genkey's place | `genkey where` as each twin's account finds `/home/<account>/.cgs/.ukey` |
 | 7 | Nothing private is published | `bin/sys check-public` clean on the committed tree |
 | 8 | MOLO1's deployment replays on HTB1 by the server's name alone | `SynthcaseMolo1Cgs`'s two recipes (`synthcase-dev-1.cgs` and `synthcase-1.cgs`, AccessProfiles §0), with only the SSH alias `molo1` changed to `htb1` (the diff quoted), install ht-synthcase-1 on HTB1 as the twin's account: by 0.7.0's `tw-connect` if AccessProfiles D13 is (a), by `tw-orx instantiate`, `initiate` and `publish` if (b); `findmnt` or `realpath` of each mount puts it in the same place as on MOLO1; a fresh `asys plan` after it still ends `0 to add, 0 to change`. Run by whoever D5 names |
+| 9 | The access model holds on HTB1 (from AccessProfiles row 11) | a fresh `asys plan` after the apply ends `0 to add, 0 to change`, groups and ACLs included; `getfacl -p` of each twin's places as AdditionalSpecs §8.16 says; `.cgs` closed to all but the account; `asys twin-ready` exits 0 |
+| 10 | A profile reaches a twin only through the installed scripts (from AccessProfiles rows 5 and 12) | `sudo -l -U <devx login>` lists only the rules of the installed release; `tw-connect` reaches the twin for a USRX and a DEVX and refuses a login with no profile; what GateLevels or another Operating Space must change is a ticket in `dependencies/` |
 
 ## 3. The lanes
 
@@ -210,13 +219,13 @@ found on HTB1 is written as a short ticket here and fixed by its own plan.
 | Wave | Lane | Waits for | Owns | Delivers |
 |---|---|---|---|---|
 | A | **H0** HTB1, read-only | `SynthcaseMolo1Cgs` done, G4 (reached) | no file of the tree: `/opt/adminSys` installed on HTB1 (README, *Getting ready for host installation*), one `asys plan` quoted in full, no `asys apply`; its output opens H1's save and plan. Acceptance: on HTB1 only `/opt/adminSys` was written, and the shell history of the session shows no `asys apply` | H1's inputs |
-| A | **H1** HTB1 | H0, D1, D2, D3; rule 1's save and DEV1 told, before the first apply; D5 before row 8 | the declaration of HTB1 (where Molo1Takeover's D1 says), `TUTOS/Install-a-GATE.md` (only if the run shows a wrong step) | rows 1 to 3, 5 to 8; row 8's replay edits no file of this tree |
+| A | **H1** HTB1 | H0, D1, D2, D3; rule 1's save and DEV1 told, before the first apply; D5 before row 8 | the declaration of HTB1 (where Molo1Takeover's D1 says), `TUTOS/Install-a-GATE.md` (only if the run shows a wrong step) | rows 1 to 3, 5 to 10; row 8's replay edits no file of this tree |
 | A | **DPH** data plan, HTB1 | Molo1Takeover archived, D4 | `docs/06-data-on-a-host.md` (its HTB1 column) | row 4 with H1's output |
 
 **Interfaces shared.** None changes. H1 uses `asys` as Molo1Takeover leaves it. DPH reads H1's
 output for row 4: the lead hands it over. Row 8 uses `SynthcaseMolo1Cgs`'s `.cgs` as DEV1 leaves it on MOLO1.
 
-**Gate (G3).** Rows 1 to 8 quoted by the orchestrator. Release proposed patch. This plan is
+**Gate (G3).** Rows 1 to 10 quoted by the orchestrator. Release proposed patch. This plan is
 archived and the roadmap updated in the same change.
 
 ## 4. Decisions for the owner
