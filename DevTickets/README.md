@@ -15,7 +15,7 @@ protoTw's own work and the tickets of members that have no Operating Space yet.
 **Who it is for.** The owner, and the agent running `merge request`.
 
 **What you need to do with it.** To see what waits between Operating Spaces: `pixi run xos list`. To read
-the roadmap of the road, TowardsHTBS, which stays in adminSys: the links of §3, starting at its *Next up*.
+the roadmap of the road, TowardsHTBS, which stays in adminSys: the links of §3, starting at its §2, the road.
 
 ## 1. Where the tickets sit
 
@@ -46,7 +46,7 @@ None here: a roadmap lives in the Operating Space that leads its goal, and MetaD
 copies it. TowardsHTBS stays in adminSys, with ORX the owner; `merge request ... following roadmap
 TowardsHTBS` updates its rows there, in adminSys's worktree.
 
-**Read it from here.** Start at its *Next up* table: one line per role, saying what to do now.
+**Read it from here.** Start at its §2, the road, then §3, the tickets with their role and status.
 
 | Open it | Where |
 |---|---|
