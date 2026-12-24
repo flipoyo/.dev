@@ -23,6 +23,10 @@
 >
 > GD comes after G3 (HTB1 in MOLO1's layout: Htb1Takeover archived). Its archiving is the gate G5.
 
+> **Owner answer — 2026-12-24.** The split twin is dropped, and so are SynthcaseSplitTwin and
+> SynthcasePocOnHtb1. GD is HTB1 serving `htbs tw-connect synthcase`, with the pipeline run there from an
+> empty host. ORX rewrites the rows below once M1 is reached (roadmap, point 32).
+
 > **Owner spec — 2026-12-22 (the twin deployment protocol)**, stated in
 > [AccessProfiles](HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) §0 and binding here.
 > `TWX=ht-$TW-$i`, with `i` always given, is the twin's user and group. ORX orchestrates the pipeline

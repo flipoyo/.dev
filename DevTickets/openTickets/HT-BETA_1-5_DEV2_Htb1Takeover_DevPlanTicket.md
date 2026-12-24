@@ -20,6 +20,11 @@
 > MOLO1's layout holds the profiles as-orx, as-devx and as-usrx, the twins' ACLs and tw-connect, and
 > HTB1 replays it through `asys`, not with `molo1-groups.sh`. Read D3 below in that light.
 
+> **Owner answer — 2026-12-24 (it wins over every line below).** This plan waits for **M1**: MOLO1 serves
+> `htbs tw-connect synthcase`. `SynthcaseMolo1Cgs` and AccessProfiles wave D are dropped, so row 8 no longer
+> replays a recipe: G3 is HTB1 in MOLO1's layout, able to serve the same command. The keys come back with
+> `genkey bck-up load --deploy` (sshKeyGen 2.3.0 or later).
+
 > **Owner spec — 2026-12-22 (the twin deployment protocol)**, stated in
 > [AccessProfiles](HT-BETA_1-1_DEV2_AccessProfiles_DevPlanTicket.md) §0 and binding here.
 > `TWX=ht-$TW-$i`, with `i` always given, is the twin's user and group. ORX orchestrates the pipeline

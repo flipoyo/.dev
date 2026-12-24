@@ -10,6 +10,14 @@
 > HTB1 must replay MOLO1's layout, and since 2026-12-21 that layout holds these profiles. So does
 > GD, through Htb1Takeover (G3).
 
+> **Owner answer — 2026-12-24 (wave D dropped; it wins over every line below).** HTBS 0.7.0 is the twin
+> API on the client side, and the GATE side is one new plan, GateServe. So:
+> - **this plan ends at Gate C**, the closure on MOLO1 (row 11). It is archived there;
+> - wave D (§2.4, rows 14 to 20, lanes F1, TW2, TH2, DD, R2, D11 to D17) is dropped: no `tw-orx`, no
+>   `tw-keys`. D13 is moot: Htb1Takeover waits for M1;
+> - §0 is history. Its names (`TWX=ht-$TW-$i`) and its four steps are replaced by the roadmap's §1.
+>   Its rule §0.4 stays: every step can be done by hand, in bash.
+
 > **Owner answer, F0 — 2026-12-22 (naming).** `$TW-$i`, never `TWi`: account `ht-$TW-$i`, or `ht-$TW`
 > with no `$i` (the latest generation); recipe `.config/$TW-$i.cgs` or `.config/$TW.cgs`; D6 becomes
 > `tw-connect $TW [$i] [dev <str>]`. Frozen in AdditionalSpecs §8.16.6.

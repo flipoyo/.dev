@@ -10,6 +10,12 @@
 > change. Ready: it waits for nothing, since AccessProfiles' profiles landed in 0.7.0. HTBS's
 > `DPT-HTBS-DEV1-TwinCli` waits for it, since `twin host-connect` calls `asys-profile`.
 
+> **Reduced and re-ranked — 2026-12-24 (owner).** From 1-2 to **1-3**, after GateServe. This plan keeps
+> `asys update` only: §2.1, rows 1 and 8 (its update half), lane UP, D1. `asys-profile`, `asys register`,
+> `asys unregister` and `AllowGroups` (§2.2, §2.3, rows 2 to 5, lanes PR and RG, D2 to D6) go to GateServe,
+> since the client is now `htbs tw-connect` and a person registers by public key. `twin host-connect`
+> (TwinCli) no longer exists. The lanes are cut again before this plan is implemented.
+
 > **From the owner**, said in a MetaDevSpace session on 2026-12-22, with HTBS's request
 > htbs-twin-cli: *a login must first connect to the HOST: the `host-connect` command. On an
 > administered host (adminSys deployed at its latest version; adminSys must have an `update` command

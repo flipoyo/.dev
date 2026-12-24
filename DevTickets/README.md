@@ -114,7 +114,7 @@ In this project:
 
 | Roadmap | Goal | ORX held by |
 |---|---|---|
-| [TowardsHTBS](Roadmap/TowardsHTBS_Roadmap.md) | The first HydrologicalTwinBetaSeries release, on hosts administered by adminSys, in the atCGS ecosystem. In three steps since 2026-12-14: 0, the proof of concept of a distributed twin on HTB1 (early January 2027), first on the synthetic case ht-synthcase-1 (stage 0a, since 2026-12-15), then on HTBS; 1, HostAdmin, in parallel; 2, HTBS gated by atCGS (2027) | the owner. DEV1 is a second person; the owner holds DEV2 to DEV4 |
+| [TowardsHTBS](Roadmap/TowardsHTBS_Roadmap.md) | The first HydrologicalTwinBetaSeries twin served to a person: `htbs tw-connect NAME` on the client side, a GATE behind it. Since 2026-12-24 in two milestones: M1, MOLO1 serves it; M2, HTB1 rebuilt from scratch serves it (GD, 2027-01-06). atCGS gating is parked for 2027 | the owner. DEV1 is a second person; the owner holds DEV2 to DEV4 |
 
 Each roadmap has an annex beside it, `Roadmap/<Goal>_Log.md`: history, settled
 points and the detail of done tickets. For TowardsHTBS it is
