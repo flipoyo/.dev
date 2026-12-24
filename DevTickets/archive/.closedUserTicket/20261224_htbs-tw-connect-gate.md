@@ -60,3 +60,5 @@ sequenceDiagram
    `asys register` reads it, or HostEntry freezes another form and HTBS follows.
 
 Until adminSys freezes I2, HTBS codes against a fake of it, in `tests/unit/`.
+
+*Transferred 2026-12-24 to adminSys: `adminSys_HT-BETA`, `DevTickets/shortTickets/htbs-tw-connect-gate.md` (`transfer ticket`, from MetaDevSpace).*
