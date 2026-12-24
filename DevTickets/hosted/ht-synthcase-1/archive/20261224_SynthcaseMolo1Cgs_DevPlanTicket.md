@@ -1,3 +1,6 @@
+> **Dropped — 2026-12-24, owner's decision.** A GATE now delivers the twin, from the repository `ht-synthcase`; no recipe is written per host.
+> Nothing already done in ht-synthcase-1 is undone.
+
 # SynthcaseMolo1Cgs — a branch of ht-synthcase-1 whose .cgs deploys the twin on MOLO1 as its account, and replays on HTB1 by changing only the server's name
 
 *Created: 2026-12-18*
@@ -6,7 +9,7 @@
 
 > **Role:** DEV1, roadmap TowardsHTBS (adminSys), step 1, ticket `1-1`, first of the three plans of
 > ht-synthcase-1 (`1-1`, then `0-3`, then `0-5`).
-> **From:** the short ticket [synthcase-molo1-cgs](../archive/.closedUserTicket/20261218_synthcase-molo1-cgs.md),
+> **From:** the short ticket [synthcase-molo1-cgs](.closedUserTicket/20261218_synthcase-molo1-cgs.md),
 > transferred from adminSys on 2026-12-18 by the plan
 > [Molo1FirstDemo](../../../archive/20261218_Molo1FirstDemo_DevPlanTicket.md) (answers D5, D6).
 > Implemented in the repository `gitlab.com:htas1/ht-synthcase-1`, by DEV1. This tree never writes it.

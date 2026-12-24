@@ -1,3 +1,6 @@
+> **Dropped — 2026-12-24, owner's decision.** A twin across two hosts is not on the road TowardsHTBS any more.
+> Nothing already done in ht-synthcase-1 is undone.
+
 # SynthcaseSplitTwin — ht-synthcase-1 split across two hosts for 2027-01-06: a USRX's request computed on HTB1 from private data in /var, its .bin published to MOLO1, served by DEVX's HTAS on MOLO1
 
 *Created: 2026-12-18*
@@ -6,7 +9,7 @@
 
 > **Role:** DEV1, roadmap TowardsHTBS (adminSys), step 0, stage 0a, ticket `0-5`, third of the three
 > plans of ht-synthcase-1. It reaches gate **GD**.
-> **From:** the short ticket [synthcase-split-twin](../archive/.closedUserTicket/20261218_synthcase-split-twin.md),
+> **From:** the short ticket [synthcase-split-twin](.closedUserTicket/20261218_synthcase-split-twin.md),
 > written from the owner's answers D1 to D7 of the plan
 > [Molo1FirstDemo](../../../archive/20261218_Molo1FirstDemo_DevPlanTicket.md), transferred on
 > 2026-12-18. Implemented in `gitlab.com:htas1/ht-synthcase-1` and in a new git-crypt repository of the

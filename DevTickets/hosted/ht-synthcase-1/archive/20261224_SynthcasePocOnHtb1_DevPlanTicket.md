@@ -1,3 +1,6 @@
+> **Dropped — 2026-12-24, owner's decision.** GD is HTB1 serving `htbs tw-connect synthcase`. Point 5 was done by test 11; point 3 goes on as the short ticket gis-ext-keys.
+> Nothing already done in ht-synthcase-1 is undone.
+
 # SynthcasePocOnHtb1 — what is left of the first proof of a distributed twin: the final layout on HTB1 (G3), T10 recomposed on MOLO1, the gis keys
 
 *Created: 2026-12-18*
@@ -6,7 +9,7 @@
 
 > **Role:** DEV1, roadmap TowardsHTBS (adminSys), step 0, stage 0a, ticket `0-3`, second of the three
 > plans of ht-synthcase-1.
-> **From:** the short ticket [synthcase-poc-on-htb1](../archive/.closedUserTicket/20261218_synthcase-poc-on-htb1.md),
+> **From:** the short ticket [synthcase-poc-on-htb1](.closedUserTicket/20261218_synthcase-poc-on-htb1.md),
 > transferred from adminSys on 2026-12-18, unchanged (DEV1's text of that day, after test 10), by the
 > plan [Molo1FirstDemo](../../../archive/20261218_Molo1FirstDemo_DevPlanTicket.md).
 > Implemented in the repository `gitlab.com:htas1/ht-synthcase-1`, by DEV1. This tree never writes it.

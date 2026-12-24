@@ -6,13 +6,19 @@
 
 > **Role:** DEV2, roadmap TowardsHTBS (adminSys), step 0, stage 0a, priority 1, formerly request `0-6`
 > (that prefix is retired); fourth plan of ht-synthcase-1. It feeds
-> [HT-BETA_1-3_DEV1_SynthcaseSplitTwin](HT-BETA_1-3_DEV1_SynthcaseSplitTwin_DevPlanTicket.md) (GD,
+> [HT-BETA_1-3_DEV1_SynthcaseSplitTwin](../archive/20261224_SynthcaseSplitTwin_DevPlanTicket.md) (GD,
 > 2027-01-06) and the end of adminSys's CawaqsToolchain safety net.
 > **From:** the short ticket [synthcase-cawaqs-ht-beta](../archive/.closedUserTicket/20261220_synthcase-cawaqs-ht-beta.md),
 > transferred from adminSys on 2026-12-20, unchanged, by the plan
 > [RoadmapTransfers](../../../archive/20261220_RoadmapTransfers_DevPlanTicket.md).
 > Implemented in the repository `gitlab.com:htas1/ht-synthcase-1`, by DEV2 (the owner), with DEV1 told
 > before anything reaches ht-synthcase-1's lines. This tree never writes it.
+
+> **Owner answer — 2026-12-24 (it wins over every line below).** SynthcaseSplitTwin is dropped. This plan now
+> serves milestone M2 of TowardsHTBS: HTBS's `htbs-poc-on-htb1` waits for it, and GD is HTB1 serving
+> `htbs tw-connect synthcase` with the pipeline run there. The four steps and `pixi run twin` below are
+> replaced by `htbs tw-connect`. Open (roadmap, point 30): does the change land in ht-synthcase-1 or in
+> `ht-synthcase`?
 
 > **Owner spec — 2026-12-22 (the twin deployment protocol)**, stated in adminSys's AccessProfiles §0
 > (roadmap TowardsHTBS; `pixi run xos roadmap TowardsHTBS`) and binding here. `TWX=ht-$TW-$i`, with
