@@ -8,6 +8,40 @@
 > owner. Ranked **1-2**, on the critical path: HTBS's TwConnect wave C (M1) waits for it. Ready: waves 0 to B
 > run on fakes and in `tests/sandbox`. Wave C, on MOLO1, waits for D9.
 
+> **Owner answers to D1 to D8 — 2026-12-24 (they win over every line below).**
+> - **D1** No forced command. htbs gives no GATE name to a person who does not hold it: it is an
+>   infrastructure secret of adminSys-secrets. `GATE` below is the alias of someone who has it.
+> - **D2** `i` grows only when the Merkle root is new.
+> - **D3** The **first `tw-connect` installs** the twin. htbs waits 300 s: the install must fit, or
+>   the next call finishes it.
+> - **D4** *"What devx receives through htas-dev lands in /data/TWX. What usrx receives through htas
+>   lands in $HOME/TWX. The operating space itself and its hypercubes and private distant files live
+>   in /var under ORX orchestration."* Then, where HTBS differs: *"when disagreement HTBS wins"*, so
+>   `home` in the answer is `/home/TWX`. And *"it is an API. htas runs from /home/TWX connected to
+>   /var/TWX or any process held by ORX"*. So `/home/TWX` is the front a USRX runs `pixi run htas` in,
+>   never a copy of the Operating Space. The command `htas` and its back end stay HTAS's (§8).
+> - **D5** Every state's folder is kept: nothing is removed.
+> - **D6** Yes, `AllowGroups as-usrx <administrative group>`, `sshd -t` first.
+> - **D7** **Ask ComplexGitSync first** how `.local` is addressed:
+>   `dependencies/ComplexGitSync/1-1_local-gate-repository.md`. This plan is not done before the
+>   answer; the answer's `local` string is the one HTBS fixes.
+> - **D8** as-orx owns `/var/.cgs`; no unix account per twin or state.
+> - **D9** stays open, asked before wave C.
+
+> **Owner answers, second round — 2026-12-24 (they win over every line below).** Frozen in AdditionalSpecs
+> §8.17; its lane table (§8.17.11) replaces §5's ownership.
+> - **.local** *".local is in /data/TWX accessible to devx, so it works. and the project part is in home/TWX
+>   accessible to the 3 users opx, devx and usrx"* (opx is ORX). It replaces `.local.git` under `/var/.cgs`
+>   in §2.1.
+> - **Keys** The `orx` key writes on both `ht-synthcase` and `ht-synthcase-pipeline` (§2.6).
+> - **Front** The pixi environment is installed at delivery in `/home/TWX`, read-only to people.
+> - **Declaration** The GATE keeps its copy, `/etc/adminsys/gate.toml`; the owner copies it back to
+>   adminSys-secrets.
+> - **As frozen** `asys tw-connect` runs as root behind one fixed sudo command (§2.2 said as-orx, which
+>   cannot create the places); the first `tw-connect` installs the twin (§2.3, D3).
+> - **Open for M1** A USRX's `cgitsync bootstrap` fails on the `.local` it cannot read; cgitsync 9.6.0
+>   refuses a `MOLO1:` provider (D7).
+
 > **Owner answer — 2026-12-24, later.** AccessProfiles is dropped with no run on MOLO1: *"I don't want to
 > break MOLO1 now"*, and the tests are to be hardened rather than a real run planned. So every lane of wave
 > A proves its rows in `tests/sandbox` too (real `apply`, `sudo`, ACLs), and nothing is applied on MOLO1

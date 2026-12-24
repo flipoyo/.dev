@@ -153,7 +153,7 @@ Do all of these as part of the change, not as a follow-up. The shape is
 | `.config/as.cgs`, the server install | `TUTOS/Config-server-Infra-DigitalTwin.md`, README *A server of the HydrologicalTwin infrastructure* |
 | `.config/as-dev-beta.cgs` | this file's *Bootstrapping*, `AgenticManifest.md` |
 | `pixi.toml` tasks or environments | README §3, this file's *Commands* |
-| `share/tw/*` (`tw-connect`, `tw-serve`), `roles/tw_connect.py` | `AdditionalSpecs.md` §8.16.6, `TUTOS/Groups-logins-ACL.md`, `TUTOS/Install-a-GATE.md`; `pixi run lint` reaches `share/tw` (`common/check-syntax.sh`) |
+| `share/tw/*` (`tw-connect`, `tw-gate`, `tw-keys`), `share/host/*`, `roles/tw_connect.py`, `gate/serve.py`, `gate/register.py` | `AdditionalSpecs.md` §8.16.6 and §8.17, `TUTOS/Serve-a-twin.md`, `TUTOS/Groups-logins-ACL.md`, `TUTOS/Install-a-GATE.md`, `docs/02-accounts-and-access.md`; `pixi run lint` reaches `share/tw` and `share/host` (`common/check-syntax.sh`) |
 | An `asys` verb (`users`, `system`, `rebuild`, `twin-ready`) or `[host]` profile key | `AdditionalSpecs.md` §8.2, §8.16.3, §8.16.7; README (the four commands), `TUTOS/Install-a-GATE.md`, `docs/02-accounts-and-access.md`; `bin/sys` forwards only `plan` and `apply` |
 | A version bump (step 4) | the four `bump-version` targets (`pixi.toml`, `pyproject.toml`, `lib/common.sh`, the README title), written by the script, and `CHANGELOG.md` (step 5) |
 
@@ -216,7 +216,7 @@ rules.
   says on which family it ran, and that it did not run on the other.
 - `tests/sandbox/` is such a disposable machine, and needs no root and no container engine: a
   user namespace with its own `/etc`, `/home`, `/var` and `/data`, on the host's kernel and
-  read-only `/usr`. The real `asys apply`, `setfacl`, `sudo`, `tw-connect` and `tw-serve` run
+  read-only `/usr`. The real `asys apply`, `setfacl`, `sudo`, `tw-connect` and `tw-gate` run
   there, and the tests judge what each person is then allowed. A change to a role, a resource or
   `share/tw/` adds its test there. It runs with `pixi run test` and skips, with its reason, where
   user namespaces or `newuidmap` are missing; a skipped sandbox is said in the report. It has no
